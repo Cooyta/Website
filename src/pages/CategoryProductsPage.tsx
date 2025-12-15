@@ -24,17 +24,13 @@ export default function CategoryProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
-  if (rootLoading) return <div>Loading...</div>;
-
   const selectedCategory = categories.find(
     (cat) =>
       cat.slug === categoryName ||
       cat.name.toLowerCase().replace(/\s+/g, "-") === categoryName
   );
 
-  if (!selectedCategory) return <div>Category not found</div>;
-
-  const { children: subcategories } = useCategoryChildren(selectedCategory.id);
+  const { children: subcategories } = useCategoryChildren(selectedCategory?.id || null);
 
   const selectedSubCategory =
     subCategoryName &&
@@ -69,6 +65,10 @@ export default function CategoryProductsPage() {
     selectedSegment ||
     selectedSubCategory ||
     selectedCategory;
+
+  if (rootLoading) return <div>Loading...</div>;
+
+  if (!selectedCategory) return <div>Category not found</div>;
 
   useEffect(() => {
     const loadProducts = async () => {

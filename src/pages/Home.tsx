@@ -10,13 +10,13 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 
 const Home = () => {
   const { user, loading: authLoading } = useAuth();
+  const { posts: rawPosts, loading, error } = usePosts(undefined, 20, user?.id);
+  const { items: trendingProducts, loading: trendingLoading } = useTrendingContent('products', 6);
+  const [selectedStoryUser, setSelectedStoryUser] = useState<string | null>(null);
 
   if (authLoading) {
     return <LoadingSpinner />;
   }
-  const { posts: rawPosts, loading, error } = usePosts(undefined, 20, user?.id);
-  const { items: trendingProducts, loading: trendingLoading } = useTrendingContent('products', 6);
-  const [selectedStoryUser, setSelectedStoryUser] = useState<string | null>(null);
 
   const posts = rawPosts.map(post => ({
     id: post.id,

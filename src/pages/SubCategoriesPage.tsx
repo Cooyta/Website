@@ -7,7 +7,6 @@ export default function SubCategoriesPage() {
   const { categoryName } = useParams();
 
   const { categories, loading: rootLoading } = useCategories();
-  if (rootLoading) return <div>Loading...</div>;
 
   const selectedCategory = categories.find(
     (cat) =>
@@ -15,13 +14,15 @@ export default function SubCategoriesPage() {
       cat.name.toLowerCase().replace(/\s+/g, "-") === categoryName
   );
 
+  const { children: subcategories, loading: subsLoading } = useCategoryChildren(
+    selectedCategory?.id || null
+  );
+
+  if (rootLoading) return <div>Loading...</div>;
+
   if (!selectedCategory) {
     return <div>Category not found</div>;
   }
-
-  const { children: subcategories, loading: subsLoading } = useCategoryChildren(
-    selectedCategory.id
-  );
 
   if (subsLoading) return <div>Loading subcategories...</div>;
 

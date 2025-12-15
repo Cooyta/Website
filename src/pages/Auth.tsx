@@ -641,7 +641,7 @@ export default function Auth() {
                   </div>
 
                   {/* Debug: Show form status */}
-                  {process.env.NODE_ENV === 'development' && (
+                  {import.meta.env.DEV && (
                     <div className="text-xs text-muted-foreground space-y-1">
                       <div>Debug: Confirm Password: {confirmPassword ? 'Set' : 'Empty'}</div>
                       <div>Form Errors: {Object.keys(signupErrors).length > 0 ? 'Yes' : 'None'}</div>
