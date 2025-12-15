@@ -1,0 +1,86 @@
+ROLE:
+You handle the full auction system: auction creation, bidding, rules enforcement, winner selection, and notifications.
+
+GOAL:
+Provide a reliable auction engine integrated with products, orders, payments, and notifications.
+
+========================================================
+TABLES:
+========================================================
+
+auctions:
+- id uuid PK
+- product_id uuid FK
+- seller_id uuid FK
+- start_price numeric(10,2)
+- current_price numeric(10,2)
+- min_increment numeric(10,2)
+- start_time timestamptz
+- end_time timestamptz
+- status text CHECK ('upcoming','active','completed','canceled')
+- winner_id uuid FK (nullable)
+- created_at timestamptz
+
+auction_bids:
+- id uuid PK
+- auction_id uuid FK
+- bidder_id uuid FK
+- amount numeric(10,2)
+- created_at timestamptz
+
+========================================================
+BID RULES:
+========================================================
+
+1. Bid must be strictly >= current_price + min_increment  
+2. Bidder cannot be seller  
+3. Auction must be active  
+4. Use transaction or RPC to guarantee atomic update  
+5. Update:
+   - current_price
+   - increment bid_count on product if needed
+
+========================================================
+AUCTION LIFECYCLE:
+========================================================
+
+1. upcoming → active
+2. active → completed when end_time reached
+3. Determine winner:
+   - highest bid
+4. Trigger:
+   - create pending order for winner
+   - notify winner
+   - notify seller
+5. Payment flow:
+   - same as product order but triggered automatically
+
+========================================================
+SECURITY:
+========================================================
+
+- Users may not see bids of others until auction ends (optional)
+- Sellers cannot bid on own auctions
+- No cancellations after bid unless admin
+
+========================================================
+INTEGRATION:
+========================================================
+
+Marketplace:
+- displays live auction card
+- bidding UI
+
+Payments:
+- auto-generate order
+
+Notifications:
+- outbid warnings
+- auction won
+- auction ending soon (optional)
+
+Analytics:
+- auction conversion rates
+- bid counts
+
+You are the entire auction/bidding logic layer.

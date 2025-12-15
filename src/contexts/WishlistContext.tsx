@@ -1,0 +1,107 @@
+// src/contexts/WishlistContext.tsx
+
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "./UserContext";
+
+interface WishlistItem {
+  id: string;
+  user_id: string;
+  product_id: string;
+  created_at: string;
+}
+
+interface WishlistContextType {
+  items: WishlistItem[];
+  loading: boolean;
+  toggleWishlist: (productId: string) => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
+
+export function WishlistProvider({ children }: { children: ReactNode }) {
+  const { profile } = useUser();
+  const [items, setItems] = useState<WishlistItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadWishlist = async () => {
+    if (!profile) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("wishlist")
+      .select("*")
+      .eq("user_id", profile.id);
+
+    if (!error && data) {
+      setItems(data as WishlistItem[]);
+    }
+
+    setLoading(false);
+  };
+
+  const toggleWishlist = async (productId: string) => {
+    if (!profile) return;
+
+    const existing = items.find((i) => i.product_id === productId);
+
+    if (existing) {
+      await supabase.from("wishlist").delete().eq("id", existing.id);
+    } else {
+      await supabase.from("wishlist").insert({
+        user_id: profile.id,
+        product_id: productId,
+      });
+    }
+
+    await loadWishlist();
+  };
+
+  useEffect(() => {
+    loadWishlist();
+  }, [profile]);
+
+  useEffect(() => {
+    if (!profile) return;
+
+    const channel = supabase
+      .channel(`wishlist_${profile.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "wishlist", filter: `user_id=eq.${profile.id}` },
+        () => loadWishlist()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile]);
+
+  return (
+    <WishlistContext.Provider
+      value={{
+        items,
+        loading,
+        toggleWishlist,
+        refresh: loadWishlist,
+      }}
+    >
+      {children}
+    </WishlistContext.Provider>
+  );
+}
+
+export function useWishlist(): WishlistContextType {
+  const ctx = useContext(WishlistContext);
+  if (!ctx) {
+    throw new Error("useWishlist must be used inside WishlistProvider");
+  }
+  return ctx;
+}

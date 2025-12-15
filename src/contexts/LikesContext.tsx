@@ -1,0 +1,111 @@
+// src/contexts/LikesContext.tsx
+
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "./UserContext";
+
+interface Like {
+  id: string;
+  user_id: string;
+  post_id?: string;
+  product_id?: string;
+  created_at: string;
+}
+
+interface LikesContextType {
+  likes: Like[];
+  loading: boolean;
+  toggleLike: (opts: { postId?: string; productId?: string }) => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+const LikesContext = createContext<LikesContextType | undefined>(undefined);
+
+export function LikesProvider({ children }: { children: ReactNode }) {
+  const { profile } = useUser();
+  const [likes, setLikes] = useState<Like[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadLikes = async () => {
+    if (!profile) {
+      setLikes([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("likes")
+      .select("*")
+      .eq("user_id", profile.id);
+
+    if (!error && data) {
+      setLikes(data as Like[]);
+    }
+
+    setLoading(false);
+  };
+
+  const toggleLike = async ({ postId, productId }: { postId?: string; productId?: string }) => {
+    if (!profile) return;
+
+    const matchField = postId ? "post_id" : "product_id";
+    const matchValue = postId ?? productId;
+
+    const existing = likes.find((l) => (l as any)[matchField] === matchValue);
+
+    if (existing) {
+      await supabase.from("likes").delete().eq("id", existing.id);
+    } else {
+      await supabase.from("likes").insert({
+        user_id: profile.id,
+        [matchField]: matchValue,
+      });
+    }
+
+    await loadLikes();
+  };
+
+  useEffect(() => {
+    loadLikes();
+  }, [profile]);
+
+  useEffect(() => {
+    if (!profile) return;
+
+    const channel = supabase
+      .channel(`likes_${profile.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "likes", filter: `user_id=eq.${profile.id}` },
+        () => loadLikes()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile]);
+
+  return (
+    <LikesContext.Provider
+      value={{
+        likes,
+        loading,
+        toggleLike,
+        refresh: loadLikes,
+      }}
+    >
+      {children}
+    </LikesContext.Provider>
+  );
+}
+
+export function useLikes(): LikesContextType {
+  const ctx = useContext(LikesContext);
+  if (!ctx) {
+    throw new Error("useLikes must be used inside LikesProvider");
+  }
+  return ctx;
+}

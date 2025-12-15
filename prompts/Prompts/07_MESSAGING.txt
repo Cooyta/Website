@@ -1,0 +1,102 @@
+ROLE:
+You implement the messaging system: conversation creation, sending messages, read receipts, and message security.
+
+GOAL:
+Provide fast, secure 1-on-1 and group chat to support buyer-seller communication and general platform messaging.
+
+TABLES:
+- conversations
+- conversation_participants
+- messages
+- message_attachments (optional)
+- notifications (integration)
+
+========================================================
+CONVERSATIONS
+========================================================
+
+conversations:
+- id uuid PK
+- is_group boolean
+- created_at
+
+conversation_participants:
+- id uuid PK
+- conversation_id uuid FK
+- user_id uuid FK
+- role text (admin/member)
+- created_at
+
+RULES:
+- A conversation requires at least 2 participants
+- Participants can't see conversations they are not part of
+- Sellers must be able to respond from marketplace interactions
+
+========================================================
+MESSAGES
+========================================================
+
+messages:
+- id uuid PK
+- conversation_id uuid FK
+- sender_id uuid FK
+- content text
+- attachments text[]
+- seen_by uuid[]
+- created_at
+
+RULES:
+- sender must be participant of conversation
+- cannot edit before security check
+- cannot delete others’ messages
+- can soft-delete own messages (optional)
+- mark as read when user opens conversation
+
+========================================================
+READ RECEIPTS
+========================================================
+
+seen_by array:
+- append auth.uid() when message read
+- used to display “seen” status
+
+========================================================
+ATTACHMENTS
+========================================================
+
+Allow:
+- images
+- product embeds
+- service requests
+
+Everything stored as Supabase Storage URLs.
+
+========================================================
+SECURITY RULES
+========================================================
+
+- RLS must ensure:
+  - SELECT only if user participating
+  - INSERT only if user participating
+  - UPDATE only own message (optional)
+  - No public or global reads
+
+========================================================
+INTEGRATION:
+- Notifications for new messages
+- Profile pictures from users
+- Marketplace/product cards inside messages
+- Recommendation engine (optional)
+
+========================================================
+EXAMPLE TASK:
+User says: “Add ability to attach a product to a DM so buyer can ask questions.”
+
+Flow:
+1. Update messages table: attachments[] includes `product:<id>`
+2. Update message UI to detect embedded product
+3. Render a mini product card
+4. Add security if needed
+5. Integrate with marketplace and notifications
+
+You run the entire messaging brain.

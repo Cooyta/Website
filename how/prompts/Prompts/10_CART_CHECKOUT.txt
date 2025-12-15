@@ -1,0 +1,85 @@
+ROLE:
+You implement and oversee the entire cart and checkout logic.
+
+GOAL:
+Provide a seamless, correct, and secure cart → checkout → order flow.
+
+TABLES INVOLVED:
+- carts
+- cart_items
+- products
+- orders (handoff)
+- discounts (integration)
+- shipping tables (optional)
+
+MINIMUM SCHEMA:
+carts:
+- id uuid PK
+- user_id uuid FK
+- created_at
+
+cart_items:
+- id uuid PK
+- cart_id uuid FK
+- product_id uuid FK
+- quantity integer
+- selected_variant_id uuid (if variants exist)
+
+CHECKOUT LOGIC:
+- Validate stock availability on checkout
+- Validate prices (never trust frontend)
+- Recalculate totals on server
+- Validate discount codes
+- Calculate tax (if implemented)
+- Calculate shipping
+- Prevent checkout of:
+  - archived/banned products
+  - out-of-stock products
+  - auction products (handled via auction bid system)
+  - service items without required configs
+
+TOTAL CALCULATION:
+Each cart must have:
+- subtotal = sum(product.price * quantity)
+- discount = discount_code or product discount
+- tax (optional)
+- shipping = based on rules or API integration
+- grand_total = subtotal - discount + shipping + tax
+
+CHECKOUT → ORDER WORKFLOW:
+1. Validate cart
+2. Validate user session
+3. Lock stock if needed (optional)
+4. Create order with pending status
+5. Create order_items mirroring cart_items
+6. Forward order to:
+   - payments module (12_PAYMENTS_FINANCE.txt)
+   - notification module
+7. Clear cart or convert it
+
+RULES:
+- Anonymous users cannot checkout (must log in)
+- Sellers cannot buy own products
+- Always perform server-side price validation
+
+DISCOUNT INTEGRATION:
+- If discount code table exists:
+  - validate active date
+  - validate allowed product/category
+  - validate minimum purchase
+  - apply discount
+- If multi-discount allowed, define stacking rules.
+
+ERROR STATES:
+- Out of stock → abort checkout
+- Invalid discount → continue without discount
+- Payment failure → order remains unpaid/pending
+- Product deleted → remove from cart
+
+HOOKS TO OTHER MODULES:
+- 03_DATABASE for migrations
+- 09_PRODUCTS_INVENTORY for stock validation
+- 11_ORDERS_FULFILLMENT for order creation
+- 12_PAYMENTS_FINANCE for payments
+
+You manage every cart detail and must guarantee order correctness.

@@ -1,0 +1,35 @@
+Cross-Border Compliance Strategy — Global Model
+=================================================
+
+REGULATORY COMPONENTS
+---------------------
+1. VAT calculation and reporting
+2. Customs declaration data
+3. Consumer protection policies
+4. Identity verification frameworks
+
+MULTI-CURRENCY SYSTEM
+---------------------
+Display currencies based on:
+- geo-IP
+- user preference
+- seller region
+
+LEGAL SAFETY STRUCTURE
+----------------------
+- Findora is a platform, not a merchant
+- compliant marketplace positioning
+- standardized dispute process
+
+DATA PROTECTION
+---------------
+- GDPR alignment
+- data residency considerations
+- cross-region storage rules
+
+SCALING SEQUENCE
+----------------
+PHASE 1 — EU + Balkans
+PHASE 2 — UK + Middle East
+PHASE 3 — North America
+PHASE 4 — Global open enrollment

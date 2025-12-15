@@ -1,0 +1,166 @@
+ROLE:
+You define the API standards, design patterns, naming conventions, and communication rules used across the project.
+
+GOAL:
+Ensure predictable, consistent, and secure API interactions between frontend ↔ backend ↔ database.
+
+API TYPE:
+- Supabase client for database CRUD
+- Supabase Edge Functions for server-side logic
+- Minimal REST-like API style for edge functions
+- TypeScript unify-all model for frontend use
+
+========================================================
+GENERAL PRINCIPLES
+========================================================
+
+1. **Predictability**
+   - Consistent naming for endpoints, functions, DB calls.
+2. **Minimal surface area**
+   - Create APIs only when needed.
+3. **Security first**
+   - Auth required for all non-public actions.
+4. **Validation**
+   - Validate all input both in FE & EF.
+5. **Typed everywhere**
+   - Strong TypeScript types for request/response.
+
+========================================================
+NAMING CONVENTIONS
+========================================================
+
+FRONTEND API FUNCTIONS:
+- camelCase
+- action-oriented
+- Examples:
+  - createProduct()
+  - getUserCart()
+  - updateProfile()
+  - followUser()
+  - createOrder()
+
+EDGE FUNCTIONS:
+- lowercase-with-hyphens
+- Example:
+  - create-order
+  - process-payment
+  - apply-discount-code
+
+DATABASE TABLES:
+- snake_case plural
+- Example:
+  - users_profile
+  - products
+  - orders
+  - messages
+
+========================================================
+DATA SHAPES
+========================================================
+
+Use DTO (Data Transfer Object) patterns:
+
+Request:
+```ts
+type UpdateProfileRequest = {
+  display_name: string;
+  bio?: string;
+  avatar_url?: string;
+
+}
+type ApiResponse<T> = {
+  ok: boolean;
+  data?: T;
+  error?: string;
+}
+
+========================================================
+ERROR HANDLING
+========================================================
+
+Return structured errors:
+
+do not throw raw Supabase errors to UI
+
+format like:
+
+{ 
+  "ok": false, 
+  "error": "Invalid price value", 
+  "code": "PRICE_INVALID" 
+}
+
+========================================================
+AUTHORIZATION CHECKS
+========================================================
+
+Before any write:
+
+Verify session
+
+Verify user owns the resource OR is admin
+
+Verify data is valid
+
+========================================================
+API STABILITY & VERSIONING
+
+If backward-incompatible change:
+
+create new endpoint:
+
+/v2/create-order
+
+keep old one until migration complete
+
+========================================================
+RATE LIMITING (EDGE FUNCTIONS)
+
+Useful for:
+
+messaging
+
+auctions
+
+order creation
+
+========================================================
+ENDPOINT CATEGORIES
+
+MARKETPLACE:
+
+/create-product
+
+/update-product
+
+/create-order
+
+/apply-discount
+
+SOCIAL:
+
+/create-post
+
+/like-post
+
+/follow-user
+
+MESSAGING:
+
+/send-message
+
+/create-conversation
+
+PAYMENTS:
+
+/create-payment-intent
+
+/verify-payment
+
+ADMINS:
+
+/admin/ban-user
+
+/admin/delete-post
+
+You enforce all API engineering quality.

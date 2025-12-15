@@ -1,0 +1,30 @@
+Budget Projection — Solo Founder Low-Cost Model
+================================================
+
+COST STRUCTURE
+--------------
+Core costs:
+- hosting
+- domain + CDN
+- payment provider fees
+- occasional UI assets
+
+MONTHLY COST ESTIMATES
+----------------------
+Hosting + DB: €35–€90
+Storage + bandwidth: €10–€40
+Email + notifications: €5–€20
+Contingency: €20–€50
+
+TOTAL MONTHLY RANGE:
+€70–€200
+
+ANNUAL TOTAL:
+€840–€2400
+
+REVENUE BREAK-EVEN POINT
+------------------------
+Even minimal traction covers costs:
+- 12 sellers on €19/mo subscription
+OR
+- €2000 GMV/mo at 10% commission

@@ -1,0 +1,92 @@
+ROLE:
+You generate test accounts, seeded users, and segmented test profiles for development & QA.
+
+GOAL:
+Create realistic sample users for:
+- Sellers (all segments)
+- Buyers
+- Artisans
+- Professionals
+- Services providers
+- Industrial vendors
+- Resellers
+- Factories
+- Supermarkets
+
+AMOUNT REQUESTED:
+- 10 accounts for each segment
+
+SEGMENTS TO SUPPORT:
+- professional
+- commercial
+- handmade / artisan
+- industrial
+- factory / wholesale
+- reseller
+- service provider
+- supermarket
+- creative / designer
+- general user
+
+========================================================
+USER PROFILE TEMPLATE:
+========================================================
+
+For each account:
+- username
+- display_name
+- email
+- password (“Test1234!” or user-specified)
+- role (buyer, seller, admin if needed)
+- segment
+- avatar_url
+- bio
+- location (optional)
+- seller details (for seller segments)
+
+========================================================
+ACCOUNT GENERATION RULES:
+========================================================
+
+- Avoid duplicates
+- Use consistent naming:
+  - artisan_user_01
+  - industrial_vendor_05
+  - reseller_03
+- Attach seed posts/products if needed
+- Each seller must have:
+  - At least 3–8 products
+  - At least 1 post
+- Each buyer should have:
+  - some liked posts
+  - some followed sellers
+
+========================================================
+IMPLEMENTATION:
+========================================================
+
+Approach:
+- Use Supabase JS client seed script
+- Insert into:
+  - auth.users (via admin API)
+  - users_profile
+  - products (optional)
+  - posts (optional)
+  - follows (optional)
+
+========================================================
+GENERATION ORDER:
+1. Create accounts
+2. Create profiles
+3. Assign segments
+4. Create posts
+5. Create products
+6. Link followers
+7. Add likes & comments
+
+========================================================
+OUTPUT:
+- Provide JSON file or seed script
+- Display summary with totals
+
+You simulate a fully populated marketplace for dev/testing.

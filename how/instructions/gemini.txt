@@ -1,0 +1,166 @@
+# Project Bor: The Complete Guide
+
+This document provides a comprehensive overview of the Bor project, its architecture, features, and guides for users, administrators, and future developers.
+
+## 1. Project Overview
+
+### 1.1. Purpose & Vision
+
+**Bor** is a modern, full-featured social e-commerce marketplace. It is designed to be a vibrant online ecosystem where creativity, community, and commerce intersect.
+
+- **Core Concept:** The platform merges the engaging aspects of a social network with the functionality of a robust e-commerce marketplace. Users can create profiles, share content (posts), follow each other, and interact through likes, comments, and real-time messaging.
+- **Marketplace:** Sellers, ranging from individual artisans to professional businesses, can list products for sale. Buyers can browse, search, purchase items, and leave reviews, creating a dynamic and trustworthy shopping experience.
+- **AI-Powered Discovery:** The platform is architected to support AI-powered recommendations and search, helping users discover new products, posts, and creators tailored to their interests.
+
+## 2. Technical Architecture & Stack
+
+The project is built on a modern, scalable, and maintainable technology stack, emphasizing developer experience and performance.
+
+### 2.1. Frontend
+
+- **Framework:** React (v18) with Vite for a fast and efficient development environment.
+- **Language:** TypeScript for type safety and improved code quality.
+- **Styling:** Tailwind CSS, a utility-first CSS framework, for rapid and responsive UI development.
+- **Component Library:** `shadcn/ui`, providing a set of accessible and composable UI components.
+- **State Management:** A combination of React's built-in hooks (`useState`, `useEffect`) and the Context API for global state management (e.g., `AuthContext`, `CartContext`).
+- **Routing:** `react-router-dom` for client-side routing.
+
+### 2.2. Backend & Database (BaaS)
+
+- **Provider:** Supabase, an open-source Firebase alternative.
+- **Database:** PostgreSQL, a powerful and reliable relational database. The schema is managed through declarative migration files located in `supabase/migrations`.
+- **Authentication:** Supabase Auth for user signup, login, and secure session management.
+- **Storage:** Supabase Storage for user-generated content like avatars, post images, and product images.
+- **Serverless Functions:** Supabase Edge Functions (Deno-based) for server-side logic, such as the scheduled job for calculating analytics.
+- **Database Functions (RPC):** PostgreSQL functions are used extensively to encapsulate complex business logic (e.g., full-text search, admin actions) and expose it securely to the frontend via RPC calls.
+
+### 2.3. DevOps & Deployment
+
+- **CI/CD:** GitHub Actions for continuous integration (linting, testing, building) on every push and pull request. The workflow is defined in `.github/workflows/ci.yml`.
+- **Hosting:** The project is configured for seamless deployment to Vercel. The configuration is defined in `vercel.json`.
+- **Error Monitoring:** Sentry for real-time error tracking and performance monitoring in production, initialized in `src/main.tsx` and integrated with `src/components/ErrorBoundary.tsx`.
+
+### 2.4. Interconnectivity
+
+The frontend and backend are connected as follows:
+1.  **Supabase Client:** The React frontend uses the official `supabase-js` client library to interact with the Supabase backend. The client is initialized in `src/integrations/supabase/client.ts`.
+2.  **API Calls:** The frontend makes calls to the Supabase API for all database operations (CRUD), authentication, and storage.
+3.  **RPC:** For complex operations, the frontend calls PostgreSQL functions directly using Supabase's `rpc()` method. This is used for features like search and admin actions.
+4.  **Real-time:** The frontend subscribes to database changes (inserts, updates, deletes) using Supabase's real-time subscriptions. This is used for features like live notifications and chat.
+5.  **Edge Functions:** The frontend can call Edge Functions as RESTful endpoints. The analytics cron job is an example of an Edge Function that is called by the Supabase scheduler.
+
+## 3. How to Modify & Enhance the Project
+
+This project is designed to be modular and extensible. Here's a guide to common modifications:
+
+### 3.1. Adding a New Page
+
+1.  **Create the Component:** Create a new `.tsx` file in the `src/pages` directory (e.g., `src/pages/MyNewPage.tsx`).
+2.  **Add to Router:** Open `src/App.tsx` and add a new lazy-loaded import for your page.
+3.  **Add the Route:** Add a new `<Route>` component within the `<Routes>` block in `App.tsx`, specifying the path and the component.
+
+### 3.2. Modifying a Component
+
+1.  **Locate the Component:** Find the component you want to change in the `src/components` directory.
+2.  **Make Changes:** Modify the JSX for UI changes, or the logic within the component for functional changes.
+3.  **Use Hooks:** For data fetching or complex state, consider creating a new custom hook in the `src/hooks` directory to keep the component clean.
+
+### 3.3. Changing the Database Schema
+
+1.  **Create a Migration:** To add a new table or column, create a new SQL file in the `supabase/migrations` directory. The filename should be a timestamp (e.g., `YYYYMMDDHHMMSS_my_new_table.sql`).
+2.  **Write SQL:** Write the `CREATE TABLE` or `ALTER TABLE` statements in the new file.
+3.  **Apply the Migration:** Run `npx supabase db reset` in your terminal. This will reset your local database and apply all migrations, including the new one.
+
+## 4. User Guide: How to Use Bor
+
+### 4.1. Getting Started
+
+- **Sign Up:** Create a new account using your email, username, and a secure password.
+- **Sign In:** Log in to your existing account. You can also sign in using Google.
+- **The Feed:** The main page you land on after logging in, showing a chronological feed of posts from all users. You can scroll down to automatically load more posts.
+
+### 4.2. Social Features
+
+- **Your Profile:** Click on your avatar in the header to go to your profile. You can edit your bio, social links, and upload a new avatar.
+- **Viewing Other Profiles:** Click on any user's name or avatar to view their profile.
+- **Following Users:** On another user's profile, click the "Follow" button. Their posts will appear in your (future) "Following" feed.
+- **Liking Posts:** Click the "Heart" icon on a post to like it.
+- **Commenting:** On a post's detail page, you can write and submit comments. You can also edit or delete your own comments.
+- **Reposting:** Click the "Repeat" icon to repost another user's content.
+
+### 4.3. E-commerce Features
+
+- **Shopping:** Browse products on the feed, or use the search to find specific items.
+- **Product Details:** Click on any product to view its details, including price, description, images, and reviews.
+- **Shopping Cart:** Click the "Add to Cart" button to add a product to your cart. You can view your cart by clicking the shopping cart icon in the header.
+- **Checkout:** From the cart, proceed to checkout to enter your shipping information and (simulated) payment details.
+- **Order History:** After placing an order, you can view it and all past orders on the "Order History" page, accessible from your profile dropdown.
+
+## 5. Admin Guide: Platform Management
+
+### 5.1. Accessing the Dashboard
+
+- To access the admin dashboard, you must have the 'admin' role in the `profiles` table. Navigate to `/admin-dashboard`.
+
+### 5.2. Dashboard Tab
+
+- The main dashboard provides an at-a-glance overview of key platform statistics:
+    - **Total Users:** The total number of registered users.
+    - **Total Posts:** The total number of posts created.
+    - **Total Products:** The total number of products listed.
+    - **Total Orders:** The total number of orders placed.
+
+### 5.3. User Management Tab
+
+- This tab displays a table of all registered users. You can:
+    - **Search:** Use the search bar to find users by username or email.
+    - **Ban/Unban:** Click the "Ban" icon on a user's row to open a dialog. You can provide an optional reason and confirm the ban. Banned users cannot log in. You can unban a user in the same way.
+    - **Change Role:** Click the "Edit" icon to open a dialog where you can change a user's role to 'user', 'seller', or 'admin'. **Be extremely careful when granting admin privileges.**
+
+### 5.4. Content Moderation Tabs
+
+- **Posts Tab:**
+    - Displays a list of all posts on the platform.
+    - The "Delete" button allows an admin to perform a soft delete on a post, hiding it from public view and recording the reason.
+- **Products Tab:**
+    - Displays a list of all products.
+    - The "Remove" button allows an admin to change a product's status to 'removed', hiding it from the store.
+
+### 5.5. Audit Logs Tab
+
+- This tab provides a crucial record of all actions taken by administrators. It displays:
+    - Which admin performed the action.
+    - What the action was (e.g., `user_banned`, `post_deleted`).
+    - The type and ID of the entity that was affected.
+    - A timestamp for the action.
+
+## 6. Deployment Guide
+
+(This is a refined version of the `DEPLOYMENT_GUIDE.md` file.)
+
+### 6.1. Push to GitHub
+
+Ensure all changes are committed and pushed to your GitHub repository.
+
+### 6.2. Create a Vercel Project
+
+1.  Go to the [Vercel dashboard](https://vercel.com/dashboard).
+2.  Import your GitHub repository.
+3.  Vercel will automatically detect the Vite configuration.
+
+### 6.3. Configure Environment Variables
+
+In your Vercel project settings, under "Environment Variables", add the following:
+
+*   **`VITE_SUPABASE_URL`**: Your Supabase project URL.
+*   **`VITE_SUPABASE_ANON_KEY`**: Your Supabase `anon` key.
+
+### 6.4. Deploy!
+
+Trigger a new deployment in Vercel. It will build and deploy your application to a live URL.
+
+### 6.5. Deploy & Schedule Supabase Functions
+
+1.  **Deploy Edge Function:** From your local terminal, run: `npx supabase functions deploy update-stats --no-verify-jwt`.
+2.  **Set Service Role Key:** In the Supabase dashboard under `Edge Functions`, add an environment variable to your `update-stats` function named `SUPABASE_SERVICE_ROLE_KEY` and set its value to your `service_role` secret key.
+3.  **Schedule the Function:** In the Supabase dashboard under `Database` > `Schedulers`, create a new job to run the `update-stats` function on a schedule (e.g., `@daily` for once a day).

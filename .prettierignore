@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.vitest
+playwright-report
+*.min.js
+*.min.css
+junk
+

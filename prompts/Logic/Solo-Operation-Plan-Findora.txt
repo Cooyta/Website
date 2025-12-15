@@ -1,0 +1,49 @@
+Solo Operation Plan — AI-Driven Founder Model
+================================================
+
+WHY SOLO WORKS
+--------------
+Findora’s architecture supports:
+- low operational overhead
+- automated moderation
+- payment automation
+- minimal manual support
+
+TASK ALLOCATION
+---------------
+Founder handles:
+- strategy
+- product direction
+- GTM execution
+- platform oversight
+
+AI handles:
+- copywriting
+- marketing assets
+- customer responses
+- documentation
+- code augmentation
+
+WHEN TO USE AI
+--------------
+Use AI for:
+✓ coding assistance
+✓ debugging
+✓ UX writing
+✓ social content
+✓ landing pages
+✓ email sequences
+✓ analytics explanation
+
+WHEN NOT TO USE AI
+------------------
+Avoid AI for:
+✗ security decisions
+✗ financial compliance
+✗ legal policy drafting
+
+SUPPORT LOAD PROJECTION
+-----------------------
+Month 1–3: 1–3 hours/day
+Month 4–8: 2–4 hours/day
+Month 9–12: 1–2 hours/day

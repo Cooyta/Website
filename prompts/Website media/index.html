@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Commerce</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo"><img src="logo.png" alt="Logo"></div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search...">
+            <button>🔍</button>
+        </div>
+        <div class="nav-icons">
+            <div id="notifications" class="icon">🔔<span class="badge">3</span></div>
+            <div id="cart" class="icon">🛒<span class="badge">5</span></div>
+            <div id="messages" class="icon">💬<span class="badge">2</span></div>
+            <div class="profile-dropdown">
+                <img src="profile.jpg" alt="Profile" class="profile-pic">
+                <div class="dropdown-content">
+                    <a href="#">Profile</a>
+                    <a href="#">Settings</a>
+                    <a href="#">Logout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tabs Container -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-button active" data-tab="photos">Photos</button>
+            <button class="tab-button" data-tab="videos">Videos</button>
+            <button class="tab-button" data-tab="info">Information</button>
+        </div>
+        <div class="tab-content">
+            <div id="photos" class="tab-pane active">
+                <div class="image-grid">
+                    <img src="photo1.jpg" alt="Photo 1">
+                    <img src="photo2.jpg" alt="Photo 2">
+                    <img src="photo3.jpg" alt="Photo 3">
+                </div>
+            </div>
+            <div id="videos" class="tab-pane">
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
+            </div>
+            <div id="info" class="tab-pane">
+                <p>Welcome to our platform! Here you can find the latest products, deals, and more.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Container -->
+    <div class="container">
+
+        <!-- Middle Section (Posts) -->
+        <main class="middle-section">
+            <div class="content-container">
+                <h2>Latest Posts</h2>
+                <div class="feed">
+                    <!-- JavaScript will generate posts here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Left Section (Useful Links) -->
+        <aside class="left-section">
+            <h2>Useful Links</h2>
+            <ul>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>🏠</span>
+                        <span class="dropdown-text">Home</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Notifications</a></li>
+                        <li><a href="#">Messages</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>📂</span>
+                        <span class="dropdown-text">Eliza prle</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Electronics</a></li>
+                        <li><a href="#">Fashion</a></li>
+                        <li><a href="#">Home & Garden</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>🔥</span>
+                        <span class="dropdown-text">Trending</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Top Products</a></li>
+                        <li><a href="#">Popular Brands</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>💰</span>
+                        <span class="dropdown-text">Deals</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Flash Sales</a></li>
+                        <li><a href="#">Discounts</a></li>
+                        <li><a href="#">Coupons</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>❓</span>
+                        <span class="dropdown-text">Help</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="#">Support</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Right Section (Profile Links) -->
+        <aside class="right-section">
+            <h2>Profile Links</h2>
+            <ul>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>👤</span>
+                        <span class="dropdown-text">My Profile</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Edit Profile</a></li>
+                        <li><a href="#">Privacy Settings</a></li>
+                        <li><a href="#">Security</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>📦</span>
+                        <span class="dropdown-text">Orders</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Order History</a></li>
+                        <li><a href="#">Track Order</a></li>
+                        <li><a href="#">Returns</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>❤️</span>
+                        <span class="dropdown-text">Wishlist</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Saved Items</a></li>
+                        <li><a href="#">Favorites</a></li>
+                        <li><a href="#">Recently Viewed</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <div class="dropdown-header">
+                        <span>⚙️</span>
+                        <span class="dropdown-text">Settings</span>
+                    </div>
+                    <ul class="dropdown-content">
+                        <li><a href="#">Account Settings</a></li>
+                        <li><a href="#">Notifications</a></li>
+                        <li><a href="#">Preferences</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

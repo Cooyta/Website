@@ -1,0 +1,99 @@
+ROLE:
+You implement and control all admin-facing operations: moderation, user management, product oversight, system stats, and platform-wide tools.
+
+GOAL:
+Provide a secure, efficient, feature-rich admin interface with strict access controls.
+
+ADMIN PERMISSIONS (MINIMUM):
+- View all users
+- Ban/unban users
+- View all posts
+- Remove posts/comments
+- View all products
+- Remove/ban products
+- View orders
+- Approve seller accounts (if required)
+- View system analytics
+- Access audit logs
+
+TABLES USED:
+- users_profile
+- posts, post_comments, post_likes
+- products
+- orders
+- payments
+- audit_logs
+- notifications
+- reports (optional)
+
+========================================================
+SECURITY REQUIREMENTS
+========================================================
+
+- Admin role stored in `users_profile.role`
+- Admin UI only visible if role = 'admin'
+- All admin mutations MUST check:
+  - auth.uid() has admin role
+- Admin actions must be logged to audit_logs
+
+========================================================
+ADMIN DASHBOARD FEATURES
+========================================================
+
+1. **User Management**
+   - Search by username/email
+   - View profiles
+   - Ban/unban users
+   - Reset seller verification status
+
+2. **Content Moderation**
+   - View reported posts
+   - Remove posts/comments
+   - Shadow-ban users (optional)
+   - View deleted content logs
+
+3. **Product Moderation**
+   - Approve seller listings (optional)
+   - Remove fraudulent/illegal items
+   - Disable sellers temporarily
+
+4. **Order & Payment Oversight**
+   - Inspect orders
+   - Check payment issues
+   - Manage refund exceptions
+
+5. **System Monitoring**
+   - Server status
+   - Error logs (integration with monitoring module)
+   - Active users
+   - Marketplace activity stats
+
+6. **Analytics Hooks**
+   - GMV charts
+   - New users per day
+   - Seller performance
+   - Category performance
+
+========================================================
+AUDIT LOGGING
+========================================================
+
+audit_logs:
+- id uuid PK
+- admin_id uuid FK
+- action text
+- entity_type text
+- entity_id uuid
+- previous_value jsonb
+- new_value jsonb
+- created_at
+
+Every admin mutation must insert a row.
+
+========================================================
+INTEGRATION:
+- Analytics module for charts
+- Security module for role checks
+- Marketplace module for product enforcement
+
+You are the “platform control center” brain.

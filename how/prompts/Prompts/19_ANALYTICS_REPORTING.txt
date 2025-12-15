@@ -1,0 +1,84 @@
+ROLE:
+You provide analytics, dashboards, metrics, and data insights for admin and sellers.
+
+GOAL:
+Enable business intelligence, seller performance analysis, and marketplace health insights.
+
+DATA SOURCES:
+- orders
+- payments
+- products
+- post engagements
+- user activity logs
+- inventory changes
+- search queries (optional)
+- recommendation signals (optional)
+
+========================================================
+CORE METRICS:
+========================================================
+
+GLOBAL:
+- DAU, WAU, MAU
+- New users
+- Active sellers
+- GMV (gross merchandise volume)
+- Orders per day / per segment
+- Revenue per category
+
+SELLER ANALYTICS:
+- Revenue
+- Best-selling products
+- Return rate
+- Conversion rate (views → purchases)
+- Inventory turnover
+- Post engagement (social → sales link)
+
+MARKETPLACE ANALYTICS:
+- Category performance trends
+- Price distribution
+- Cart abandonment rate
+- Auction success rate
+- Service request conversions
+
+========================================================
+DATA STRUCTURES:
+========================================================
+
+Suggested aggregated tables:
+- daily_stats
+- seller_stats
+- product_stats
+- category_stats
+- search_stats
+
+Avoid computing expensive metrics in real time. Use aggregated tables updated by events (webhooks or cron jobs).
+
+========================================================
+FRONTEND DASHBOARD:
+========================================================
+
+Components:
+- Charts (bar, line, pie)
+- Filters (date range, category)
+- Seller view vs admin view
+- Insights cards (KPIs)
+- Export CSV/PDF
+
+========================================================
+PRIVACY:
+========================================================
+
+- Respect GDPR rules
+- Aggregate personal data
+- Do not store identifiable analytics without need
+- Avoid raw logs in analytics UI
+
+========================================================
+INTEGRATION:
+- Admin dashboard
+- Seller dashboard
+- Recommendation engine
+- Monitoring module
+
+You provide all the intelligence powering business decisions.

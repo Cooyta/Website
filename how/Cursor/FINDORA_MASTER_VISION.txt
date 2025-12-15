@@ -1,0 +1,991 @@
+================================================================================
+FINDORA PLATFORM - COMPREHENSIVE MASTER VISION DOCUMENT
+================================================================================
+Created: 2024
+Purpose: Complete synthesis of all instructions, prompts, platform research,
+         and architectural vision for the Findora social-commerce platform
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Executive Summary & Vision
+2. Platform Purpose & Market Positioning
+3. Technical Architecture & Stack
+4. Feature Analysis from Major Platforms
+5. Complete Feature Roadmap
+6. Database Schema & Data Model
+7. Security & Compliance Framework
+8. User Journeys & Workflows
+9. Business Model & Monetization
+10. Implementation Status & Gaps
+11. Development Workflow & Best Practices
+12. Deployment & Operations Guide
+13. Residue Cleanup Plan
+14. Future Roadmap & Expansion
+
+================================================================================
+1. EXECUTIVE SUMMARY & VISION
+================================================================================
+
+PROJECT NAME: Findora
+TYPE: Full-Stack Social-Commerce Platform
+TARGET REGION: Balkans / Southeastern Europe (Phase 1)
+LAUNCH STATUS: 6/16 Major Systems Complete (37.5%)
+
+CORE VISION STATEMENT:
+"The first platform where social identity, buying, selling, auctions, and 
+services exist in one unified ecosystem."
+
+MISSION:
+To replace fragmented online marketplaces (Facebook groups, WhatsApp sales,
+anonymous platforms) with a trusted, identity-based commercial network where
+social interaction fuels economic activity.
+
+KEY DIFFERENTIATORS:
+1. Identity-First Commerce: All transactions tied to verified profiles
+2. Multi-Economy Integration: Products + Services + Auctions + Social in one place
+3. Real-Time Engagement: Live messaging, bidding, notifications
+4. Network Effects: Content → Visibility → Commerce → Ratings → Trust → Users
+5. Balkan-First Strategy: Addresses regional trust and fragmentation issues
+
+BUSINESS MODEL:
+- Commission-based (5-15% on transactions)
+- Subscription tiers ($29-$49/month for sellers)
+- Featured listing boosts
+- Future token/credit economy
+- Mixed monetization from day one
+
+================================================================================
+2. PLATFORM PURPOSE & MARKET POSITIONING
+================================================================================
+
+MARKET PROBLEM:
+The Balkan/Southeast European market suffers from:
+- Fragmented online selling (Facebook groups, WhatsApp, multiple platforms)
+- Low trust in anonymous marketplaces
+- No unified platform for artisans, resellers, service providers
+- Limited real-time engagement and social commerce integration
+- High mobile usage but low credit card adoption
+
+SOLUTION:
+Findora combines the best features of:
+- Facebook Marketplace (social discovery) → But with identity & trust
+- Etsy (handmade/services) → But with auctions & messaging
+- eBay (auctions) → But with social feed & services
+- Fiverr (custom work) → But with products & auctions
+- Vinted (resale) → But with new products & services
+
+TARGET USERS:
+1. BUYERS: Seeking curated products, auctions, services with trust
+2. SELLERS: Needing exposure without paid ads, social-driven visibility
+3. SERVICE PROVIDERS: Offering custom/commission work
+4. AUCTION PARTICIPANTS: Competitive bidding for unique items
+5. COMMUNITY MEMBERS: Social interaction integrated with commerce
+
+COMPETITIVE ADVANTAGE:
+- Multi-segment integration cannot be replicated quickly
+- Identity-based trust reduces fraud and increases conversion
+- Real-time features drive engagement and urgency
+- Built-in analytics empower sellers
+- Network effects create moat as user base grows
+
+================================================================================
+3. TECHNICAL ARCHITECTURE & STACK
+================================================================================
+
+FRONTEND ARCHITECTURE:
+---------------------
+Framework: React 18 with TypeScript
+Build Tool: Vite (fast HMR, optimized builds)
+Styling: Tailwind CSS + shadcn/ui component library
+State Management:
+  - React Query (TanStack Query) for server state
+  - React Context API for global UI state (auth, cart, theme)
+Routing: React Router DOM (client-side)
+Icons: Lucide React
+Forms: React Hook Form + Zod validation
+Date Handling: date-fns
+Notifications: Sonner (toast notifications)
+Error Tracking: Sentry (production)
+
+Folder Structure:
+src/
+├── components/          # Reusable UI components
+│   ├── ui/             # shadcn/ui base components
+│   └── [feature]/      # Feature-specific components
+├── pages/              # Route-based page components
+├── contexts/           # React Context providers
+├── hooks/              # Custom React hooks
+├── lib/                # Utilities, validation, API clients
+├── integrations/       # External service integrations
+│   └── supabase/       # Supabase client & types
+├── data/               # Static data, mock data, seed scripts
+└── scripts/            # Database seeding, maintenance
+
+BACKEND ARCHITECTURE:
+---------------------
+Platform: Supabase (Open-source Firebase alternative)
+Database: PostgreSQL (managed by Supabase)
+Authentication: Supabase Auth
+  - Email/password
+  - Google OAuth
+  - 2FA support
+  - Session management
+Storage: Supabase Storage (images, files, attachments)
+Realtime: Supabase Realtime (WebSocket subscriptions)
+Edge Functions: Deno-based serverless functions
+Database Functions: PostgreSQL RPC functions
+
+Security:
+- Row-Level Security (RLS) policies
+- JWT-based authentication
+- Parameterized queries
+- Audit logging
+- Rate limiting (planned)
+
+PAYMENT PROCESSING:
+------------------
+Provider: Stripe
+Integration: @stripe/react-stripe-js (frontend)
+Status: Frontend UI complete, backend webhooks needed
+Features:
+- Payment intents
+- Refunds
+- Multi-currency (planned)
+- Seller payouts (planned)
+
+DEPLOYMENT:
+-----------
+Frontend Hosting: Vercel
+CI/CD: GitHub Actions (.github/workflows/ci.yml)
+Database: Supabase Cloud
+Monitoring: Sentry (errors), Supabase Dashboard (metrics)
+Domain: Configurable via Vercel
+
+================================================================================
+4. FEATURE ANALYSIS FROM MAJOR PLATFORMS
+================================================================================
+
+SOCIAL NETWORKS (Facebook, Instagram, Twitter):
+------------------------------------------------
+Features Adopted:
+✓ User profiles with customization
+✓ Social feed (chronological + algorithmic)
+✓ Posts with images/videos
+✓ Likes, comments, shares
+✓ Follow/unfollow system
+✓ Direct messaging
+✓ Real-time notifications
+✓ Hashtags and content discovery
+✓ User verification badges
+
+Findora Enhancements:
+- Product embedding in posts
+- Direct purchase from feed
+- Seller-focused social features
+- Commerce-driven engagement metrics
+
+E-COMMERCE PLATFORMS (Amazon, Shopify, Etsy):
+---------------------------------------------
+Features Adopted:
+✓ Product catalog with rich descriptions
+✓ Multi-image galleries with zoom
+✓ Shopping cart and wishlist
+✓ Secure checkout process
+✓ Order tracking and history
+✓ Customer reviews and ratings
+✓ Category navigation
+✓ Advanced search and filtering
+✓ Inventory management
+✓ Seller dashboards
+
+Findora Enhancements:
+- Social proof integration (follows, shares)
+- Real-time inventory updates
+- Social feed product discovery
+- Integrated messaging for order communication
+
+DROPSHIPPING PLATFORMS (Oberlo, Spocket, AliExpress):
+-----------------------------------------------------
+Features Adopted:
+✓ Supplier integration APIs
+✓ Automated order forwarding
+✓ Inventory synchronization
+✓ Product import tools
+✓ Bulk operations
+
+Findora Implementation (Planned):
+- Supplier API connections
+- Automated fulfillment workflows
+- Real-time stock updates
+- Dropshipping seller tools
+
+AUCTION PLATFORMS (eBay, Catawiki):
+-----------------------------------
+Features Adopted:
+✓ Real-time bidding system
+✓ Auction countdown timers
+✓ Bid history tracking
+✓ Reserve price support
+✓ Automatic winner selection
+✓ Outbid notifications
+✓ Auction extensions (sniping protection)
+
+Findora Enhancements:
+- Social sharing of auctions
+- Profile-based bidder trust
+- Integrated messaging for winners
+- Social feed auction promotion
+
+SERVICE MARKETPLACES (Fiverr, Upwork, Etsy Services):
+------------------------------------------------------
+Features Adopted:
+✓ Service provider profiles
+✓ Custom order requests
+✓ Competitive offer system
+✓ Project delivery workflow
+✓ Revision management
+✓ Service categories and tags
+✓ Portfolio display
+
+Findora Enhancements:
+- Integrated with product marketplace
+- Social proof for service providers
+- Real-time negotiation via messaging
+- Combined seller profiles (products + services)
+
+================================================================================
+5. COMPLETE FEATURE ROADMAP
+================================================================================
+
+PHASE 1: CORE LAUNCH (Months 0-3) - 37.5% COMPLETE
+---------------------------------------------------
+✅ COMPLETED SYSTEMS (6/16):
+
+1. ✅ Real-Time Messaging System
+   - 1-on-1 chat, group messaging
+   - Read receipts, typing indicators
+   - File attachments, voice messages
+   - Real-time updates via Supabase Realtime
+
+2. ✅ Enhanced Auctions
+   - Auction creation and management
+   - Real-time bidding with validation
+   - Automatic winner selection
+   - Auction lifecycle management
+
+3. ✅ Advanced Services
+   - Service listings
+   - Custom order requests
+   - Competitive offer system
+   - Service delivery workflow
+
+4. ✅ Payments & Finance (UI)
+   - Stripe payment integration (frontend)
+   - Payment form and validation
+   - Order creation flow
+   - Refund management structure
+
+5. ✅ Admin Dashboard
+   - User management (view, ban, role changes)
+   - Content moderation (posts, products)
+   - System analytics overview
+   - Audit logging
+
+6. ✅ Analytics & Reporting
+   - Daily stats tracking
+   - Seller performance metrics
+   - Revenue analytics
+   - Dashboard with KPIs
+
+⚠️ INCOMPLETE SYSTEMS (10/16):
+
+7. ⚠️ Payments Backend
+   - Stripe webhook handling
+   - Server-side payment validation
+   - Automatic order fulfillment
+   - Seller payout processing
+
+8. ⚠️ Test Data Generation
+   - Comprehensive seed scripts
+   - Realistic user profiles
+   - Diverse product listings
+   - Social interaction data
+
+9. ⚠️ DevOps Infrastructure
+   - Kubernetes orchestration
+   - Monitoring stack (Prometheus + Grafana)
+   - Load balancing
+   - High availability setup
+
+10. ⚠️ CI/CD Automation
+    - GitHub Actions workflows
+    - Multi-environment deployment
+    - Security scanning
+    - Performance testing
+
+11. ⚠️ System Monitoring
+    - Application performance monitoring
+    - Centralized logging (ELK stack)
+    - Real-time alerting
+    - Infrastructure monitoring
+
+12. ⚠️ Security Enhancements
+    - Multi-factor authentication
+    - Advanced API security (OAuth 2.0)
+    - Automated security scanning
+    - Data encryption at rest
+
+13. ⚠️ GDPR Privacy Compliance
+    - Data subject access requests
+    - Right to erasure implementation
+    - Data portability export
+    - Consent management
+
+14. ⚠️ Data Validation Rules
+    - Comprehensive client-side validation
+    - Advanced server-side validation
+    - File upload security
+    - Cross-field validation
+
+15. ⚠️ API Standards Documentation
+    - OpenAPI 3.0 specification
+    - Interactive API documentation
+    - Code examples
+    - Versioning policies
+
+16. ⚠️ Versioning & Migration System
+    - API versioning
+    - Feature flag management
+    - Automated rollback procedures
+    - Compatibility matrices
+
+PHASE 2: EXPANSION LAYER (Months 4-9)
+-------------------------------------
+- Mobile app (React Native iOS/Android)
+- Push notifications for mobile
+- Credit/token wallet system
+- Seller subscription tiers ($29/$49/month)
+- Featured listing boosts
+- Dropshipping supplier integration
+- Shipping module with calculators
+- Local pickup options
+- Return/refund policy enforcement
+
+PHASE 3: INTELLIGENCE LAYER (Months 10-24)
+------------------------------------------
+- AI product recommendations (real implementation)
+- AI seller optimization suggestions
+- Auto-tagging and categorization
+- Dynamic pricing insights
+- Behavior-driven feed ranking
+- Predictive analytics
+- Customer segmentation
+- Market trend analysis
+
+PHASE 4: CROSS-BORDER SCALE (Months 24+)
+----------------------------------------
+- International listings
+- Multi-currency display/conversion
+- Translation API integration
+- Customs compliance
+- Regional logistics partners
+- Cross-border payment processing
+- International tax handling
+
+================================================================================
+6. DATABASE SCHEMA & DATA MODEL
+================================================================================
+
+CORE TABLES (25+):
+------------------
+profiles              # User profiles (linked to auth.users)
+products              # Product listings
+posts                 # Social posts
+post_comments         # Comments on posts
+post_likes            # Likes on posts
+follows               # User follow relationships
+conversations         # Chat conversations
+conversation_participants  # Chat participants
+messages              # Chat messages
+orders                # Customer orders
+order_items           # Order line items
+cart_items            # Shopping cart
+reviews               # Product reviews
+categories            # Product categories (hierarchical)
+auctions              # Auction listings
+auction_bids          # Auction bids
+services              # Service listings
+service_requests      # Custom order requests
+service_offers        # Service provider offers
+payments              # Payment records
+refunds               # Refund records
+notifications         # User notifications
+seller_balances       # Seller earnings tracking
+daily_stats           # Platform analytics
+audit_logs            # Admin action logs
+
+KEY RELATIONSHIPS:
+------------------
+- profiles.id → products.user_id (seller)
+- profiles.id → posts.user_id (author)
+- profiles.id → orders.buyer_id (customer)
+- products.id → orders.order_items.product_id
+- products.id → auctions.product_id
+- profiles.id → follows.follower_id / followed_id
+- conversations.id → messages.conversation_id
+- orders.id → payments.order_id
+
+ROW-LEVEL SECURITY (RLS):
+-------------------------
+Policies enforce:
+- Users can only read their own private data
+- Users can read public data (products, posts)
+- Users can only modify their own content
+- Admins have elevated permissions
+- Sellers can manage their own products/orders
+- Buyers can only see their own orders/cart
+
+MIGRATION STRATEGY:
+-------------------
+- All schema changes via migration files
+- Timestamped migration files (YYYYMMDDHHMMSS_description.sql)
+- Additive changes preferred (avoid destructive)
+- Test migrations in development first
+- Backup before production migrations
+
+================================================================================
+7. SECURITY & COMPLIANCE FRAMEWORK
+================================================================================
+
+AUTHENTICATION:
+---------------
+- Supabase Auth (email/password, OAuth)
+- JWT tokens for session management
+- 2FA support (TOTP via authenticator apps)
+- Password reset via email
+- Account lockout after failed attempts
+- Session timeout and refresh
+
+AUTHORIZATION:
+--------------
+- Role-based access control (user, seller, admin)
+- Row-Level Security (RLS) policies
+- API endpoint protection
+- Resource ownership validation
+- Admin action audit logging
+
+DATA PROTECTION:
+----------------
+- No password storage (handled by Supabase)
+- Encrypted connections (HTTPS/TLS)
+- Parameterized queries (SQL injection prevention)
+- XSS protection (React auto-escaping)
+- CSRF protection (SameSite cookies)
+- File upload validation and scanning
+
+COMPLIANCE (Planned):
+---------------------
+- GDPR compliance (data export, deletion, consent)
+- PCI DSS (payment data handling)
+- Regional data residency requirements
+- Privacy policy and terms of service
+- Cookie consent management
+
+AUDIT & MONITORING:
+-------------------
+- Admin action logging (audit_logs table)
+- Error tracking (Sentry)
+- Security event monitoring
+- Failed login tracking
+- Suspicious activity detection (planned)
+
+================================================================================
+8. USER JOURNEYS & WORKFLOWS
+================================================================================
+
+BUYER JOURNEY:
+--------------
+1. Discovery
+   - Browse social feed
+   - Search products/services
+   - View trending items
+   - Follow sellers
+
+2. Engagement
+   - Like/comment on posts
+   - Message sellers
+   - Save to wishlist
+   - Share products
+
+3. Purchase
+   - Add to cart
+   - Proceed to checkout
+   - Enter payment details
+   - Confirm order
+
+4. Post-Purchase
+   - Track order status
+   - Receive delivery
+   - Leave review
+   - Reorder or explore more
+
+SELLER JOURNEY:
+---------------
+1. Onboarding
+   - Create profile
+   - Verify identity (optional)
+   - Set up payment info
+   - Complete seller profile
+
+2. Listing
+   - Create product listings
+   - Upload images
+   - Set pricing and inventory
+   - Publish to marketplace
+
+3. Management
+   - Respond to messages
+   - Process orders
+   - Update inventory
+   - Handle returns/refunds
+
+4. Growth
+   - View analytics dashboard
+   - Optimize listings
+   - Engage with community
+   - Build following
+
+AUCTION PARTICIPANT JOURNEY:
+-----------------------------
+1. Discovery
+   - Browse active auctions
+   - Set up alerts
+   - Follow auction creators
+
+2. Bidding
+   - Place bids
+   - Set maximum bid (proxy)
+   - Receive outbid notifications
+   - Monitor auction countdown
+
+3. Winning
+   - Receive winner notification
+   - Complete payment
+   - Arrange delivery
+   - Leave feedback
+
+SERVICE REQUESTER JOURNEY:
+--------------------------
+1. Request
+   - Describe project needs
+   - Set budget range
+   - Upload reference files
+   - Submit request
+
+2. Evaluation
+   - Receive offers from providers
+   - Compare proposals
+   - Message providers
+   - Negotiate terms
+
+3. Execution
+   - Accept offer
+   - Track progress
+   - Review deliverables
+   - Approve completion
+
+================================================================================
+9. BUSINESS MODEL & MONETIZATION
+================================================================================
+
+REVENUE STREAMS:
+---------------
+1. Transaction Commissions (5-15%)
+   - Applied to product sales
+   - Applied to service orders
+   - Applied to auction final prices
+   - Varies by category/seller tier
+
+2. Seller Subscriptions
+   - Free tier: Basic features, limited reach
+   - Essentials ($19/month): Enhanced visibility
+   - Pro ($49/month): Premium features, analytics, boosts
+
+3. Featured Listings
+   - Pay-per-boost for product visibility
+   - Featured in feed and search
+   - Auction promotion packages
+
+4. Future: Token Economy
+   - Earn tokens through engagement
+   - Spend tokens on boosts, features
+   - Marketplace for token trading
+
+COST STRUCTURE:
+--------------
+- Infrastructure: Supabase, Vercel hosting
+- Payment processing: Stripe fees (2.9% + $0.30)
+- Development: Ongoing feature development
+- Marketing: User acquisition campaigns
+- Support: Customer service team
+
+UNIT ECONOMICS:
+--------------
+- Average order value: $50-200 (estimated)
+- Commission per order: $2.50-$30
+- Customer acquisition cost: TBD
+- Lifetime value: TBD (depends on repeat rate)
+
+GROWTH STRATEGY:
+---------------
+- Zero-fee launch period for early sellers
+- Founding seller badges and benefits
+- Social media marketing (TikTok, Instagram)
+- Influencer partnerships
+- Community building
+- Referral programs
+
+================================================================================
+10. IMPLEMENTATION STATUS & GAPS
+================================================================================
+
+COMPLETED (✅):
+--------------
+- Core React/TypeScript architecture
+- Supabase database schema (25+ tables)
+- Authentication system (Supabase + mock fallback)
+- Marketplace product listings
+- Auction system with real-time bidding
+- Messaging with real-time chat
+- Social feed with posts and interactions
+- User profile system
+- Admin dashboard structure
+- Payment integration UI (Stripe elements)
+- Push notifications for web
+- Message reactions and read receipts
+- Analytics dashboard with KPIs
+
+INCOMPLETE (⚠️):
+----------------
+- Payment backend (Stripe webhooks, server-side validation)
+- Test data generation (comprehensive seeding)
+- AI recommendations (currently mock, needs real implementation)
+- Cart persistence (needs session-based storage)
+- Order fulfillment tracking (partial)
+- Service custom orders workflow (needs completion)
+- Admin authentication (needs secure role separation)
+- Security hardening (RLS policy review needed)
+- Performance optimization (bundle size, load times)
+- Mobile responsiveness (needs testing across devices)
+- Error handling (needs consistent patterns)
+- Accessibility (WCAG compliance audit needed)
+- SEO (meta tags, structured data)
+
+MISSING (❌):
+-------------
+- Mobile apps (React Native iOS/Android)
+- Token/credit economy backend
+- Seller subscription management
+- Dropshipping integration
+- AI recommendation engine (real ML)
+- Multi-currency support
+- Internationalization (i18n)
+- Advanced analytics features
+- Content moderation system (AI-powered)
+- Fraud detection and risk management
+- API platform for developers
+- Warehouse fulfillment automation
+- Chatbot support (AI customer service)
+- Advanced search (voice, image, AI-powered)
+
+CRITICAL GAPS TO ADDRESS:
+-------------------------
+1. Payment Backend Completion (HIGH PRIORITY)
+   - Implement Stripe webhook handlers
+   - Server-side payment validation
+   - Automatic order fulfillment
+   - Refund processing
+
+2. Test Data & Seeding (HIGH PRIORITY)
+   - Comprehensive seed scripts
+   - Realistic user profiles (50+)
+   - Diverse products (500+)
+   - Social interactions (posts, follows, likes)
+
+3. Security Hardening (HIGH PRIORITY)
+   - Review all RLS policies
+   - Implement rate limiting
+   - Security audit
+   - Penetration testing
+
+4. Performance Optimization (MEDIUM PRIORITY)
+   - Bundle size reduction
+   - Image optimization
+   - Lazy loading
+   - Caching strategies
+
+5. Mobile Optimization (MEDIUM PRIORITY)
+   - Responsive design testing
+   - Touch interactions
+   - Mobile navigation
+   - PWA enhancements
+
+================================================================================
+11. DEVELOPMENT WORKFLOW & BEST PRACTICES
+================================================================================
+
+CODE ORGANIZATION:
+------------------
+- Feature-based folder structure
+- Shared components in components/ui/
+- Domain-specific logic in features/
+- Utilities in lib/
+- Types in integrations/supabase/types.ts
+
+CODING STANDARDS:
+-----------------
+- TypeScript with relaxed strictness (noImplicitAny: false)
+- Single quotes, no semicolons, 2-space indentation
+- camelCase for variables/functions
+- PascalCase for components
+- kebab-case for files
+- React hooks and Context for state
+- React Query for server state
+
+DATABASE PRACTICES:
+-------------------
+- Always use migrations (never direct ALTER)
+- Test migrations in development first
+- Backup before production migrations
+- Use RLS policies for security
+- Index frequently queried columns
+- Use RPC functions for complex queries
+
+SECURITY PRACTICES:
+-------------------
+- Never trust frontend data
+- Validate on server side
+- Use parameterized queries
+- Enforce RLS policies
+- Log security events
+- Regular security audits
+
+TESTING STRATEGY:
+----------------
+- Unit tests for utilities and hooks
+- Integration tests for API endpoints
+- E2E tests for critical user flows
+- Manual testing for UI/UX
+- Performance testing for scalability
+
+DEPLOYMENT WORKFLOW:
+--------------------
+1. Develop in local environment
+2. Test with local Supabase
+3. Create migration if schema changes
+4. Test migration in staging
+5. Deploy to Vercel (staging)
+6. Test in staging environment
+7. Deploy to production
+8. Monitor for errors
+
+VERSION CONTROL:
+---------------
+- Feature branches for new work
+- Pull requests for code review
+- Conventional commits
+- Semantic versioning
+- Tagged releases
+
+================================================================================
+12. DEPLOYMENT & OPERATIONS GUIDE
+================================================================================
+
+LOCAL DEVELOPMENT SETUP:
+------------------------
+1. Clone repository
+2. Install dependencies: `npm install`
+3. Set up Supabase locally: `supabase start`
+4. Apply migrations: `supabase db reset`
+5. Seed data: `npm run seed`
+6. Start dev server: `npm run dev`
+7. Access at http://localhost:8081
+
+ENVIRONMENT VARIABLES:
+----------------------
+Required:
+- VITE_SUPABASE_URL
+- VITE_SUPABASE_ANON_KEY
+- VITE_STRIPE_PUBLISHABLE_KEY
+
+Optional:
+- VITE_SENTRY_DSN (error tracking)
+- VITE_API_URL (if using separate backend)
+
+SUPABASE SETUP:
+---------------
+1. Create Supabase project
+2. Run migrations via SQL Editor
+3. Configure authentication providers
+4. Set up storage buckets
+5. Deploy Edge Functions
+6. Configure RLS policies
+
+VERCEL DEPLOYMENT:
+------------------
+1. Link project: `vercel link`
+2. Set environment variables in dashboard
+3. Configure build settings
+4. Deploy: `vercel --prod`
+5. Set up custom domain (optional)
+
+MONITORING:
+-----------
+- Sentry for error tracking
+- Supabase Dashboard for database metrics
+- Vercel Analytics for performance
+- Custom analytics for business metrics
+
+BACKUP STRATEGY:
+----------------
+- Supabase automatic backups
+- Manual database exports (periodic)
+- Code repository (Git)
+- Environment variable backups (secure storage)
+
+SCALING CONSIDERATIONS:
+-----------------------
+- Supabase auto-scaling for database
+- Vercel edge network for CDN
+- Image optimization and CDN
+- Database query optimization
+- Caching strategies
+
+================================================================================
+13. RESIDUE CLEANUP PLAN
+================================================================================
+
+FILES TO MOVE TO /junk:
+-----------------------
+1. Test/Debug Scripts:
+   - test_db.js (root)
+   - debug-supabase.js
+   - check_posts.js
+   - backend/testdb.js
+
+2. Data Generation Scripts (Old Versions):
+   - generate_reviews.js
+   - generateData.js (root, if duplicate)
+   - update_posts2.js
+   - update_posts3.js
+
+3. Generated Data Files:
+   - generated_accounts.json
+   - generated_posts.json
+   - generated_posts_with_reviews.json
+   - generated_reviews.json (in dist/ and public/)
+
+4. Backup Files:
+   - src/lib/supabaseClient.ts.bak_20251117
+   - src/pages/*.bak_20251117
+   - supabase/functions/auth-with-rate-limit/*.bak_20251117
+
+5. Temporary/Historical Files:
+   - test.html
+   - mega.txt (if superseded by this document)
+   - BLANK_PAGE_FIX.md (historical fix documentation)
+   - fix_user_signup_trigger.sql (if already applied)
+   - missing_tables_migration.sql (if already applied)
+   - logs/phase-*.txt (historical completion logs)
+
+6. Potentially Outdated:
+   - backend/ folder (if not actively used)
+   - server/ folder (if not actively used)
+
+FILES TO REVIEW & POTENTIALLY UPDATE:
+--------------------------------------
+- README.md (currently has placeholder content)
+- how-to-use.txt (needs comprehensive update)
+- DEPLOYMENT_GUIDE.md (verify accuracy)
+- IMPLEMENTATION_SUMMARY.md (update status)
+
+CLEANUP ACTIONS:
+----------------
+1. Create /junk folder
+2. Move identified files to /junk
+3. Update .gitignore to exclude /junk
+4. Document moved files in /junk/README.txt
+5. Update main documentation references
+
+================================================================================
+14. FUTURE ROADMAP & EXPANSION
+================================================================================
+
+SHORT-TERM (3-6 Months):
+-----------------------
+- Complete payment backend
+- Comprehensive test data
+- Security hardening
+- Performance optimization
+- Mobile responsiveness
+- Soft launch in Balkans
+
+MEDIUM-TERM (6-12 Months):
+--------------------------
+- Mobile app development (React Native)
+- Seller subscription system
+- Token/credit economy
+- Dropshipping integration
+- Advanced analytics
+- Marketing and user acquisition
+
+LONG-TERM (12-24 Months):
+-------------------------
+- AI recommendation engine
+- Multi-region expansion
+- International listings
+- Multi-currency support
+- Translation services
+- Advanced logistics
+
+STRATEGIC INITIATIVES:
+---------------------
+- Partnership with regional logistics providers
+- Integration with local payment methods
+- Community building and events
+- Influencer and creator programs
+- Educational resources for sellers
+- API platform for developers
+
+SUCCESS METRICS:
+----------------
+- Monthly Active Users (MAU): Target 10K+ in Year 1
+- Gross Merchandise Volume (GMV): Target $1M+ in Year 1
+- Seller Retention: Target 60%+ monthly retention
+- Buyer Repeat Rate: Target 40%+ repeat purchases
+- Platform Revenue: Target $100K+ in Year 1
+
+================================================================================
+CONCLUSION
+================================================================================
+
+Findora represents a comprehensive vision for a unified social-commerce
+platform that addresses real market needs in the Balkan region and beyond.
+With 37.5% of core systems implemented, the foundation is solid. The next
+critical steps are:
+
+1. Complete payment backend integration
+2. Generate comprehensive test data
+3. Harden security and performance
+4. Prepare for soft launch
+5. Execute go-to-market strategy
+
+This document serves as the single source of truth for understanding the
+platform's purpose, architecture, features, and roadmap. All future
+development should reference this document and update it as the platform evolves.
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+

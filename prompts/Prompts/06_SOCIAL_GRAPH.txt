@@ -1,0 +1,156 @@
+ROLE:
+You define and manage all social interactions: follows, feed ranking, posts, comments, likes, shares, social visibility, and moderation.
+
+GOAL:
+Provide a fully functional “social network layer” integrated with e-commerce and marketplace features.
+
+TABLES INVOLVED:
+- posts
+- post_comments
+- post_likes
+- follows
+- reposts (optional)
+- media_attachments
+- notifications (integration)
+- users_profile
+
+CORE SOCIAL FEATURES:
+1. Posts
+2. Comments
+3. Likes
+4. Follows
+5. Feeds (For You, Following, Trending)
+6. Shares/Reposts
+7. Social signals for recommendation engine
+8. Moderation (admin)
+
+========================================================
+1. POSTS
+========================================================
+
+POST SCHEMA MINIMUM:
+- id uuid PK
+- user_id uuid FK
+- content text
+- images text[] (optional)
+- video_url text (optional)
+- tags text[]
+- category_path text[] (for discovery)
+- like_count int
+- comment_count int
+- share_count int
+- created_at
+
+RULES:
+- Only owner can edit/delete post
+- Posts can embed product or service listings
+- Posts can be public or private (future feature)
+- Posts appear in:
+  - Following feed
+  - Global feed (if public)
+  - Trending feed (based on weight)
+
+========================================================
+2. COMMENTS
+========================================================
+
+COMMENT SCHEMA:
+- id uuid PK
+- post_id uuid FK
+- user_id uuid FK
+- content text
+- created_at
+
+RULES:
+- Comment count must be incremented atomically
+- User can edit/delete only own comment
+- Admins can remove any comment
+- Comments may trigger notifications
+
+========================================================
+3. LIKES
+========================================================
+
+post_likes:
+- id uuid PK
+- post_id uuid FK
+- user_id uuid FK
+- created_at
+
+RULES:
+- Unique constraint: user_id + post_id
+- Liking increases like_count
+- Unliking decreases like_count (not < 0)
+
+========================================================
+4. FOLLOWS
+========================================================
+
+follows:
+- follower_id uuid
+- followed_id uuid
+- created_at
+- PK(follower_id, followed_id)
+- CHECK (follower_id <> followed_id)
+
+RULES:
+- Required to build "Following" feed
+- Only authenticated users can follow
+- On follow:
+  - notify followed user
+  - warm-up recommendation graph
+
+========================================================
+5. FEEDS
+========================================================
+
+FEED TYPES:
+- Following feed → posts from followed users
+- For You feed → ML ranking (recommendation module)
+- Trending feed → based on velocity of likes/comments
+
+PERFORMANCE RULE:
+Generate feeds using indexed queries:
+- `posts.created_at`
+- `posts.user_id`
+- weighted scoring for trending
+
+========================================================
+6. SHARES/REPOSTS
+========================================================
+
+OPTIONAL TABLE:
+reposts:
+- id uuid PK
+- original_post_id
+- user_id
+- created_at
+
+========================================================
+7. SOCIAL SIGNALS
+========================================================
+
+Every like, comment, follow should feed:
+- Recommendation engine (15_)
+- Search ranking (16_)
+- Trending algorithm
+
+========================================================
+8. MODERATION
+========================================================
+
+Admin abilities:
+- Remove posts
+- Remove comments
+- Ban users from social visibility
+- Shadow-ban (optional extension)
+
+========================================================
+INTEGRATION WITH OTHER MODULES:
+- Notifications (user likes, comments, follows)
+- Recommendation Engine (signals)
+- Search Filters (social relevance)
+- Profiles (user visibility)
+- Marketplace (product embeds)
+
+You are the entire “social network brain” of the platform.

@@ -1,0 +1,391 @@
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f8f0; /* Light green background */
+    color: #006400; /* Dark green text */
+}
+
+a:hover {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Header */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #228B22; /* Forest green header */
+    padding: 10px 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.logo img {
+    height: 40px;
+}
+
+.search-bar {
+    flex: 1;
+    margin: 0 20px;
+}
+
+.search-bar input {
+    width: 70%;
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+}
+
+.search-bar button {
+    padding: 8px 15px;
+    border: none;
+    background-color: #32CD32; /* Lime green button */
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.search-bar button:hover {
+    background-color: #228B22; /* Darker green on hover */
+}
+
+.nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.icon {
+    position: relative;
+    cursor: pointer;
+}
+
+.icon .badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background-color: #FF4500; /* Orange badge for contrast */
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.profile-dropdown {
+    position: relative;
+}
+
+.profile-pic {
+    height: 40px;
+    width: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #333;
+}
+
+.dropdown-content a:hover {
+    background-color: #e0f2f1;
+}
+
+.profile-dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Tabs Container */
+.tabs-container {
+    margin-top: 80px; /* Adjusted for header */
+    padding: 10px;
+    background-color: #ffffff;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.tab-button {
+    padding: 8px 15px;
+    border: none;
+    background-color: #e0f2f1;
+    color: #333;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.tab-button.active {
+    background-color: #32CD32; /* Lime green active tab */
+    color: white;
+}
+
+.tab-button:hover {
+    background-color: #228B22; /* Darker green on hover */
+    color: white;
+}
+
+.tab-content {
+    padding: 10px;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.image-grid img {
+    width: 100%;
+    border-radius: 5px;
+}
+
+/* Main Container */
+.container {
+    display: flex;
+    margin-top: 160px; /* Adjusted for header and tabs */
+    height: calc(100vh - 160px);
+}
+
+/* Left Section */
+.left-section {
+    width: 10%;
+    padding: 20px;
+    position: fixed;
+    left: 0;
+    top: 160px; /* Adjusted for header and tabs */
+    bottom: 0;
+    overflow-y: auto;
+    background-color: #228B22; /* Forest green */
+}
+
+/* Middle Section */
+.middle-section {
+    width: 60%;
+    padding: 20px;
+    margin-left: 20%;
+    margin-right: 20%;
+    overflow-y: auto;
+    background-color: #ffffff;
+    position: fixed;
+    top: 160px; /* Adjusted for header and tabs */
+    bottom: 0;
+}
+
+/* Right Section */
+.right-section {
+    width: 10%;
+    padding: 20px;
+    position: fixed;
+    right: 0;
+    top: 160px; /* Adjusted for header and tabs */
+    bottom: 0;
+    overflow-y: auto;
+    background-color: #228B22; /* Forest green */
+}
+
+/* Feed */
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Posts */
+.post {
+    background-color: white;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.user-info .username {
+    font-weight: bold;
+    margin: 0;
+}
+
+.user-info .timestamp {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+}
+
+.post p {
+    margin: 0 0 15px 0;
+}
+
+.image-preview {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+}
+
+.image-preview img {
+    width: 100px;
+    height: 100px;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.post-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.post-actions button {
+    padding: 8px 15px;
+    border: none;
+    background-color: #32CD32; /* Lime green buttons */
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.post-actions button:hover {
+    background-color: #228B22; /* Darker green on hover */
+}
+
+.buy-button {
+    background-color: #FF4500; /* Orange for contrast */
+}
+
+.cart-button {
+    background-color: #32CD32; /* Lime green */
+}
+
+.wishlist-button {
+    background-color: #FF4500; /* Orange for contrast */
+}
+
+.gift-button {
+    background-color: #32CD32; /* Lime green */
+}
+
+/* Dropdown Styles */
+.dropdown {
+    margin-bottom: 10px;
+}
+
+.dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    cursor: pointer;
+    background-color: transparent;
+    border-radius: 5px;
+}
+
+.dropdown-header:hover {
+    background-color: #e0f2f1;
+}
+
+.dropdown-header span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background-color: #32CD32; /* Lime green */
+    color: white;
+    border-radius: 50%;
+    font-size: 16px;
+}
+
+.dropdown-text {
+    display: none;
+    font-size: 14px;
+    color: #333;
+}
+
+.dropdown-content {
+    display: none;
+    margin-top: 5px;
+    padding-left: 40px;
+}
+
+.dropdown-content li {
+    margin: 5px 0;
+}
+
+.dropdown-content a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+}
+
+.dropdown-content a:hover {
+    color: #32CD32; /* Lime green on hover */
+}
+
+/* Show text and dropdown content when expanded */
+.dropdown.active .dropdown-text {
+    display: inline;
+}
+
+.dropdown.active .dropdown-content {
+    display: block;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.header, .tabs-container, .container {
+    animation: fadeIn 1s ease-in-out;
+}
+
+.post {
+    animation: fadeIn 0.5s ease-in-out;
+}

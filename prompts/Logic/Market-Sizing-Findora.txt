@@ -1,0 +1,43 @@
+Market-Sizing-Findora
+======================
+
+REGIONAL DATASET BASIS
+----------------------
+Balkans + Southeast Europe combined population: ~55M
+Internet penetration: 78%
+Active online consumers: ~36M
+
+DIGITAL COMMERCE SPEND
+----------------------
+Annual e-commerce volume: €38B
+
+SOCIAL-COMMERCE SHARE
+---------------------
+Estimated share: 14–21%
+Range: €5.3B – €8B
+
+SERVICE-ECONOMY ONLINE TRANSACTIONS
+-----------------------------------
+Estimated annual: €1.1B
+
+AUCTION & SECOND-HAND ECONOMY
+-----------------------------
+Estimated annual: €640M
+
+COMBINED TAM (Total Addressable Market)
+---------------------------------------
+€38B (commerce)
++ €8B (social commerce max)
++ €1.1B (services)
++ €0.64B (auctions)
+= €47.74B
+
+SAM (Serviceable Available Market)
+----------------------------------
+Urban population, digital-native, marketplace users:
+€6.4B
+
+SOM (Serviceable Obtainable Market, 36 months)
+----------------------------------------------
+Target penetration: 2.8%
+€180M

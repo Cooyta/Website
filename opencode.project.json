@@ -1,0 +1,72 @@
+{
+  "name": "Cooyta-FullStack-App",
+  "description": "Full-stack marketplace + social + chat platform using React, Vite, Supabase",
+  "language": "TypeScript",
+  "framework": "React + Vite",
+  "routing": "react-router-dom",
+  "backend": "Supabase",
+  "database": {
+    "type": "postgres",
+    "supabase": true,
+    "migrationsFolder": "supabase/migrations",
+    "functionsFolder": "supabase/functions"
+  },
+  "frontend": {
+    "root": "src",
+    "pages": "src/pages",
+    "components": "src/components",
+    "contexts": "src/contexts",
+    "lib": "src/lib",
+    "styles": "src/styles"
+  },
+  "scriptsFolder": "scripts",
+  "buildTools": ["vite"],
+  "env": {
+    "browser": [
+      "VITE_SUPABASE_URL",
+      "VITE_SUPABASE_PUBLISHABLE_KEY"
+    ],
+    "server": [
+      "SUPABASE_SERVICE_ROLE"
+    ]
+  },
+  "rules": {
+    "neverModify": [
+      "node_modules",
+      "dist",
+      ".git",
+      "supabase/.temp",
+      "supabase/.branches"
+    ],
+    "createBackups": true,
+    "backupSuffix": ".bak_opencode"
+  },
+  "preferredFilePatterns": {
+    "auth": "src/pages/Auth.tsx",
+    "profile": "src/pages/Profile.tsx",
+    "seller": "src/pages/SellerProfile.tsx",
+    "product": "src/pages/ProductDetail.tsx"
+  },
+  "tasks": {
+    "auth": {
+      "description": "Build full login/signup/reset/change password system connected to Supabase",
+      "files": ["src/pages/Auth.tsx", "src/contexts/AuthContext.tsx"]
+    },
+    "seeder": {
+      "description": "Generate sellers, products, profile pages, posts, and URLs",
+      "files": ["scripts/seed.js"]
+    },
+    "chat": {
+      "description": "Realtime chat using Supabase Realtime",
+      "files": ["src/components/Chat.tsx"]
+    },
+    "posts": {
+      "description": "Social posts, feed, likes, comments",
+      "files": ["src/pages/Feed.tsx", "src/components/PostCard.tsx"]
+    },
+    "marketplace": {
+      "description": "Marketplace product pages, seller pages, categories",
+      "files": ["src/pages/SellerProfile.tsx", "src/pages/ProductDetail.tsx"]
+    }
+  }
+}

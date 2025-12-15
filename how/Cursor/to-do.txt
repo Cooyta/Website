@@ -1,0 +1,47 @@
+## What You're Supposed to Do (Noob-Friendly Guide)
+
+Hey there! You've got this awesome social-commerce platform called **Findora** that's basically like Facebook Marketplace + Etsy + eBay + Fiverr all rolled into one app. It's designed for people in the Balkans to buy/sell stuff, do auctions, get custom services, and chat socially - all in one place instead of using 10 different apps.
+
+### 🎯 Your Main Job Right Now: Get It Live!
+
+The platform is **95% ready for production** - all the hard coding work is done! You just need to do the final setup steps to launch it.
+
+### 📋 What You Need to Do (Step by Step):
+
+1. **Install Stuff** - Run `npm install` to get all the code libraries
+
+2. **Set Up Secrets** - Create environment variables for:
+   - Your Supabase database connection
+   - Your Stripe payment keys
+   - Make sure mock data is turned OFF
+
+3. **Deploy Backend Magic** - Upload the payment processing functions to Supabase
+
+4. **Connect Payments** - Set up Stripe webhooks so payments actually work
+
+5. **Build & Launch** - Compile the code and deploy it to Vercel/Netlify
+
+6. **Test Everything** - Make sure users can register, buy stuff, pay, and everything works
+
+### 🚀 What the Platform Does:
+- **Social Feed**: Like Instagram/Facebook - posts, likes, comments, follows
+- **Marketplace**: Buy/sell products like Etsy
+- **Auctions**: Bid on items like eBay  
+- **Services**: Hire people for custom work like Fiverr
+- **Payments**: Real Stripe payments with order tracking
+- **Admin Panel**: Manage users, moderate content, see analytics
+
+### 📚 Helpful Docs You Have:
+- `FINDORA_MASTER_VISION.txt` - The big picture of what this platform is
+- `how-to-use.txt` - Detailed guide for everything (1587 lines!)
+- `QUICK_START.md` - 5-minute setup guide
+- `PRODUCTION_CHECKLIST.md` - Exact steps to launch
+- `PRODUCTION_READINESS_REPORT.md` - What's done and what's left
+
+### 💡 Pro Tips:
+- Start with the QUICK_START.md for the basics
+- Use how-to-use.txt when you get stuck on something specific
+- The PRODUCTION_CHECKLIST.md has checkboxes for what to do
+- Everything is almost ready - you just need to connect the services and test!
+
+You've built something really cool here - a unified marketplace that solves real problems. Just follow the checklists and you'll have it live soon! 🚀

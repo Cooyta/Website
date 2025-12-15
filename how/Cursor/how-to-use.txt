@@ -1,0 +1,1586 @@
+================================================================================
+FINDORA PLATFORM - COMPREHENSIVE ADMIN HOW-TO-USE GUIDE
+================================================================================
+For: UI/UX Developer, Frontend Developer, Backend/Server Developer, Database Developer
+Purpose: Complete instructions for using, modifying, changing, and implementing
+         the Findora platform in the online world
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Platform Overview & Architecture
+2. Local Development Environment Setup
+3. Frontend Development (UI/UX & React)
+4. Backend Development (Supabase & Database)
+5. Database Management & Migrations
+6. Authentication & Security
+7. Payment Integration (Stripe)
+8. Testing & Quality Assurance
+9. Deployment to Production
+10. Admin Dashboard Usage
+11. User Management
+12. Content Moderation
+13. Analytics & Reporting
+14. Troubleshooting & Maintenance
+15. Advanced Customization
+16. Performance Optimization
+17. Security Best Practices
+18. Backup & Recovery
+
+================================================================================
+1. PLATFORM OVERVIEW & ARCHITECTURE
+================================================================================
+
+PLATFORM PURPOSE:
+-----------------
+Findora is a unified social-commerce platform combining:
+- Social Network: Posts, feeds, follows, messaging
+- E-Commerce: Product listings, shopping cart, checkout
+- Auctions: Real-time bidding system
+- Services: Custom order requests and offers
+- Analytics: Seller dashboards and platform metrics
+
+TECHNOLOGY STACK:
+-----------------
+Frontend:
+  - React 18 with TypeScript
+  - Vite (build tool)
+  - Tailwind CSS + shadcn/ui
+  - React Router (routing)
+  - React Query (data fetching)
+  - React Context (global state)
+
+Backend:
+  - Supabase (PostgreSQL database)
+  - Supabase Auth (authentication)
+  - Supabase Storage (file storage)
+  - Supabase Realtime (live updates)
+  - Supabase Edge Functions (serverless)
+
+Payments:
+  - Stripe (payment processing)
+
+Deployment:
+  - Vercel (frontend hosting)
+  - Supabase Cloud (backend hosting)
+
+PROJECT STRUCTURE:
+-----------------
+C:\Website\
+├── src/                    # Frontend source code
+│   ├── components/         # React components
+│   ├── pages/             # Page components
+│   ├── hooks/             # Custom React hooks
+│   ├── contexts/           # React Context providers
+│   ├── lib/               # Utilities and helpers
+│   ├── integrations/      # External service integrations
+│   └── data/              # Mock data and seed scripts
+├── supabase/              # Supabase configuration
+│   ├── migrations/        # Database migration files
+│   └── functions/         # Edge Functions
+├── public/                # Static assets
+├── scripts/               # Utility scripts
+└── junk/                  # Residue files (not used)
+
+KEY FILES:
+----------
+- package.json          # Dependencies and scripts
+- vite.config.ts        # Vite configuration
+- tailwind.config.ts    # Tailwind CSS configuration
+- tsconfig.json         # TypeScript configuration
+- .env.local            # Environment variables (create this)
+- vercel.json           # Vercel deployment config
+
+================================================================================
+2. LOCAL DEVELOPMENT ENVIRONMENT SETUP
+================================================================================
+
+PREREQUISITES:
+--------------
+1. Node.js 18+ installed
+   - Download from nodejs.org
+   - Verify: `node --version`
+
+2. npm or bun package manager
+   - Comes with Node.js
+   - Verify: `npm --version`
+
+3. Git installed
+   - Download from git-scm.com
+   - Verify: `git --version`
+
+4. Supabase CLI (optional, for local Supabase)
+   - Install: `npm install -g supabase`
+   - Verify: `supabase --version`
+
+5. Code Editor
+   - Recommended: VS Code
+   - Extensions: ESLint, Prettier, Tailwind CSS IntelliSense
+
+INITIAL SETUP:
+--------------
+1. Navigate to project directory:
+   ```bash
+   cd C:\Website
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+   This installs all packages listed in package.json
+
+3. Create environment file:
+   ```bash
+   # Create .env.local file
+   # Copy from .env.example if it exists, or create new
+   ```
+
+4. Configure environment variables in .env.local:
+   ```env
+   VITE_SUPABASE_URL=your_supabase_project_url
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
+   VITE_SENTRY_DSN=your_sentry_dsn (optional)
+   ```
+
+5. Start local Supabase (if using local instance):
+   ```bash
+   supabase start
+   ```
+   This starts local PostgreSQL, Auth, Storage, and Realtime
+
+6. Apply database migrations:
+   ```bash
+   supabase db reset
+   ```
+   This applies all migrations in supabase/migrations/
+
+7. Seed test data (optional):
+   ```bash
+   npm run seed
+   ```
+   Or for comprehensive seeding:
+   ```bash
+   npm run seed:comprehensive
+   ```
+
+8. Start development server:
+   ```bash
+   npm run dev
+   ```
+   Server runs on http://localhost:8081
+
+DEVELOPMENT WORKFLOW:
+---------------------
+1. Make code changes in src/
+2. Save file (auto-reloads in browser)
+3. Check browser console for errors
+4. Test functionality
+5. Run linter: `npm run lint`
+6. Build for production test: `npm run build`
+
+COMMON COMMANDS:
+----------------
+```bash
+npm run dev              # Start dev server
+npm run build            # Build for production
+npm run preview          # Preview production build
+npm run lint             # Run ESLint
+npm run test             # Run tests
+npm run seed             # Seed database
+```
+
+================================================================================
+3. FRONTEND DEVELOPMENT (UI/UX & REACT)
+================================================================================
+
+COMPONENT STRUCTURE:
+--------------------
+Components are organized by feature:
+
+src/components/
+├── ui/                  # Base UI components (shadcn/ui)
+│   ├── button.tsx
+│   ├── card.tsx
+│   ├── input.tsx
+│   └── ...
+├── Header.tsx           # Main navigation header
+├── ProductCard.tsx     # Product display component
+├── PostCard.tsx         # Social post component
+└── ...
+
+CREATING A NEW COMPONENT:
+-------------------------
+1. Create file in appropriate location:
+   ```typescript
+   // src/components/MyComponent.tsx
+   import { Button } from '@/components/ui/button'
+   
+   export const MyComponent = () => {
+     return (
+       <div className="p-4">
+         <Button>Click me</Button>
+       </div>
+     )
+   }
+   ```
+
+2. Use in pages or other components:
+   ```typescript
+   import { MyComponent } from '@/components/MyComponent'
+   ```
+
+STYLING WITH TAILWIND CSS:
+---------------------------
+Tailwind uses utility classes:
+
+```typescript
+<div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-md">
+  <h2 className="text-xl font-bold text-gray-900">Title</h2>
+  <Button className="bg-blue-500 hover:bg-blue-600">Action</Button>
+</div>
+```
+
+Common classes:
+- Layout: flex, grid, container
+- Spacing: p-4 (padding), m-2 (margin)
+- Colors: bg-blue-500, text-gray-900
+- Typography: text-xl, font-bold
+- Responsive: md:flex, lg:grid
+
+USING SHADCN/UI COMPONENTS:
+----------------------------
+shadcn/ui provides accessible, customizable components:
+
+```typescript
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+
+// Use in component
+<Card>
+  <CardHeader>
+    <CardTitle>Title</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <Input placeholder="Enter text" />
+    <Button>Submit</Button>
+  </CardContent>
+</Card>
+```
+
+ADDING A NEW PAGE:
+------------------
+1. Create page component:
+   ```typescript
+   // src/pages/MyPage.tsx
+   export const MyPage = () => {
+     return <div>My Page Content</div>
+   }
+   ```
+
+2. Add route in src/App.tsx:
+   ```typescript
+   import { MyPage } from '@/pages/MyPage'
+   
+   // In Routes:
+   <Route path="/my-page" element={<MyPage />} />
+   ```
+
+3. Add navigation link (if needed):
+   ```typescript
+   <Link to="/my-page">My Page</Link>
+   ```
+
+STATE MANAGEMENT:
+-----------------
+Use React Query for server data:
+```typescript
+import { useQuery } from '@tanstack/react-query'
+import { supabase } from '@/integrations/supabase/client'
+
+const { data, isLoading, error } = useQuery({
+  queryKey: ['products'],
+  queryFn: async () => {
+    const { data } = await supabase.from('products').select('*')
+    return data
+  }
+})
+```
+
+Use React Context for global UI state:
+```typescript
+// In context file
+const CartContext = createContext()
+
+// In component
+const { cart, addToCart } = useCart()
+```
+
+FORMS WITH REACT HOOK FORM:
+----------------------------
+```typescript
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+
+const schema = z.object({
+  name: z.string().min(1, 'Name required'),
+  email: z.string().email('Invalid email')
+})
+
+const { register, handleSubmit, formState: { errors } } = useForm({
+  resolver: zodResolver(schema)
+})
+
+const onSubmit = (data) => {
+  console.log(data)
+}
+
+<form onSubmit={handleSubmit(onSubmit)}>
+  <Input {...register('name')} />
+  {errors.name && <span>{errors.name.message}</span>}
+  <Button type="submit">Submit</Button>
+</form>
+```
+
+RESPONSIVE DESIGN:
+------------------
+Use Tailwind responsive prefixes:
+- sm: (640px+)
+- md: (768px+)
+- lg: (1024px+)
+- xl: (1280px+)
+
+```typescript
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {/* Responsive grid */}
+</div>
+```
+
+ACCESSIBILITY:
+---------------
+- Use semantic HTML (button, nav, main, etc.)
+- Add ARIA labels where needed:
+  ```typescript
+  <button aria-label="Close dialog">×</button>
+  ```
+- Ensure keyboard navigation works
+- Test with screen readers
+- Maintain color contrast ratios
+
+================================================================================
+4. BACKEND DEVELOPMENT (SUPABASE & DATABASE)
+================================================================================
+
+SUPABASE OVERVIEW:
+------------------
+Supabase provides:
+- PostgreSQL database
+- Authentication system
+- File storage
+- Real-time subscriptions
+- Edge Functions (serverless)
+
+SUPABASE CLIENT SETUP:
+----------------------
+The client is configured in:
+src/integrations/supabase/client.ts
+
+```typescript
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const supabase = createClient(supabaseUrl, supabaseKey)
+```
+
+QUERYING DATA:
+--------------
+```typescript
+import { supabase } from '@/integrations/supabase/client'
+
+// Select all products
+const { data, error } = await supabase
+  .from('products')
+  .select('*')
+
+// Select with filter
+const { data } = await supabase
+  .from('products')
+  .select('*')
+  .eq('status', 'active')
+  .order('created_at', { ascending: false })
+  .limit(10)
+
+// Select with join
+const { data } = await supabase
+  .from('products')
+  .select(`
+    *,
+    profiles:user_id (
+      username,
+      avatar_url
+    )
+  `)
+```
+
+INSERTING DATA:
+---------------
+```typescript
+const { data, error } = await supabase
+  .from('products')
+  .insert({
+    title: 'Product Name',
+    price: 29.99,
+    user_id: userId
+  })
+  .select()
+  .single()
+```
+
+UPDATING DATA:
+--------------
+```typescript
+const { data, error } = await supabase
+  .from('products')
+  .update({ price: 39.99 })
+  .eq('id', productId)
+  .select()
+```
+
+DELETING DATA:
+--------------
+```typescript
+const { error } = await supabase
+  .from('products')
+  .delete()
+  .eq('id', productId)
+```
+
+CALLING RPC FUNCTIONS:
+----------------------
+```typescript
+const { data, error } = await supabase.rpc('function_name', {
+  param1: 'value1',
+  param2: 'value2'
+})
+```
+
+REAL-TIME SUBSCRIPTIONS:
+------------------------
+```typescript
+import { useEffect } from 'react'
+
+useEffect(() => {
+  const channel = supabase
+    .channel('products')
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'products'
+    }, (payload) => {
+      console.log('New product:', payload.new)
+    })
+    .subscribe()
+
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}, [])
+```
+
+FILE UPLOADS (STORAGE):
+-----------------------
+```typescript
+// Upload file
+const file = event.target.files[0]
+const fileExt = file.name.split('.').pop()
+const fileName = `${Math.random()}.${fileExt}`
+const filePath = `${userId}/${fileName}`
+
+const { error: uploadError } = await supabase.storage
+  .from('product-images')
+  .upload(filePath, file)
+
+// Get public URL
+const { data } = supabase.storage
+  .from('product-images')
+  .getPublicUrl(filePath)
+
+const imageUrl = data.publicUrl
+```
+
+AUTHENTICATION:
+---------------
+```typescript
+// Sign up
+const { data, error } = await supabase.auth.signUp({
+  email: 'user@example.com',
+  password: 'password123'
+})
+
+// Sign in
+const { data, error } = await supabase.auth.signInWithPassword({
+  email: 'user@example.com',
+  password: 'password123'
+})
+
+// Sign out
+await supabase.auth.signOut()
+
+// Get current user
+const { data: { user } } = await supabase.auth.getUser()
+
+// Listen to auth changes
+supabase.auth.onAuthStateChange((event, session) => {
+  console.log(event, session)
+})
+```
+
+================================================================================
+5. DATABASE MANAGEMENT & MIGRATIONS
+================================================================================
+
+DATABASE SCHEMA:
+----------------
+The database schema is defined in SQL migration files:
+supabase/migrations/
+
+Key tables:
+- profiles (user profiles)
+- products (product listings)
+- posts (social posts)
+- orders (customer orders)
+- auctions (auction listings)
+- conversations (chat conversations)
+- messages (chat messages)
+- notifications (user notifications)
+
+CREATING A MIGRATION:
+---------------------
+1. Create new migration file:
+   ```bash
+   # Format: YYYYMMDDHHMMSS_description.sql
+   # Example: 20241124120000_add_wishlist_table.sql
+   ```
+
+2. Write SQL in migration file:
+   ```sql
+   -- Create table
+   CREATE TABLE wishlist (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     user_id uuid REFERENCES profiles(id) ON DELETE CASCADE,
+     product_id uuid REFERENCES products(id) ON DELETE CASCADE,
+     created_at timestamptz DEFAULT now(),
+     UNIQUE(user_id, product_id)
+   );
+
+   -- Add RLS policy
+   ALTER TABLE wishlist ENABLE ROW LEVEL SECURITY;
+
+   CREATE POLICY "Users can view own wishlist"
+     ON wishlist FOR SELECT
+     USING (auth.uid() = user_id);
+
+   CREATE POLICY "Users can insert own wishlist items"
+     ON wishlist FOR INSERT
+     WITH CHECK (auth.uid() = user_id);
+
+   CREATE POLICY "Users can delete own wishlist items"
+     ON wishlist FOR DELETE
+     USING (auth.uid() = user_id);
+   ```
+
+3. Apply migration:
+   ```bash
+   supabase db reset  # Resets and applies all migrations
+   ```
+
+4. Or apply single migration (production):
+   - Use Supabase Dashboard SQL Editor
+   - Copy migration SQL
+   - Run in SQL Editor
+
+ADDING A COLUMN:
+----------------
+```sql
+ALTER TABLE products
+ADD COLUMN featured boolean DEFAULT false;
+```
+
+MODIFYING A COLUMN:
+-------------------
+```sql
+ALTER TABLE products
+ALTER COLUMN price TYPE numeric(12,2);
+```
+
+CREATING AN INDEX:
+------------------
+```sql
+CREATE INDEX idx_products_user_id ON products(user_id);
+CREATE INDEX idx_products_status ON products(status);
+```
+
+ROW-LEVEL SECURITY (RLS):
+--------------------------
+RLS policies control data access:
+
+```sql
+-- Enable RLS
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Users can view all active products
+CREATE POLICY "Public can view active products"
+  ON products FOR SELECT
+  USING (status = 'active');
+
+-- Policy: Users can only insert their own products
+CREATE POLICY "Users can insert own products"
+  ON products FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+-- Policy: Users can update own products
+CREATE POLICY "Users can update own products"
+  ON products FOR UPDATE
+  USING (auth.uid() = user_id);
+```
+
+CREATING RPC FUNCTIONS:
+-----------------------
+RPC functions for complex queries:
+
+```sql
+CREATE OR REPLACE FUNCTION get_user_products(user_uuid uuid)
+RETURNS TABLE (
+  id uuid,
+  title text,
+  price numeric
+) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT p.id, p.title, p.price
+  FROM products p
+  WHERE p.user_id = user_uuid
+  AND p.status = 'active';
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+```
+
+CALLING RPC FROM FRONTEND:
+---------------------------
+```typescript
+const { data, error } = await supabase.rpc('get_user_products', {
+  user_uuid: userId
+})
+```
+
+DATABASE BACKUP:
+----------------
+1. Via Supabase Dashboard:
+   - Go to Database → Backups
+   - Download backup
+
+2. Via SQL:
+   ```bash
+   pg_dump -h db.xxx.supabase.co -U postgres -d postgres > backup.sql
+   ```
+
+RESTORING DATABASE:
+-------------------
+```bash
+psql -h db.xxx.supabase.co -U postgres -d postgres < backup.sql
+```
+
+================================================================================
+6. AUTHENTICATION & SECURITY
+================================================================================
+
+AUTHENTICATION FLOW:
+--------------------
+1. User signs up/signs in via Supabase Auth
+2. Supabase returns JWT token
+3. Token stored in browser (localStorage/sessionStorage)
+4. Token sent with each request
+5. Supabase validates token and enforces RLS
+
+PROTECTED ROUTES:
+-----------------
+```typescript
+// src/components/ProtectedRoute.tsx
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+
+export const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth()
+
+  if (loading) return <div>Loading...</div>
+  if (!user) return <Navigate to="/auth" />
+
+  return children
+}
+
+// Usage in App.tsx
+<Route path="/dashboard" element={
+  <ProtectedRoute>
+    <Dashboard />
+  </ProtectedRoute>
+} />
+```
+
+ADMIN-ONLY ROUTES:
+------------------
+```typescript
+export const AdminRoute = ({ children }) => {
+  const { user, isAdmin } = useAuth()
+
+  if (!isAdmin) return <Navigate to="/" />
+
+  return children
+}
+```
+
+PASSWORD VALIDATION:
+--------------------
+```typescript
+const passwordSchema = z.string()
+  .min(8, 'Password must be at least 8 characters')
+  .regex(/[A-Z]/, 'Password must contain uppercase letter')
+  .regex(/[a-z]/, 'Password must contain lowercase letter')
+  .regex(/[0-9]/, 'Password must contain number')
+```
+
+2FA SETUP:
+----------
+1. Generate secret:
+   ```typescript
+   const { data } = await supabase.functions.invoke('generate-2fa-secret')
+   ```
+
+2. Show QR code to user
+3. User scans with authenticator app
+4. Verify token:
+   ```typescript
+   const { data } = await supabase.functions.invoke('verify-2fa-token', {
+     body: { token: userToken }
+   })
+   ```
+
+SECURITY BEST PRACTICES:
+------------------------
+1. Never store passwords (Supabase handles this)
+2. Always validate input on server side
+3. Use parameterized queries (Supabase does this)
+4. Enforce RLS policies
+5. Use HTTPS in production
+6. Validate file uploads
+7. Rate limit API calls
+8. Log security events
+
+================================================================================
+7. PAYMENT INTEGRATION (STRIPE)
+================================================================================
+
+STRIPE SETUP:
+-------------
+1. Create Stripe account: stripe.com
+2. Get API keys from Dashboard
+3. Add to .env.local:
+   ```env
+   VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
+   ```
+
+FRONTEND INTEGRATION:
+--------------------
+```typescript
+import { loadStripe } from '@stripe/stripe-js'
+import { Elements } from '@stripe/react-stripe-js'
+
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY)
+
+// Wrap payment form
+<Elements stripe={stripePromise}>
+  <PaymentForm />
+</Elements>
+```
+
+PAYMENT FORM:
+-------------
+```typescript
+import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js'
+
+const stripe = useStripe()
+const elements = useElements()
+
+const handleSubmit = async (event) => {
+  event.preventDefault()
+
+  // Create payment intent (backend)
+  const { data: { clientSecret } } = await supabase.functions.invoke(
+    'create-payment-intent',
+    { body: { amount: totalAmount, orderId } }
+  )
+
+  // Confirm payment
+  const { error } = await stripe.confirmCardPayment(clientSecret, {
+    payment_method: {
+      card: elements.getElement(CardElement)
+    }
+  })
+
+  if (!error) {
+    // Payment successful
+  }
+}
+```
+
+BACKEND PAYMENT PROCESSING:
+----------------------------
+Create Edge Function: supabase/functions/create-payment-intent/index.ts
+
+```typescript
+import Stripe from 'stripe'
+
+const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!)
+
+Deno.serve(async (req) => {
+  const { amount, orderId } = await req.json()
+
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount: amount * 100, // Convert to cents
+    currency: 'usd',
+    metadata: { orderId }
+  })
+
+  return new Response(
+    JSON.stringify({ clientSecret: paymentIntent.client_secret }),
+    { headers: { 'Content-Type': 'application/json' } }
+  )
+})
+```
+
+WEBHOOK HANDLING:
+-----------------
+Create Edge Function: supabase/functions/stripe-webhook/index.ts
+
+```typescript
+Deno.serve(async (req) => {
+  const signature = req.headers.get('stripe-signature')
+  const body = await req.text()
+
+  const event = stripe.webhooks.constructEvent(
+    body,
+    signature,
+    Deno.env.get('STRIPE_WEBHOOK_SECRET')!
+  )
+
+  if (event.type === 'payment_intent.succeeded') {
+    const orderId = event.data.object.metadata.orderId
+    // Update order status in database
+  }
+
+  return new Response(JSON.stringify({ received: true }))
+})
+```
+
+REFUNDS:
+--------
+```typescript
+const refund = await stripe.refunds.create({
+  payment_intent: paymentIntentId,
+  amount: refundAmount * 100
+})
+```
+
+================================================================================
+8. TESTING & QUALITY ASSURANCE
+================================================================================
+
+RUNNING TESTS:
+-------------
+```bash
+npm run test              # Run all tests
+npm run test:watch        # Watch mode
+npm run test:coverage     # Coverage report
+```
+
+UNIT TESTS:
+-----------
+```typescript
+// src/lib/validation.test.ts
+import { describe, it, expect } from 'vitest'
+import { validateEmail } from './validation'
+
+describe('validateEmail', () => {
+  it('should validate correct email', () => {
+    expect(validateEmail('test@example.com')).toBe(true)
+  })
+
+  it('should reject invalid email', () => {
+    expect(validateEmail('invalid')).toBe(false)
+  })
+})
+```
+
+MANUAL TESTING CHECKLIST:
+-------------------------
+- [ ] User registration and login
+- [ ] Product browsing and search
+- [ ] Add to cart and checkout
+- [ ] Payment processing
+- [ ] Order tracking
+- [ ] Social feed and posts
+- [ ] Messaging system
+- [ ] Auction bidding
+- [ ] Service requests
+- [ ] Admin dashboard
+
+BROWSER TESTING:
+---------------
+Test in:
+- Chrome/Edge (latest)
+- Firefox (latest)
+- Safari (if on Mac)
+- Mobile browsers (Chrome, Safari)
+
+RESPONSIVE TESTING:
+-------------------
+Test at breakpoints:
+- Mobile: 375px, 414px
+- Tablet: 768px, 1024px
+- Desktop: 1280px, 1920px
+
+Use browser DevTools:
+- F12 → Toggle device toolbar
+- Test touch interactions
+- Check network throttling
+
+ACCESSIBILITY TESTING:
+---------------------
+- Use screen reader (NVDA, JAWS, VoiceOver)
+- Test keyboard navigation (Tab, Enter, Esc)
+- Check color contrast
+- Validate ARIA labels
+
+PERFORMANCE TESTING:
+--------------------
+- Lighthouse audit (Chrome DevTools)
+- Network tab (check bundle sizes)
+- Performance tab (check render times)
+
+================================================================================
+9. DEPLOYMENT TO PRODUCTION
+================================================================================
+
+VERCEL DEPLOYMENT:
+------------------
+1. Install Vercel CLI:
+   ```bash
+   npm install -g vercel
+   ```
+
+2. Login to Vercel:
+   ```bash
+   vercel login
+   ```
+
+3. Link project:
+   ```bash
+   vercel link
+   ```
+
+4. Set environment variables in Vercel Dashboard:
+   - VITE_SUPABASE_URL
+   - VITE_SUPABASE_ANON_KEY
+   - VITE_STRIPE_PUBLISHABLE_KEY
+   - VITE_SENTRY_DSN (optional)
+
+5. Deploy:
+   ```bash
+   vercel --prod
+   ```
+
+6. Configure custom domain (optional):
+   - Add domain in Vercel Dashboard
+   - Update DNS records
+
+SUPABASE PRODUCTION SETUP:
+--------------------------
+1. Create Supabase project: app.supabase.com
+2. Run migrations:
+   - Go to SQL Editor
+   - Copy migration files
+   - Run in order
+
+3. Configure authentication:
+   - Enable providers (Email, Google)
+   - Set up email templates
+   - Configure redirect URLs
+
+4. Set up storage buckets:
+   - Create buckets (product-images, avatars, etc.)
+   - Set public/private policies
+
+5. Deploy Edge Functions:
+   ```bash
+   supabase functions deploy function-name
+   ```
+
+6. Set environment variables in Supabase Dashboard:
+   - STRIPE_SECRET_KEY
+   - STRIPE_WEBHOOK_SECRET
+
+STRIPE PRODUCTION:
+------------------
+1. Switch to live mode in Stripe Dashboard
+2. Get live API keys
+3. Update environment variables
+4. Set up webhook endpoint:
+   - URL: https://your-project.supabase.co/functions/v1/stripe-webhook
+   - Events: payment_intent.succeeded, etc.
+
+DOMAIN SETUP:
+-------------
+1. Purchase domain (if needed)
+2. Add domain in Vercel
+3. Update DNS records:
+   - A record: @ → Vercel IP
+   - CNAME: www → cname.vercel-dns.com
+
+SSL CERTIFICATE:
+----------------
+- Vercel provides free SSL automatically
+- Auto-renewal enabled
+
+MONITORING:
+-----------
+1. Sentry (error tracking):
+   - Set up project
+   - Add DSN to environment variables
+
+2. Supabase Dashboard:
+   - Monitor database performance
+   - Check API usage
+   - View logs
+
+3. Vercel Analytics:
+   - Enable in Dashboard
+   - View performance metrics
+
+================================================================================
+10. ADMIN DASHBOARD USAGE
+================================================================================
+
+ACCESSING ADMIN DASHBOARD:
+---------------------------
+1. Login with admin account:
+   - Email: admin@test.com
+   - Password: admin123!
+
+2. Navigate to: /admin-dashboard
+
+3. Or click "Admin Dashboard" in user menu (if admin role)
+
+DASHBOARD OVERVIEW:
+-------------------
+The dashboard shows:
+- Total Users
+- Total Posts
+- Total Products
+- Total Orders
+- Revenue metrics
+- Recent activity
+
+USER MANAGEMENT TAB:
+--------------------
+1. View all users:
+   - Search by username/email
+   - Filter by role
+   - Sort by date
+
+2. Ban/Unban user:
+   - Click ban icon
+   - Enter reason (optional)
+   - Confirm action
+
+3. Change user role:
+   - Click edit icon
+   - Select role (user, seller, admin)
+   - Confirm change
+   - ⚠️ Be careful with admin role!
+
+4. View user details:
+   - Click on user row
+   - See profile, posts, orders
+
+CONTENT MODERATION:
+-------------------
+Posts Tab:
+- View all posts
+- Delete inappropriate posts
+- Enter deletion reason
+
+Products Tab:
+- View all products
+- Remove inappropriate products
+- Change product status
+
+AUDIT LOGS:
+-----------
+- View all admin actions
+- See who did what and when
+- Track changes for compliance
+
+================================================================================
+11. USER MANAGEMENT
+================================================================================
+
+VIEWING USERS:
+-------------
+Via Admin Dashboard:
+1. Go to Admin Dashboard → User Management
+2. Browse user list
+3. Use search to find specific users
+
+Via Database:
+```sql
+SELECT id, username, email, role, created_at
+FROM profiles
+ORDER BY created_at DESC;
+```
+
+CHANGING USER ROLES:
+--------------------
+Via Admin Dashboard:
+1. Find user in User Management
+2. Click edit icon
+3. Select new role
+4. Confirm
+
+Via Database:
+```sql
+UPDATE profiles
+SET role = 'seller'
+WHERE id = 'user-uuid';
+```
+
+BANNING USERS:
+--------------
+Via Admin Dashboard:
+1. Find user
+2. Click ban icon
+3. Enter reason
+4. Confirm
+
+Via Database:
+```sql
+UPDATE profiles
+SET banned = true, ban_reason = 'Reason here'
+WHERE id = 'user-uuid';
+```
+
+UNBANNING USERS:
+----------------
+Via Admin Dashboard:
+1. Find banned user
+2. Click unban icon
+3. Confirm
+
+DELETING USERS:
+---------------
+⚠️ Use with caution - this is permanent!
+
+Via Database:
+```sql
+-- Delete profile (cascades to related data)
+DELETE FROM profiles WHERE id = 'user-uuid';
+
+-- Delete auth user
+-- Use Supabase Dashboard → Authentication → Users
+```
+
+BULK OPERATIONS:
+---------------
+```sql
+-- Ban multiple users
+UPDATE profiles
+SET banned = true
+WHERE id IN ('uuid1', 'uuid2', 'uuid3');
+
+-- Change role for multiple users
+UPDATE profiles
+SET role = 'seller'
+WHERE id IN ('uuid1', 'uuid2');
+```
+
+================================================================================
+12. CONTENT MODERATION
+================================================================================
+
+MODERATING POSTS:
+-----------------
+1. Go to Admin Dashboard → Posts
+2. Browse or search posts
+3. Click "Delete" on inappropriate post
+4. Enter reason
+5. Confirm deletion
+
+Posts are soft-deleted (status changed to 'deleted')
+
+MODERATING PRODUCTS:
+--------------------
+1. Go to Admin Dashboard → Products
+2. Browse or search products
+3. Click "Remove" on inappropriate product
+4. Product status changed to 'removed'
+
+MODERATING COMMENTS:
+--------------------
+Via Database:
+```sql
+-- Delete comment
+DELETE FROM post_comments WHERE id = 'comment-id';
+
+-- Or soft delete
+UPDATE post_comments
+SET deleted = true
+WHERE id = 'comment-id';
+```
+
+REVIEWING REPORTS:
+-----------------
+(If reporting system implemented)
+1. View reported content
+2. Review report details
+3. Take appropriate action
+4. Notify reporter of action
+
+AUTOMATED MODERATION:
+--------------------
+(Planned feature)
+- AI-powered content filtering
+- Spam detection
+- Inappropriate content detection
+- Auto-flagging system
+
+================================================================================
+13. ANALYTICS & REPORTING
+================================================================================
+
+ADMIN ANALYTICS DASHBOARD:
+--------------------------
+Access: /admin-dashboard → Analytics tab
+
+Metrics shown:
+- Total Users (active, new)
+- Total Revenue (GMV, commissions)
+- Total Orders
+- Top Products
+- Top Sellers
+- User Growth
+- Revenue Trends
+
+SELLER ANALYTICS:
+-----------------
+Access: /seller-dashboard → Analytics
+
+Metrics:
+- Sales revenue
+- Order count
+- Product views
+- Conversion rate
+- Top products
+- Customer reviews
+
+EXPORTING DATA:
+---------------
+Via Database:
+```sql
+-- Export users
+COPY (SELECT * FROM profiles) TO '/path/to/users.csv' CSV HEADER;
+
+-- Export orders
+COPY (SELECT * FROM orders) TO '/path/to/orders.csv' CSV HEADER;
+```
+
+Via Supabase Dashboard:
+1. Go to Table Editor
+2. Select table
+3. Click "Export" button
+
+CUSTOM REPORTS:
+---------------
+Create SQL queries:
+```sql
+-- Daily revenue
+SELECT 
+  DATE(created_at) as date,
+  SUM(total) as revenue
+FROM orders
+WHERE status = 'completed'
+GROUP BY DATE(created_at)
+ORDER BY date DESC;
+```
+
+================================================================================
+14. TROUBLESHOOTING & MAINTENANCE
+================================================================================
+
+COMMON ISSUES:
+--------------
+
+1. Build fails:
+   - Check TypeScript errors: `npm run lint`
+   - Check for missing dependencies: `npm install`
+   - Clear cache: `rm -rf node_modules .vite && npm install`
+
+2. Database connection errors:
+   - Verify environment variables
+   - Check Supabase project status
+   - Verify RLS policies
+
+3. Authentication not working:
+   - Check Supabase Auth settings
+   - Verify redirect URLs
+   - Check browser console for errors
+
+4. Payment errors:
+   - Verify Stripe keys
+   - Check webhook configuration
+   - Review Stripe Dashboard logs
+
+5. Images not loading:
+   - Check storage bucket policies
+   - Verify file paths
+   - Check CORS settings
+
+PERFORMANCE ISSUES:
+-------------------
+1. Slow page loads:
+   - Check bundle size
+   - Optimize images
+   - Enable code splitting
+   - Use lazy loading
+
+2. Database slow queries:
+   - Add indexes
+   - Optimize queries
+   - Check query plans
+
+3. Real-time subscriptions:
+   - Limit number of subscriptions
+   - Clean up on unmount
+   - Use selective subscriptions
+
+MAINTENANCE TASKS:
+------------------
+Daily:
+- Monitor error logs (Sentry)
+- Check system health
+
+Weekly:
+- Review user reports
+- Check database performance
+- Review security logs
+
+Monthly:
+- Database backup
+- Update dependencies
+- Security audit
+- Performance review
+
+================================================================================
+15. ADVANCED CUSTOMIZATION
+================================================================================
+
+CUSTOMIZING THEME:
+------------------
+Edit: tailwind.config.ts
+
+```typescript
+export default {
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: '#your-color',
+          dark: '#darker-color'
+        }
+      }
+    }
+  }
+}
+```
+
+ADDING NEW FEATURES:
+--------------------
+1. Plan feature (what, why, how)
+2. Create database migration (if needed)
+3. Create components/hooks
+4. Add routes
+5. Test thoroughly
+6. Deploy
+
+INTEGRATING THIRD-PARTY SERVICES:
+----------------------------------
+1. Install package: `npm install package-name`
+2. Create integration file: `src/integrations/service-name.ts`
+3. Add environment variables
+4. Use in components
+
+CUSTOMIZING EMAIL TEMPLATES:
+----------------------------
+1. Go to Supabase Dashboard → Authentication → Email Templates
+2. Customize templates
+3. Use variables: {{ .ConfirmationURL }}
+
+================================================================================
+16. PERFORMANCE OPTIMIZATION
+================================================================================
+
+FRONTEND OPTIMIZATION:
+----------------------
+1. Code splitting:
+   ```typescript
+   const LazyComponent = lazy(() => import('./Component'))
+   ```
+
+2. Image optimization:
+   - Use WebP format
+   - Lazy load images
+   - Use appropriate sizes
+
+3. Bundle optimization:
+   - Remove unused dependencies
+   - Use tree shaking
+   - Analyze bundle: `npm run build -- --analyze`
+
+4. Caching:
+   - Use React Query caching
+   - Cache API responses
+   - Use service workers (PWA)
+
+DATABASE OPTIMIZATION:
+----------------------
+1. Add indexes:
+   ```sql
+   CREATE INDEX idx_products_user_id ON products(user_id);
+   ```
+
+2. Optimize queries:
+   - Use SELECT only needed columns
+   - Use LIMIT
+   - Avoid N+1 queries
+
+3. Connection pooling:
+   - Supabase handles this automatically
+
+================================================================================
+17. SECURITY BEST PRACTICES
+================================================================================
+
+1. Keep dependencies updated:
+   ```bash
+   npm audit
+   npm audit fix
+   ```
+
+2. Use environment variables for secrets:
+   - Never commit .env files
+   - Use .env.local (gitignored)
+
+3. Validate all inputs:
+   - Client-side (UX)
+   - Server-side (security)
+
+4. Use HTTPS:
+   - Vercel provides automatically
+   - Supabase uses HTTPS
+
+5. Regular security audits:
+   - Review RLS policies
+   - Check for vulnerabilities
+   - Penetration testing
+
+6. Monitor for attacks:
+   - Failed login attempts
+   - Unusual API usage
+   - Suspicious activity
+
+================================================================================
+18. BACKUP & RECOVERY
+================================================================================
+
+DATABASE BACKUP:
+---------------
+1. Automatic (Supabase):
+   - Daily backups
+   - 7-day retention
+
+2. Manual backup:
+   - Supabase Dashboard → Database → Backups
+   - Download backup file
+
+3. Programmatic backup:
+   ```bash
+   pg_dump -h db.xxx.supabase.co -U postgres -d postgres > backup.sql
+   ```
+
+RESTORING DATABASE:
+-------------------
+1. Via Supabase Dashboard:
+   - Go to Backups
+   - Select backup
+   - Restore
+
+2. Via SQL:
+   ```bash
+   psql -h db.xxx.supabase.co -U postgres -d postgres < backup.sql
+   ```
+
+CODE BACKUP:
+------------
+- Git repository is the backup
+- Regular commits
+- Tagged releases
+
+ENVIRONMENT VARIABLES BACKUP:
+-----------------------------
+- Store securely (password manager)
+- Document all variables
+- Version control (encrypted)
+
+DISASTER RECOVERY PLAN:
+-----------------------
+1. Identify critical data
+2. Regular backups
+3. Test restore procedures
+4. Document recovery steps
+5. Keep backups off-site
+
+================================================================================
+CONCLUSION
+================================================================================
+
+This guide covers all aspects of using, modifying, and deploying the Findora
+platform. For specific questions or issues:
+
+1. Check this guide first
+2. Review FINDORA_MASTER_VISION.txt for architecture
+3. Check code comments
+4. Review Supabase/Stripe documentation
+5. Test in development environment first
+
+Remember:
+- Always test changes locally first
+- Backup before major changes
+- Use version control (Git)
+- Document your changes
+- Follow security best practices
+
+================================================================================
+END OF GUIDE
+================================================================================

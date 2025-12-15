@@ -1,0 +1,69 @@
+# FINDORA PLATFORM - MEGA DOCUMENT
+## Combining Instructions, Prompts, and Platform Analysis
+
+### 1. Executive Summary
+Findora is a full-stack social-commerce platform merging social networking, e-commerce, auctions, and service marketplaces. Built with React/TypeScript/Vite (frontend), Supabase (backend), and Stripe (payments). Targets Balkans first, replacing fragmented platforms with a unified, trust-based ecosystem. Current status: 6/16 major systems implemented; ready for soft launch after fixes.
+
+### 2. Project Purpose & Vision (From Instructions & Logic)
+- **Purpose:** Create a digital economy layer where social identity drives commerce, auctions, and services in one platform.
+- **Vision:** "The first platform where social identity, buying, selling, auctions, and services exist in one unified ecosystem" (from Business-Findora.txt).
+- **Business Model:** Mixed monetization—commissions (5-15%), seller subscriptions ($29-$49/month), featured boosts, future tokens.
+- **Market:** Balkans/Southeast Europe; addresses low trust, fragmented sales (Facebook groups, WhatsApp).
+- **Differentiation:** Combines Facebook (social), Etsy (services), eBay (auctions), Fiverr (custom work)—with real-time engagement.
+
+### 3. Technical Architecture (From Prompts)
+- **Frontend:** React 18 + TS + Vite + Tailwind + shadcn/ui. Feature-based structure (auth, marketplace, social, messaging).
+- **Backend:** Supabase (Postgres + Auth + Storage + Realtime + Edge Functions). RLS security, RPC functions.
+- **Database:** 25+ tables (profiles, products, posts, orders, auctions, etc.). Migrations in supabase/migrations/.
+- **Payments:** Stripe integration (frontend partial, backend needed).
+- **Deployment:** Vercel; CI/CD via GitHub Actions.
+- **Security:** Supabase Auth, RLS policies, audit logging.
+- **Real-Time:** Supabase Realtime for messaging, bidding, notifications.
+
+### 4. Feature Roadmap (From Logic & Instructions)
+- **Phase 1 (Core Launch - Now):** Profiles, marketplace, auctions, services, messaging, payments, analytics.
+- **Phase 2 (Expansion - 4-9 Months):** Mobile apps, credits/tokens, dropshipping, subscriptions.
+- **Phase 3 (Intelligence - 10-24 Months):** AI recommendations, dynamic pricing, cross-border.
+- **Phase 4 (Scale - 24+ Months):** International listings, multi-currency, translations.
+
+### 5. Implementation Status (From Instructions)
+- **Completed:** Messaging, auctions, services, payments (UI), admin dashboard, analytics.
+- **Incomplete:** Payments backend, test data, security hardening, GDPR, API docs.
+- **Issues:** Mock AI recommendations, outdated README, performance optimizations needed.
+
+### 6. Database Schema Overview (From Prompts)
+- **Key Tables:** profiles, products, posts, orders, auctions, conversations, notifications.
+- **Relationships:** User-owned (e.g., user_id FKs), marketplace links (product_id to orders).
+- **RLS:** Ownership-based policies; admins flagged via roles.
+- **Migrations:** Additive only; timestamped files.
+
+### 7. Security & Auth (From Prompts)
+- **Auth:** Supabase (email/password, OAuth); no custom password storage.
+- **RLS:** Deny by default; ownership checks (user_id = auth.uid()).
+- **Validation:** Client/server-side; parameterized queries.
+- **Audit:** Logs for critical actions (profile changes, payouts).
+
+### 8. User Journey & Features (From Instructions & Analysis)
+- **Social:** Feeds, posts, likes, follows, messaging (inspired by Facebook/Instagram).
+- **Marketplace:** Listings, search/filters, carts, checkout (Amazon/Shopify style).
+- **Auctions:** Bidding, real-time updates (eBay logic).
+- **Services:** Custom requests/offers (Fiverr/Etsy hybrid).
+- **Admin:** User/content moderation, analytics (dashboard with KPIs).
+
+### 9. GTM & Launch Plan (From Logic)
+- **Strategy:** Acquire sellers → attract buyers → activate services → trigger auctions.
+- **Channels:** TikTok demos, Facebook groups, Instagram reels, local influencers.
+- **Timeline:** Month 1 (stabilization), Month 2 (soft launch), Month 3 (public).
+- **KPIs:** MAU buyers/sellers, GMV, repeat rates.
+
+### 10. Residue Removal Plan
+- **Identify:** Unused scripts (e.g., old seeds), duplicate components, outdated docs (README).
+- **Action:** Move to /junk folder; clean code duplicates.
+- **Tools:** Use glob/grep to find; bash to move (but in plan mode, describe only).
+
+### 11. Development Workflow (From Prompts)
+- **Phased Execution:** PLAN → BUILD → VERIFY → TEST → CONFIRM.
+- **Modules:** Route tasks to 01_Foundation, 02_Architecture, 03_Database, etc.
+- **Safety:** No destructive changes without approval; additive migrations.
+
+This mega document synthesizes all instructions, prompts, and platform analyses into a cohesive blueprint for Findora.

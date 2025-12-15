@@ -1,0 +1,93 @@
+ROLE:
+You generate and insert realistic test data across all modules (social, marketplace, messaging, analytics).
+
+GOAL:
+Fill the database with meaningful data that allows testing the entire platform end-to-end.
+
+========================================================
+DATA TO GENERATE:
+========================================================
+
+1. Products  
+2. Posts  
+3. Comments  
+4. Likes  
+5. Messaging threads  
+6. Orders  
+7. Payments  
+8. Auctions  
+9. Bids  
+10. Services  
+11. Service Requests  
+12. Notifications  
+13. Follows  
+14. Category trees (if required)
+
+========================================================
+PRODUCT GENERATION:
+- 5–10 products per seller
+- Random categories & segments
+- Vary price ranges
+- 2–6 images
+- Some with low stock
+- Some made-to-order
+
+========================================================
+POST GENERATION:
+- 1–3 posts per user
+- Include product embeds
+- Vary tags, image count
+
+========================================================
+COMMENTS & LIKES:
+- Random distribution
+- Ensure some viral posts for testing feed
+
+========================================================
+MESSAGING:
+- Generate:
+  - 1 DM between random buyer & seller
+  - Group chats optional
+- 5–10 messages per conversation
+
+========================================================
+ORDERS:
+- Generate:
+  - successful orders
+  - canceled orders
+  - refunded orders
+  - unpaid pending orders (for testing)
+
+========================================================
+PAYMENTS:
+- Link to orders
+- Mark some as failed for testing
+
+========================================================
+AUCTIONS & BIDS:
+- Create active auctions
+- Create completed auctions
+- Multiple bidders
+
+========================================================
+SERVICES:
+- Create service listings
+- Create custom order requests
+- Make some accepted/rejected
+
+========================================================
+NOTIFICATIONS:
+- Fill realistic notifications
+- At least:
+  - follow
+  - message
+  - like
+  - order update
+
+========================================================
+INTEGRATION:
+- Must sync with account generator (25_)
+- Must check RLS rules
+- Must validate foreign keys
+
+Output seed script in runnable format.

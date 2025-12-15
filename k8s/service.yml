@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bor-marketplace-service
+spec:
+  selector:
+    app: bor-marketplace
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8081
+  type: ClusterIP
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bor-marketplace-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - bor-marketplace.com
+    secretName: bor-tls
+  rules:
+  - host: bor-marketplace.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: bor-marketplace-service
+            port:
+              number: 80
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  nginx.conf: |
+    events {
+      worker_connections 1024;
+    }
+    http {
+      upstream bor_app {
+        server bor-marketplace:8081;
+      }
+      server {
+        listen 80;
+        server_name localhost;
+        location / {
+          proxy_pass http://bor_app;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location /metrics {
+          proxy_pass http://bor_app/metrics;
+        }
+      }
+    }
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bor-secrets
+type: Opaque
+data:
+  # Base64 encoded values - replace with actual secrets
+  supabase-url: <base64-encoded-url>
+  supabase-anon-key: <base64-encoded-key>
+  stripe-publishable-key: <base64-encoded-key>
