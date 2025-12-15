@@ -1,32 +1,36 @@
-// src/components/ui/sidebar/sidebar-context.tsx
+// src/components/ui/sidebar-context.ts
+//
+// Central sidebar context used by the shadcn-style sidebar primitives in
+// `sidebar.tsx` and legacy consumers like `Header` and `LeftSidebar`.
+// NOTE: This file defines *types* and the `useSidebar` hook only – the actual
+// provider lives in `sidebar.tsx` and must wrap the app.
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import * as React from "react";
 
-interface SidebarContextType {
+// This type is intentionally a superset of what different parts of the app use:
+// - `sidebar.tsx` uses: state, open, setOpen, isMobile, openMobile,
+//   setOpenMobile, toggleSidebar
+// - legacy components (`Header`, `LeftSidebar`) use: isOpen, toggle, close
+export type SidebarContext = {
+  // Core shadcn-style API
+  state: "expanded" | "collapsed";
+  open: boolean;
+  setOpen: (value: boolean | ((value: boolean) => boolean)) => void;
+  isMobile: boolean;
+  openMobile: boolean;
+  setOpenMobile: (value: boolean | ((value: boolean) => boolean)) => void;
+  toggleSidebar: () => void;
+
+  // Legacy convenience fields used in hand-written components
   isOpen: boolean;
   toggle: () => void;
-  open: () => void;
   close: () => void;
-}
+};
 
-const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
+export const SidebarContext = React.createContext<SidebarContext | undefined>(undefined);
 
-export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const toggle = () => setIsOpen((prev) => !prev);
-  const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
-
-  return (
-    <SidebarContext.Provider value={{ isOpen, toggle, open, close }}>
-      {children}
-    </SidebarContext.Provider>
-  );
-}
-
-export function useSidebar(): SidebarContextType {
-  const ctx = useContext(SidebarContext);
+export function useSidebar(): SidebarContext {
+  const ctx = React.useContext(SidebarContext);
   if (!ctx) {
     throw new Error("useSidebar must be used inside SidebarProvider");
   }

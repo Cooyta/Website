@@ -7,8 +7,6 @@ import { LeftSidebar } from './LeftSidebar';
 import { MobileNavigation } from './MobileNavigation';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 
 export const Layout = ({ children }: { children: ReactNode }) => (
   <div className="min-h-screen bg-background">
@@ -25,9 +23,5 @@ export const Layout = ({ children }: { children: ReactNode }) => (
     <MobileNavigation />
     <Toaster />
     <Sonner />
-
-    {/* VERCEL METRICS */}
-    <Analytics />
-    <SpeedInsights />
   </div>
 );

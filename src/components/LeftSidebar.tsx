@@ -1,7 +1,7 @@
 // src/components/LeftSidebar.tsx
 
 import { Link } from "react-router-dom";
-import { useSidebar } from "@/components/ui/sidebar/sidebar-context";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
 
 export function LeftSidebar() {

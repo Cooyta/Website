@@ -17,7 +17,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { ViewedItemsProvider } from "@/contexts/ViewedItemsContext";
-import { SidebarProvider } from "@/components/ui/sidebar/sidebar-context";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Optional SupabaseProvider (recommended if you want wrapper later)

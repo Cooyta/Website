@@ -77,6 +77,7 @@ const SidebarProvider = React.forwardRef<
 
   const contextValue = React.useMemo<SidebarContextType>(
     () => ({
+      // core API
       state,
       open,
       setOpen,
@@ -84,6 +85,10 @@ const SidebarProvider = React.forwardRef<
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      // legacy helpers used by non-shadcn components
+      isOpen: open,
+      toggle: toggleSidebar,
+      close: () => setOpen(false),
     }),
     [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
   );

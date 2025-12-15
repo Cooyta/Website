@@ -3,7 +3,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUser } from "@/contexts/UserContext";
-import { useSidebar } from "@/components/ui/sidebar/sidebar-context";
+import { useSidebar } from "@/components/ui/sidebar";
 
 export function Header() {
   const { user } = useAuth();
