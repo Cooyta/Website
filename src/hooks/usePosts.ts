@@ -40,14 +40,14 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
             *,
             profiles(username, display_name, avatar_url),
             post_likes(id),
-            post_comments(id),
-            post_product_tags(
-              id,
-              product_id,
-              x_position,
-              y_position,
-              products(title, price, images)
-            )
+            post_comments(id)
+            // post_product_tags(
+            //   id,
+            //   product_id,
+            //   x_position,
+            //   y_position,
+            //   products(title, price, images)
+            // )
           `);
 
         if (userId) {
@@ -138,20 +138,20 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
             if (creatorInteractions.length > 0) personalizationScore += 5;
 
             // Product interest bonus (if post has tagged products user viewed)
-            const taggedProductIds = post.post_product_tags?.map((tag: PostProductTag) => tag.product_id) || [];
-            const viewedTaggedProducts = taggedProductIds.filter((id: string) =>
-              userInterests.viewedProducts.has(id)
-            );
-            if (viewedTaggedProducts.length > 0) {
-              personalizationScore += viewedTaggedProducts.length * 3;
-            }
+            // const taggedProductIds = post.post_product_tags?.map((tag: PostProductTag) => tag.product_id) || [];
+            // const viewedTaggedProducts = taggedProductIds.filter((id: string) =>
+            //   userInterests.viewedProducts.has(id)
+            // );
+            // if (viewedTaggedProducts.length > 0) {
+            //   personalizationScore += viewedTaggedProducts.length * 3;
+            // }
           }
 
           // Content quality score (based on content length, media presence, etc.)
           let contentQualityScore = 0;
           if (post.content && post.content.length > 50) contentQualityScore += 2;
           if (post.images && post.images.length > 0) contentQualityScore += 3;
-          if (post.post_product_tags && post.post_product_tags.length > 0) contentQualityScore += 4; // Shoppable posts bonus
+          // if (post.post_product_tags && post.post_product_tags.length > 0) contentQualityScore += 4; // Shoppable posts bonus
 
           // Viral potential score (posts with high engagement get boosted)
           const viralScore = Math.min(engagementScore * 0.1, 10);
@@ -166,7 +166,7 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
             user_avatar: post.profiles?.avatar_url || null,
             likeCount,
             commentCount,
-            taggedProducts: post.post_product_tags || [],
+            taggedProducts: [], // post.post_product_tags || [],
             score,
             personalizationScore,
             engagementScore,
