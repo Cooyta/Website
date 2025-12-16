@@ -1,5 +1,5 @@
 export const createCommentSchema = {
-  validate: (data: any) => {
+  validate: (data: Record<string, unknown>) => {
     if (!data.content || data.content.length < 1 || data.content.length > 500) {
       return { isValid: false, errors: ['Comment is required and must be 1-500 characters'] };
     }
@@ -8,7 +8,7 @@ export const createCommentSchema = {
 };
 
 export const createReviewSchema = {
-  validate: (data: any) => {
+  validate: (data: Record<string, unknown>) => {
     if (!data.rating || data.rating < 1 || data.rating > 5) {
       return { isValid: false, errors: ['Rating is required and must be 1-5'] };
     }
@@ -24,7 +24,7 @@ export const sanitizeInput = (input: string) => {
   return input;
 };
 
-export const validateData = (data: any, schema: any) => {
+export const validateData = (data: Record<string, unknown>, schema: { validate: (data: Record<string, unknown>) => { isValid: boolean; errors: string[] } }) => {
   const result = schema.validate(data);
   return {
     success: result.isValid,

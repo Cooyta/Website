@@ -3,8 +3,8 @@ export const logger = {
   error: (message: string, error?: Error | unknown, context?: Record<string, unknown>) => {
     const logData = {
       message,
-      error: (error as any)?.message || error,
-      stack: (error as any)?.stack,
+      error: (error as Error)?.message || error,
+      stack: (error as Error)?.stack,
       context,
       timestamp: new Date().toISOString(),
       url: window.location.href,

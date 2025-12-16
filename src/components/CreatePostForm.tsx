@@ -131,7 +131,7 @@ export const CreatePostForm = ({ onPostCreated, setOpen }: CreatePostFormProps) 
       return;
     }
 
-    // Add product tags if any
+    // Add product tags if unknown
     if (taggedProducts.length > 0 && postData) {
       const tagInserts = taggedProducts.map(product => ({
         post_id: postData.id,

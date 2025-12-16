@@ -3,7 +3,7 @@ export const analyzeImage = async (file: File) => {
   return { keywords: [], description: '' };
 };
 
-export const findSimilarProducts = async (features: any, products: any[]) => {
+export const findSimilarProducts = async (features: Record<string, unknown>, products: Record<string, unknown>[]) => {
   // TODO: Implement similar products search
   return [];
 };

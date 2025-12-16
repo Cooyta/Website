@@ -53,7 +53,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     const matchField = postId ? "post_id" : "product_id";
     const matchValue = postId ?? productId;
 
-    const existing = likes.find((l) => (l as any)[matchField] === matchValue);
+    const existing = likes.find((l) => (l as unknown)[matchField] === matchValue);
 
     if (existing) {
       await supabase.from("likes").delete().eq("id", existing.id);

@@ -77,7 +77,7 @@ const Search = () => {
   const searchOptions: SearchOptions = {
     type: activeTab === 'all' ? 'all' : activeTab,
     filters: activeTab === 'products' ? filters : undefined,
-    sortBy: sortBy as any,
+    sortBy: sortBy as unknown,
     limit: 20
   };
 
@@ -340,7 +340,7 @@ const Search = () => {
               
               <div className="flex items-center gap-2 ml-auto">
                 <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-                <Select value={sortBy} onValueChange={(value) => setSortBy(value as any)}>
+                <Select value={sortBy} onValueChange={(value) => setSortBy(value as unknown)}>
                   <SelectTrigger className="w-[180px]">
                     <SelectValue placeholder="Sort by" />
                   </SelectTrigger>

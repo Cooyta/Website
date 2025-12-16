@@ -393,7 +393,7 @@ const SellerOrderManagement = () => {
             <h2 className="text-2xl font-semibold mb-2">No Orders Found</h2>
             <p className="text-muted-foreground">
               {orders.length === 0
-                ? "You haven't received any orders for your products yet."
+                ? "You haven't received unknown orders for your products yet."
                 : "No orders match your current filters."
               }
             </p>

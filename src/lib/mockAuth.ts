@@ -1,7 +1,7 @@
 // FULL Supabase Mock – FINAL VERSION
 // Drop-in replacement for createClient()
 
-type MockResponse<T = any> = { data: T | null; error: any | null };
+type MockResponse<T = unknown> = { data: T | null; error: Error | null };
 
 const chain = () => ({
   select: chain(),
@@ -66,8 +66,8 @@ const mockUsers = {
 };
 
 // Mock session storage
-let currentUser: any = null;
-let currentSession: any = null;
+let currentUser: unknown = null;
+let currentSession: unknown = null;
 
 export const supabase = {
   // AUTH ------------------------------------------------
@@ -137,7 +137,7 @@ export const supabase = {
       return { data: { user: newUser, session: currentSession }, error: null };
     },
 
-    updateUser: async ({ data }: { data: any }) => {
+    updateUser: async ({ data }: { data: unknown }) => {
       if (currentUser) {
         currentUser.user_metadata = { ...currentUser.user_metadata, ...data };
         return { data: { user: currentUser }, error: null };
@@ -162,7 +162,7 @@ export const supabase = {
       return { error: null };
     },
 
-    onAuthStateChange: (callback: (event: string, session: any) => void) => ({
+    onAuthStateChange: (callback: (event: string, session: unknown) => void) => ({
       data: {
         subscription: {
           unsubscribe: () => {}
@@ -185,7 +185,7 @@ export const supabase = {
   },
 
   // RPC ------------------------------------------------
-  rpc: (fn: string, params?: any) => {
+  rpc: (fn: string, params?: unknown) => {
     console.log('Mock RPC call:', fn, params);
     return { data: null, error: null };
   },
@@ -193,7 +193,7 @@ export const supabase = {
   // TABLE OPERATIONS ------------------------------------------------
   from: (tableName: string) => ({
     select: (columns?: string) => ({
-      eq: (column: string, value: any) => ({
+      eq: (column: string, value: unknown) => ({
         single: async () => {
           // Mock data based on table
           if (tableName === 'profiles' && value) {
@@ -206,30 +206,30 @@ export const supabase = {
             range: () => Promise.resolve({ data: [], error: null })
           })
         }),
-        then: (callback: any) => callback({ data: [], error: null })
+        then: (callback: unknown) => callback({ data: [], error: null })
       }),
       ilike: (column: string, pattern: string) => ({
         limit: () => Promise.resolve({ data: [], error: null })
       }),
       limit: (count: number) => ({
-        then: (callback: any) => callback({ data: [], error: null })
+        then: (callback: unknown) => callback({ data: [], error: null })
       }),
-      then: (callback: any) => callback({ data: [], error: null })
+      then: (callback: unknown) => callback({ data: [], error: null })
     }),
-    insert: (data: any) => ({
+    insert: (data: unknown) => ({
       select: () => ({
         single: async () => ({ data: { ...data, id: 'mock-id' }, error: null })
       }),
-      then: (callback: any) => callback({ data: null, error: null })
+      then: (callback: unknown) => callback({ data: null, error: null })
     }),
-    update: (data: any) => ({
-      eq: (column: string, value: any) => ({
-        then: (callback: any) => callback({ data: null, error: null })
+    update: (data: unknown) => ({
+      eq: (column: string, value: unknown) => ({
+        then: (callback: unknown) => callback({ data: null, error: null })
       })
     }),
     delete: () => ({
-      eq: (column: string, value: any) => ({
-        then: (callback: any) => callback({ data: null, error: null })
+      eq: (column: string, value: unknown) => ({
+        then: (callback: unknown) => callback({ data: null, error: null })
       })
     })
   }),

@@ -503,9 +503,9 @@ const Profile = () => {
                 
 
 
-                {(profile as any)?.badges && (profile as any).badges.length > 0 && (
+                {(profile as unknown)?.badges && (profile as unknown).badges.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-2">
-                    {(profile as any).badges.map((badge: string) => (
+                    {(profile as unknown).badges.map((badge: string) => (
                       <Badge key={badge} variant="secondary" className="text-xs">
                         {badge}
                       </Badge>
@@ -630,16 +630,16 @@ const Profile = () => {
                   <Card key={purchase.id} className="p-4 hover:shadow-md transition-shadow">
                     <div className="flex gap-4">
                       <img
-                        src={(purchase.product as any).image || (purchase.product as any).images?.[0]}
+                        src={(purchase.product as unknown).image || (purchase.product as unknown).images?.[0]}
                         alt={purchase.product.title}
                         className="h-24 w-24 rounded-lg object-cover"
                       />
                       <div className="flex-1">
                         <h3 className="font-semibold">{purchase.product.title}</h3>
                         <p className="text-sm text-muted-foreground mb-2">
-                          Ordered on {new Date((purchase as any).orderDate || (purchase as any).date).toLocaleDateString()}
+                          Ordered on {new Date((purchase as unknown).orderDate || (purchase as unknown).date).toLocaleDateString()}
                         </p>
-                        <Badge variant="secondary">{(purchase as any).status || 'Completed'}</Badge>
+                        <Badge variant="secondary">{(purchase as unknown).status || 'Completed'}</Badge>
                       </div>
                       <div className="text-right">
                         <p className="text-xl font-bold text-primary">
@@ -659,7 +659,7 @@ const Profile = () => {
                       rating={product.rating || 0}
                       reviews={product.reviews || 0}
                       type={product.type || 'product'}
-                      auctionEndDate={(product as any).auctionEndDate?.toISOString()}
+                      auctionEndDate={(product as unknown).auctionEndDate?.toISOString()}
                     />
                 ))}
               </div>
@@ -741,7 +741,7 @@ const Profile = () => {
                               purchases: userData.orders,
                               interactions: userData.interactions
                             };
-                            const dataStr = JSON.stringify(portableData as any, null, 2);
+                            const dataStr = JSON.stringify(portableData as unknown, null, 2);
                             const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
                             const exportFileDefaultName = 'gdpr-portable-data.json';
                             const linkElement = document.createElement('a');

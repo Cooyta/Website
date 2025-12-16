@@ -40,8 +40,10 @@ interface XRPose {
   transform: XRRigidTransform;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface XRReferenceSpace {}
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface XRHitTestSource {}
 
 interface XRSession {

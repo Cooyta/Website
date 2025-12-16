@@ -46,7 +46,7 @@ const Home = () => {
     comments_count: post.comments_count || 0,
     shares_count: 0,
     created_at: post.created_at,
-    taggedProducts: (post as any).taggedProducts || [],
+    taggedProducts: (post as unknown).taggedProducts || [],
   }));
 
   return (

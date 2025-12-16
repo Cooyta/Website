@@ -269,7 +269,7 @@ const SellerDashboard = () => {
               <div className="text-center py-12">
                 <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground mb-4">
-                  {products.length === 0 ? 'You haven\'t added any products yet.' : 'No products match your filters.'}
+                  {products.length === 0 ? 'You haven\'t added unknown products yet.' : 'No products match your filters.'}
                 </p>
                 <Button asChild>
                   <Link to="/seller/products/new">

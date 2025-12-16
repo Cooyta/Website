@@ -225,7 +225,7 @@ serve(async (req) => {
       }
 
       case 'customer.subscription.created': {
-        const subscription = event.data.object as { id: string; customer: string; status: string; metadata?: any }
+        const subscription = event.data.object as { id: string; customer: string; status: string; metadata?: unknown }
 
         // Create subscription record
         const { error } = await supabase.from('seller_subscriptions').insert({

@@ -89,12 +89,12 @@ function generateProducts(users, categories, count = 200) {
     const category = faker.helpers.arrayElement(categories)
 
     products.push({
-      seller_id: (seller as any).id,
+      seller_id: (seller as unknown).id,
       title: faker.commerce.productName(),
       description: faker.lorem.paragraphs(2),
       price: faker.number.float({ min: 5, max: 500 }),
       currency: 'USD',
-      category_path: (category as any).path,
+      category_path: (category as unknown).path,
       stock_quantity: faker.number.int({ min: 1, max: 100 }),
       is_available: faker.datatype.boolean(),
       type: faker.helpers.arrayElement(['physical', 'digital', 'service']),
@@ -131,12 +131,12 @@ function generatePosts(users, products, count = 150) {
     const product = hasProduct ? faker.helpers.arrayElement(products) : null
 
     posts.push({
-      user_id: (user as any).id,
+      user_id: (user as unknown).id,
       content: faker.lorem.paragraphs(faker.number.int({ min: 1, max: 3 })),
       images: faker.datatype.boolean() ? Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, () => faker.image.url()) : [],
       type: faker.helpers.arrayElement(['post', 'review', 'promotion', 'announcement']),
       visibility: faker.helpers.arrayElement(['public', 'followers', 'private']),
-      product_id: (product as any)?.id || null,
+      product_id: (product as unknown)?.id || null,
       location: faker.datatype.boolean() ? faker.location.city() : null,
       tags: faker.helpers.arrayElements(['art', 'crafts', 'handmade', 'vintage', 'sale', 'new-arrival'], faker.number.int({ min: 0, max: 3 })),
     })
@@ -153,8 +153,8 @@ function generateReviews(users, products, count = 100) {
     const product = faker.helpers.arrayElement(products)
 
     reviews.push({
-      user_id: (user as any).id,
-      product_id: (product as any).id,
+      user_id: (user as unknown).id,
+      product_id: (product as unknown).id,
       rating: faker.number.int({ min: 1, max: 5 }),
       title: faker.lorem.sentence(),
       content: faker.lorem.paragraphs(faker.number.int({ min: 1, max: 2 })),

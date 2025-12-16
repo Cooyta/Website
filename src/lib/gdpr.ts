@@ -1,4 +1,11 @@
-export const collectUserData = async (userId: string) => {
+type UserData = {
+  personalInfo: Record<string, unknown>;
+  posts: unknown[];
+  orders: unknown[];
+  interactions: unknown[];
+};
+
+export const collectUserData = async (userId: string): Promise<UserData> => {
   // TODO: Implement user data collection for GDPR
   return {
     personalInfo: {},
@@ -8,7 +15,7 @@ export const collectUserData = async (userId: string) => {
   };
 };
 
-export const downloadUserData = (userData: any) => {
+export const downloadUserData = (userData: UserData) => {
   // TODO: Implement user data download for GDPR
   const dataStr = JSON.stringify(userData, null, 2);
   const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);

@@ -43,7 +43,7 @@ export interface WishlistItem {
   title: string;
   price: number;
   images: string[];
-  products?: any; // UI expects nested products
+  products?: unknown; // UI expects nested products
 }
 
 export interface UserProduct {

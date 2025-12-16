@@ -68,7 +68,7 @@ const Feed = () => {
         }
 
         if (data) {
-        const formattedPosts: Post[] = data.map((post: any) => ({
+        const formattedPosts: Post[] = data.map((post: unknown) => ({
             id: post.id,
             user_id: post.user_id,
             user_name: post.profiles?.display_name || 'Unknown User',
@@ -78,8 +78,8 @@ const Feed = () => {
            content: post.content || '',
            description: '',
            image_urls: post.images || [],
-            video_url: (post as any).video_url,
-            tags: (post as any).tags || [],
+            video_url: (post as unknown).video_url,
+            tags: (post as unknown).tags || [],
             likes_count: 0,
             comments_count: 0,
             shares_count: 0,
@@ -140,7 +140,7 @@ const Feed = () => {
       if (error) throw error;
 
       if (data && data.length > 0) {
-        const formattedPosts: Post[] = data.map((post: any) => ({
+        const formattedPosts: Post[] = data.map((post: unknown) => ({
             id: post.id,
             user_id: post.user_id,
             user_name: post.profiles?.display_name || 'Unknown User',
@@ -148,8 +148,8 @@ const Feed = () => {
             user_username: post.profiles?.username || 'unknown',
     type: 'text',
             content: post.content || '',
-            image_urls: (post as any).image_urls || post.images || [],
-            video_url: (post as any).video_url,
+            image_urls: (post as unknown).image_urls || post.images || [],
+            video_url: (post as unknown).video_url,
             price: null,
             sale_type: null,
             auction_end_date: null,
@@ -157,7 +157,7 @@ const Feed = () => {
             min_bid: null,
             is_available: true,
             stock_quantity: null,
-            tags: (post as any).tags || [],
+            tags: (post as unknown).tags || [],
             category_path: [],
             material: null,
             condition: null,
@@ -242,7 +242,7 @@ const Feed = () => {
               user_name: 'Unknown User', // Would need to fetch profile
               user_avatar: null,
               user_username: 'unknown',
-              type: newPost.type as any,
+              type: newPost.type as unknown,
               content: newPost.content || '',
               image_urls: newPost.images || [],
               price: null,

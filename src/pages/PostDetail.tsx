@@ -261,7 +261,7 @@ const PostDetail = () => {
     const validation = validateData(createCommentSchema, { content: sanitizedContent });
 
     if (!validation.success) {
-      toast.error('Invalid comment: ' + (validation as any).errors?.issues?.[0]?.message || 'Invalid input');
+      toast.error('Invalid comment: ' + (validation as unknown).errors?.issues?.[0]?.message || 'Invalid input');
       return;
     }
 

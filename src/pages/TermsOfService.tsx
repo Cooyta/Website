@@ -16,7 +16,7 @@ const TermsOfService = () => {
           <h3 className="text-lg font-semibold mt-4">3. Intellectual Property</h3>
           <p>All content and intellectual property on our platform are owned by us or our licensors.</p>
           <h3 className="text-lg font-semibold mt-4">4. Disclaimers & Limitation of Liability</h3>
-          <p>Our services are provided "as is" without warranties. We are not liable for any damages arising from your use of our services.</p>
+          <p>Our services are provided "as is" without warranties. We are not liable for unknown damages arising from your use of our services.</p>
         </CardContent>
       </Card>
     </div>

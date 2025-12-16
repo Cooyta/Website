@@ -38,14 +38,14 @@ export const performanceMonitor = {
     // }
   },
 
-  trackError: (error: Error, context?: Record<string, any>) => {
+  trackError: (error: Error, context?: Record<string, unknown>) => {
     console.error('[ERROR]', error);
     Sentry.captureException(error, {
       tags: context,
     });
   },
 
-  trackUserAction: (action: string, properties?: Record<string, any>) => {
+  trackUserAction: (action: string, properties?: Record<string, unknown>) => {
     // Sentry.metrics.increment(`user_action.${action}`, 1, {
     //   tags: properties,
     // });

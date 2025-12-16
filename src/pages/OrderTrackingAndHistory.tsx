@@ -108,7 +108,7 @@ const OrderTrackingAndHistory = () => {
           <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-2xl font-semibold mb-2">No Orders Yet</h2>
           <p className="text-muted-foreground mb-6">
-            You haven't placed any orders yet. Start shopping to see your order history here.
+            You haven't placed unknown orders yet. Start shopping to see your order history here.
           </p>
           <Link to="/">
             <Button>Start Shopping</Button>

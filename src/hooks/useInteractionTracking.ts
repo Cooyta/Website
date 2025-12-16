@@ -6,7 +6,7 @@ interface InteractionData {
   contentType: string;
   contentId: string;
   interactionType: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 interface UseInteractionTrackingReturn {

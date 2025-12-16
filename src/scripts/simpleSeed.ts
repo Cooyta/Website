@@ -59,12 +59,12 @@ function generateProducts(users, categories, count = 20) {
     const category = faker.helpers.arrayElement(categories)
 
     products.push({
-      seller_id: (seller as any).id,
+      seller_id: (seller as unknown).id,
       title: faker.commerce.productName(),
       description: faker.lorem.paragraphs(2),
       price: faker.number.float({ min: 5, max: 500 }),
       currency: 'USD',
-      category_path: (category as any).path,
+      category_path: (category as unknown).path,
       stock_quantity: faker.number.int({ min: 1, max: 100 }),
       is_available: faker.datatype.boolean(),
       type: faker.helpers.arrayElement(['physical', 'digital', 'service']),

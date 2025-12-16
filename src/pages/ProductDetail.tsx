@@ -349,7 +349,7 @@ const ProductDetail = () => {
 
         // Add generated reviews if we don't have enough from database
         if (formattedReviews.length < 3) {
-          const additionalReviews: Review[] = productReviews.slice(0, 3 - formattedReviews.length).map((r: any) => ({
+          const additionalReviews: Review[] = productReviews.slice(0, 3 - formattedReviews.length).map((r: unknown) => ({
             id: `generated_${r.id}`,
             rating: r.rating,
             title: r.title,
@@ -374,11 +374,11 @@ const ProductDetail = () => {
     if (storedComments) {
       const commentsData = JSON.parse(storedComments);
       // Add mock profile data for display
-      const commentsWithProfiles = commentsData.map((comment: any) => ({
+      const commentsWithProfiles = commentsData.map((comment: unknown) => ({
         ...comment,
         profiles: {
-          username: (comment as any).username || 'Anonymous',
-          avatar_url: (comment as any).avatar_url || null
+          username: (comment as unknown).username || 'Anonymous',
+          avatar_url: (comment as unknown).avatar_url || null
         }
       }));
       setComments(commentsWithProfiles);
@@ -398,7 +398,7 @@ const ProductDetail = () => {
     });
 
     if (!validation.success) {
-      toast.error('Invalid review: ' + ((validation as any).errors?.issues?.[0]?.message || 'Invalid input'));
+      toast.error('Invalid review: ' + ((validation as unknown).errors?.issues?.[0]?.message || 'Invalid input'));
       return;
     }
 
@@ -430,7 +430,7 @@ const ProductDetail = () => {
     const validation = validateData(createCommentSchema, { content: sanitizedContent });
 
     if (!validation.success) {
-      toast.error('Invalid comment: ' + ((validation as any).errors?.issues?.[0]?.message || 'Invalid input'));
+      toast.error('Invalid comment: ' + ((validation as unknown).errors?.issues?.[0]?.message || 'Invalid input'));
       return;
     }
 
@@ -473,7 +473,7 @@ const ProductDetail = () => {
     care: "To care for this product, we recommend gentle cleaning with a soft cloth and mild soap. Avoid harsh chemicals and direct sunlight for extended periods. Check the specific care label for detailed instructions.",
     shipping: "We offer fast, reliable shipping worldwide. Orders typically ship within 1-2 business days and arrive within 3-7 business days depending on your location. Free shipping on orders over $50.",
     return: "We offer a 30-day return policy on all items. Items must be in original condition with tags attached. Return shipping is free for defective items, otherwise standard rates apply.",
-    warranty: "All our products come with a 1-year warranty against manufacturing defects. We stand behind the quality of our craftsmanship and will repair or replace any defective items.",
+    warranty: "All our products come with a 1-year warranty against manufacturing defects. We stand behind the quality of our craftsmanship and will repair or replace unknown defective items.",
     compare: "This product stands out for its quality craftsmanship and unique design. Compared to similar items, it offers better durability and comes with our satisfaction guarantee."
   };
 

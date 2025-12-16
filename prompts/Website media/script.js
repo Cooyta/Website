@@ -58,4 +58,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // Tab Switching
     document.querySelectorAll(".tab-button").forEach(button => {
         button.addEventListener("click", function () {
-            // Remove active class
+            // Remove active class from all buttons
+            document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active"));
+            // Add active class to clicked button
+            this.classList.add("active");
+        });
+    });
+
+});

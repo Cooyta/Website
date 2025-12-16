@@ -48,7 +48,7 @@ const OnsiteCurrencyAndRewards = () => {
             </Card>
             <Card className="p-4">
               <h4 className="font-semibold flex items-center gap-2"><Package className="h-4 w-4" /> Free Shipping</h4>
-              <p className="text-sm text-muted-foreground mt-1">Redeem coins for free shipping on any order.</p>
+              <p className="text-sm text-muted-foreground mt-1">Redeem coins for free shipping on unknown order.</p>
             </Card>
             <Card className="p-4">
               <h4 className="font-semibold flex items-center gap-2"><Star className="h-4 w-4" /> VIP Membership Benefits</h4>
