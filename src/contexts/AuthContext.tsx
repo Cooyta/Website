@@ -8,9 +8,10 @@ interface AuthContextType {
   session: Session | null;
   user: User | null;
   loading: boolean;
-  signIn: (opts: { email: string; password: string }) => Promise<{ error: any } | null>;
-  signUp: (opts: { email: string; password: string }) => Promise<{ error: any } | null>;
+  signIn: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
+  signUp: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
   signOut: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<{ error: unknown } | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -66,6 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const sendPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    return error ? { error } : null;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -75,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        sendPasswordReset,
       }}
     >
       {children}

@@ -1,6 +1,6 @@
 // src/contexts/UserContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 
@@ -11,13 +11,16 @@ interface UserProfile {
   avatar_url?: string;
   created_at?: string;
   updated_at?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 interface UserContextType {
   profile: UserProfile | null;
   loading: boolean;
   refreshProfile: () => Promise<void>;
+  currentUser: unknown; // Alias for user from auth
+  isFollowing: (userId: string) => boolean;
+  toggleFollow: (userId: string) => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -26,8 +29,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [following, setFollowing] = useState<Set<string>>(new Set());
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     if (!user) {
       setProfile(null);
       setLoading(false);
@@ -47,13 +51,61 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
+  }, [user]);
+
+  const loadFollowing = useCallback(async () => {
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", user.id);
+
+    if (!error && data) {
+      setFollowing(new Set(data.map(f => f.following_id)));
+    }
+  }, [user]);
+
+  const isFollowing = (userId: string) => following.has(userId);
+
+  const toggleFollow = async (userId: string) => {
+    if (!user) return;
+
+    const currentlyFollowing = following.has(userId);
+
+    if (currentlyFollowing) {
+      // Unfollow
+      const { error } = await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_id", user.id)
+        .eq("following_id", userId);
+
+      if (!error) {
+        setFollowing(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(userId);
+          return newSet;
+        });
+      }
+    } else {
+      // Follow
+      const { error } = await supabase
+        .from("follows")
+        .insert({ follower_id: user.id, following_id: userId });
+
+      if (!error) {
+        setFollowing(prev => new Set(prev).add(userId));
+      }
+    }
   };
 
   useEffect(() => {
     if (!authLoading) {
       loadProfile();
+      loadFollowing();
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, loadProfile, loadFollowing]);
 
   return (
     <UserContext.Provider
@@ -61,6 +113,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
         profile,
         loading,
         refreshProfile: loadProfile,
+        currentUser: user,
+        isFollowing,
+        toggleFollow,
       }}
     >
       {children}

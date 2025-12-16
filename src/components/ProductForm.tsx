@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Upload, X } from 'lucide-react';
-import { useRootCategories, useCategoryChildren, Category } from '@/hooks/useCategories';
+import { useRootCategories, useCategoryChildren, Category, useCategoryLevelsFromPath } from '@/hooks/useCategories';
 
 interface Product {
   id: string;
@@ -84,10 +84,13 @@ export const ProductForm = ({ product }: ProductFormProps) => {
   const [selectedCondition, setSelectedCondition] = useState<'new' | 'used' | 'refurbished' | 'handmade'>('new');
 
   // Fetch data from database using the new hooks
-  const { categories: level1Categories, loading: level1Loading } = useRootCategories();
-  const { children: level2Categories, loading: level2Loading } = useCategoryChildren(selectedLevel1Id);
-  const { children: level3Categories, loading: level3Loading } = useCategoryChildren(selectedLevel2Id);
-  const { children: level4Categories, loading: level4Loading } = useCategoryChildren(selectedLevel3Id);
+  const { categories: level1Categories, loading: level1Loading, error: level1Error } = useRootCategories();
+  const { children: level2Categories, loading: level2Loading, error: level2Error } = useCategoryChildren(selectedLevel1Id);
+  const { children: level3Categories, loading: level3Loading, error: level3Error } = useCategoryChildren(selectedLevel2Id);
+  const { children: level4Categories, loading: level4Loading, error: level4Error } = useCategoryChildren(selectedLevel3Id);
+
+  // Initialize category levels from category_path when editing
+  const categoryLevels = useCategoryLevelsFromPath(formData.category_path);
 
   // Clear child selections when parent changes
   useEffect(() => {
@@ -131,13 +134,16 @@ export const ProductForm = ({ product }: ProductFormProps) => {
       });
 
       // Initialize category selection based on category_path
-      // This would need a helper function to parse the LTREE path
-      // For now, we'll leave category selection empty for editing
+      if (categoryLevels.level1) setSelectedLevel1Id(categoryLevels.level1.id);
+      if (categoryLevels.level2) setSelectedLevel2Id(categoryLevels.level2.id);
+      if (categoryLevels.level3) setSelectedLevel3Id(categoryLevels.level3.id);
+      if (categoryLevels.level4) setSelectedLevel4Id(categoryLevels.level4.id);
+
       setSelectedMaterial(product.material || null);
       setSelectedType(product.type || 'physical');
       setSelectedCondition(product.condition || 'new');
     }
-  }, [product]);
+  }, [product, categoryLevels]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -190,38 +196,37 @@ export const ProductForm = ({ product }: ProductFormProps) => {
                            level2Categories.find(c => c.id === selectedLevel2Id) ||
                            level1Categories.find(c => c.id === selectedLevel1Id);
 
-    // Build category path from selected categories
-    let categoryPath = '';
-    if (deepestCategory) {
-      categoryPath = deepestCategory.path;
-    }
+      // Build category path from selected categories
+      let categoryPath = '';
+      if (deepestCategory) {
+        categoryPath = deepestCategory.path;
+      }
 
-    const productData = {
-      seller_id: user.id,
-      title: formData.title,
-      description: formData.description,
-      price: parseFloat(formData.price),
-      currency: 'USD',
-      category_path: categoryPath,
-      stock_quantity: parseInt(formData.stock_quantity, 10),
-      is_available: true,
-      type: formData.type,
-      condition: formData.condition,
-      material: formData.material || undefined,
-      weight: formData.weight ? parseFloat(formData.weight) : undefined,
-      dimensions: formData.dimensions.length && formData.dimensions.width && formData.dimensions.height ? {
-        length: parseFloat(formData.dimensions.length),
-        width: parseFloat(formData.dimensions.width),
-        height: parseFloat(formData.dimensions.height),
-        unit: formData.dimensions.unit
-      } : undefined,
-      images: allImageUrls,
-      videos: formData.videos,
-      attributes: formData.attributes,
-      tags: formData.tags,
-      status: formData.status,
-      updated_at: new Date().toISOString(),
-    };
+      const productData = {
+        seller_id: user.id,
+        title: formData.title,
+        description: formData.description,
+        price: parseFloat(formData.price),
+        currency: 'USD',
+        category_path: categoryPath,
+        stock_quantity: parseInt(formData.stock_quantity, 10),
+        is_available: true,
+        type: formData.type,
+        condition: formData.condition,
+        material: formData.material || undefined,
+        weight: formData.weight ? parseFloat(formData.weight) : undefined,
+        dimensions: formData.dimensions.length && formData.dimensions.width && formData.dimensions.height ? {
+          length: parseFloat(formData.dimensions.length),
+          width: parseFloat(formData.dimensions.width),
+          height: parseFloat(formData.dimensions.height),
+          unit: formData.dimensions.unit
+        } : undefined,
+        images: allImageUrls,
+        videos: formData.videos,
+        attributes: formData.attributes as Record<string, unknown>,
+        tags: formData.tags,
+        status: formData.status,
+      };
 
     let error;
     if (product) {

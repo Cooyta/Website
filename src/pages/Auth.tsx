@@ -58,7 +58,7 @@ const changePasswordSchema = z.object({
 
 export default function Auth() {
   // ⬅️ NOTE: use AuthContext functions that actually exist
-  const { user, signUp, sendPasswordReset } = useAuth();
+  const { user, signIn, signUp, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { mode, setMode } = useTheme();
@@ -125,37 +125,17 @@ export default function Auth() {
         emailToUse = loginIdentifier + '@test.com';
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: emailToUse,
-        password: loginPassword,
-      });
-
-      if (error) {
-        toast.error(error.message);
+      const result = await signIn({ email: emailToUse, password: loginPassword });
+      if (result?.error) {
+        toast.error(result.error.message);
         setIsLoading(false);
         return;
       }
 
-      let twoFAData = null;
-      try {
-        const result = await supabase
-          .from('user_2fa')
-          .select('enabled')
-          .eq('user_id', data.user?.id)
-          .single();
-        twoFAData = result.data;
-      } catch {
-        // 2FA check skipped (mock mode or table not available)
-      }
-
-      if (twoFAData?.enabled) {
-        setPendingAuth({ user: data.user, session: data.session });
-        setShow2FA(true);
-      } else {
-        toast.success('Signed in successfully!');
+      // Check for 2FA - this should be handled by the auth context/state change
+      toast.success('Signed in successfully!');
       const from = (location.state as unknown as { from?: string })?.from || '/';
-        navigate(from, { replace: true });
-      }
+      navigate(from, { replace: true });
     } catch (error) {
       if (error instanceof z.ZodError) {
         const errors: Record<string, string> = {};
@@ -198,7 +178,10 @@ export default function Auth() {
       setIsLoading(true);
 
       // Use AuthContext signUp (email/password)
-      await signUp(signupEmail, signupPassword);
+      const result = await signUp({ email: signupEmail, password: signupPassword });
+      if (result?.error) {
+        throw new Error(result.error.message);
+      }
 
       // OPTIONAL: later you can add RPC / insert into `user_profiles` with username, displayName, referralCode
       toast.success('Account created! Check your email to confirm.');

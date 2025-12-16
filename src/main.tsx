@@ -31,7 +31,7 @@ createRoot(document.getElementById("root")!).render(
       <TooltipProvider>
         <ThemeProvider>
           <ResolutionProvider>
-            <AuthProvider supabase={supabase}>
+             <AuthProvider>
               <UserProvider>
                 <NotificationsProvider>
                   <LikesProvider>

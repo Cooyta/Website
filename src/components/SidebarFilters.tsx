@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Star, SlidersHorizontal, X } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useResolution } from '@/contexts/ResolutionContext'
+import { useRootCategories } from '@/hooks/useCategories'
 import type { CategoryData } from '@/types/product'
 import {
   Select,
@@ -40,6 +41,8 @@ export const SidebarFilters = ({ onFiltersChange, className }: SidebarFiltersPro
   const [sellerRating, setSellerRating] = useState<number>(0);
   const [isExpanded, setIsExpanded] = useState(!isMobile);
 
+  const { categories: rootCategories } = useRootCategories();
+
   const [categoryData, setCategoryData] = useState<CategoryData>({
     id: '',
     name: '',
@@ -55,11 +58,12 @@ export const SidebarFilters = ({ onFiltersChange, className }: SidebarFiltersPro
     const fetchCategoryData = async () => {
       let query = supabase
         .from('products')
-        .select('material, price, category')
+        .select('material, price, category_path')
         .eq('status', 'active')
 
       if (selectedCategory !== 'all') {
-        query = query.eq('category', selectedCategory)
+        // Use ltree containment for hierarchical filtering
+        query = query.filter('category_path', '@>', selectedCategory)
       }
 
       const { data } = await query.limit(1000)
@@ -164,10 +168,11 @@ export const SidebarFilters = ({ onFiltersChange, className }: SidebarFiltersPro
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="Tech">Tech</SelectItem>
-                <SelectItem value="Fashion">Fashion</SelectItem>
-                <SelectItem value="Home">Home</SelectItem>
-                <SelectItem value="Beauty">Beauty</SelectItem>
+                {rootCategories.map((category) => (
+                  <SelectItem key={category.id} value={category.path}>
+                    {category.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
