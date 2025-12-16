@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bor-v1';
+const CACHE_NAME = 'bor-v2';
 
 const STATIC_ASSETS = [
   '/',
