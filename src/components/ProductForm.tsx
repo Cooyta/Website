@@ -35,7 +35,10 @@ interface Product {
   images: string[];
   videos?: string[];
   attributes: Record<string, unknown>;
+  seo_title?: string;
+  seo_description?: string;
   tags: string[];
+  featured_until?: string;
   status: 'draft' | 'active' | 'paused' | 'archived';
   created_at: string;
   updated_at: string;
@@ -67,7 +70,10 @@ export const ProductForm = ({ product }: ProductFormProps) => {
     images: [] as string[],
     videos: [] as string[],
     attributes: {} as Record<string, unknown>,
+    seo_title: '',
+    seo_description: '',
     tags: [] as string[],
+    featured_until: '',
     status: 'draft' as 'draft' | 'active' | 'paused' | 'archived',
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -129,7 +135,10 @@ export const ProductForm = ({ product }: ProductFormProps) => {
         images: product.images || [],
         videos: product.videos || [],
         attributes: product.attributes || {},
+        seo_title: product.seo_title || '',
+        seo_description: product.seo_description || '',
         tags: product.tags || [],
+        featured_until: product.featured_until || '',
         status: product.status || 'draft',
       });
 
@@ -224,7 +233,10 @@ export const ProductForm = ({ product }: ProductFormProps) => {
         images: allImageUrls,
         videos: formData.videos,
         attributes: formData.attributes as Record<string, unknown>,
+        seo_title: formData.seo_title || undefined,
+        seo_description: formData.seo_description || undefined,
         tags: formData.tags,
+        featured_until: formData.featured_until ? new Date(formData.featured_until).toISOString() : undefined,
         status: formData.status,
       };
 
@@ -509,6 +521,24 @@ export const ProductForm = ({ product }: ProductFormProps) => {
                 <SelectItem value="Other">Other</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>SEO & Additional Information</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label htmlFor="seo_title">SEO Title</Label>
+            <Input id="seo_title" value={formData.seo_title} onChange={e => setFormData({...formData, seo_title: e.target.value})} />
+          </div>
+          <div>
+            <Label htmlFor="seo_description">SEO Description</Label>
+            <Textarea id="seo_description" value={formData.seo_description} onChange={e => setFormData({...formData, seo_description: e.target.value})} rows={3} />
+          </div>
+          <div>
+            <Label htmlFor="featured_until">Featured Until (optional)</Label>
+            <Input id="featured_until" type="datetime-local" value={formData.featured_until} onChange={e => setFormData({...formData, featured_until: e.target.value})} />
           </div>
         </CardContent>
       </Card>

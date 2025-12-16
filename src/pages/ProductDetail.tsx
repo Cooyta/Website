@@ -73,7 +73,7 @@ const ProductDetail = () => {
           .from('products')
           .select(`
             *,
-            profiles!products_account_id_fkey(username, display_name, avatar_url, bio, type)
+            profiles!seller_id(username, display_name, avatar_url, bio, type)
           `)
 
         if (id) {
@@ -99,7 +99,7 @@ const ProductDetail = () => {
               .from('products')
               .select(`
                 *,
-                profiles!products_account_id_fkey(username, display_name, avatar_url, bio, type)
+                profiles!seller_id(username, display_name, avatar_url, bio, type)
               `)
               .eq('user_id', seller.id)
               .ilike('title', `%${baseTitle.replace(/-/g, ' ')}%`)

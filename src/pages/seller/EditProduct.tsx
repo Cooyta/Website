@@ -4,9 +4,41 @@ import { ProductForm } from '@/components/ProductForm';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+interface Product {
+  id: string;
+  seller_id: string;
+  title: string;
+  description: string;
+  price: number;
+  currency: string;
+  category_path: string;
+  stock_quantity: number;
+  is_available: boolean;
+  type: 'physical' | 'digital' | 'service';
+  condition: 'new' | 'used' | 'refurbished' | 'handmade';
+  material?: string;
+  weight?: number;
+  dimensions?: {
+    length: number;
+    width: number;
+    height: number;
+    unit: string;
+  };
+  images: string[];
+  videos?: string[];
+  attributes: Record<string, unknown>;
+  seo_title?: string;
+  seo_description?: string;
+  tags: string[];
+  featured_until?: string;
+  status: 'draft' | 'active' | 'paused' | 'archived';
+  created_at: string;
+  updated_at: string;
+}
+
 const EditProduct = () => {
   const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState(null);
+  const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,8 +62,8 @@ const EditProduct = () => {
 
         setProduct(data);
       } catch (err: unknown) {
-        setError((err as any).message || "Failed to fetch product details.");
-        toast.error((err as any).message || "Failed to fetch product details.");
+        setError((err as Error).message || "Failed to fetch product details.");
+        toast.error((err as Error).message || "Failed to fetch product details.");
       } finally {
         setLoading(false);
       }

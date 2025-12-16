@@ -23,14 +23,20 @@ export interface BaseProduct {
   images: string[]
   image_urls?: string[]
   video_url?: string
+  videos?: string[]
 
   category?: string
   category_id?: string
-  category_path?: string[]
+  category_path: string // ltree path as string
 
-   tags?: string[]
-   material?: string
-   color?: string
+  tags?: string[]
+  material?: string
+  color?: string
+  weight?: number
+  attributes?: Record<string, unknown>
+  seo_title?: string
+  seo_description?: string
+  featured_until?: string
 
   stock_quantity?: number
   is_available?: boolean
@@ -41,7 +47,9 @@ export interface BaseProduct {
   average_rating?: number
 
   trending_score?: number
-  type?: string // physical | digital | service | auction
+  type?: 'physical' | 'digital' | 'service' | 'auction'
+  condition?: 'new' | 'used' | 'refurbished' | 'handmade'
+  status?: 'draft' | 'active' | 'paused' | 'archived'
 
   discount?: number
 
@@ -89,5 +97,5 @@ export interface CategoryData {
   materials?: string[]
   minPrice?: number
   maxPrice?: number
-  products?: any[]
+  products?: unknown[]
 }
