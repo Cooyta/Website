@@ -10,7 +10,7 @@ export function RightSidebar() {
 
   return (
     <aside
-      className="hidden lg:block w-64 border-l bg-background h-full p-4 sticky top-0"
+      className="hidden lg:block w-64 border-l bg-background h-full p-4 sticky top-16"
     >
       <div className="flex flex-col gap-4">
 

@@ -50,7 +50,7 @@ const Home = () => {
   }));
 
   return (
-    <div className="flex-1 min-h-screen bg-background" role="main" aria-label="Home page">
+    <div className="max-w-7xl mx-auto" role="main" aria-label="Home page">
       <StoriesBar onStoryClick={setSelectedStoryUser} />
       {selectedStoryUser && (
         <StoryViewer
@@ -59,9 +59,11 @@ const Home = () => {
           currentUserId={user?.id}
         />
       )}
-      <div className="px-4 py-6">
-        <h1 className="text-2xl font-bold mb-4">Welcome to Bor</h1>
-        <p className="text-muted-foreground mb-6">Your marketplace for unique items and artisan products.</p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold mb-4">Welcome to Bor</h1>
+          <p className="text-muted-foreground">Your marketplace for unique items and artisan products.</p>
+        </div>
 
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Recent Posts</h2>
@@ -75,13 +77,12 @@ const Home = () => {
 
         {/* Trending Products Section */}
         {!trendingLoading && trendingProducts.length > 0 && (
-          <div className="mt-12">
+          <div>
             <h2 className="text-xl font-semibold mb-4">Trending Products</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {trendingProducts.map((product) => (
                 <ProductCard
                   key={product.id}
-                  id={product.id}
                   title={product.title || 'Product'}
                   price={0} // Would need to fetch actual price
                   image={product.image || '/placeholder.svg'}
