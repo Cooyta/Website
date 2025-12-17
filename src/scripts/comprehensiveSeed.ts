@@ -32,7 +32,7 @@ const SEED_DATA = {
         {
           username: 'EcoFashionStudio',
           display_name: 'Eco Fashion Studio',
-          email: 'eco@findora.com',
+          email: 'eco@bor.com',
           bio: 'Sustainable fashion designer creating eco-friendly clothing from organic materials. Passionate about ethical fashion and reducing textile waste.',
           avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
           products: ['Organic Cotton T-Shirts', 'Bamboo Yoga Wear', 'Recycled Denim Jeans', 'Hemp Handbags'],
@@ -41,7 +41,7 @@ const SEED_DATA = {
         {
           username: 'UrbanStreetArt',
           display_name: 'Urban Street Art',
-          email: 'urban@findora.com',
+          email: 'urban@bor.com',
           bio: 'Streetwear artist blending urban culture with contemporary design. Custom graphics, limited edition drops, and street culture inspiration.',
           avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
           products: ['Graphic Streetwear', 'Custom Sneakers', 'Urban Accessories', 'Limited Edition Hoodies'],
@@ -50,7 +50,7 @@ const SEED_DATA = {
         {
           username: 'LuxuryAccessories',
           display_name: 'Luxury Accessories Co',
-          email: 'luxury@findora.com',
+          email: 'luxury@bor.com',
           bio: 'High-end fashion accessories crafted from premium materials. Handmade leather goods, fine jewelry, and exclusive designer pieces.',
           avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
           products: ['Designer Handbags', 'Fine Jewelry', 'Silk Scarves', 'Premium Wallets'],
@@ -64,7 +64,7 @@ const SEED_DATA = {
         {
           username: 'ArtisanWoodworks',
           display_name: 'Artisan Woodworks',
-          email: 'wood@findora.com',
+          email: 'wood@bor.com',
           bio: 'Master woodworker creating bespoke furniture and home decor. Each piece tells a story, crafted with traditional techniques and modern design.',
           avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Dining Tables', 'Handcrafted Chairs', 'Wooden Sculptures', 'Decorative Shelves'],
@@ -73,7 +73,7 @@ const SEED_DATA = {
         {
           username: 'GardenDesignPro',
           display_name: 'Garden Design Pro',
-          email: 'garden@findora.com',
+          email: 'garden@bor.com',
           bio: 'Landscape designer specializing in sustainable gardens and outdoor spaces. Creating beautiful, functional outdoor environments.',
           avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
           products: ['Garden Tools Set', 'Plant Containers', 'Outdoor Furniture', 'Garden Decor'],
@@ -82,7 +82,7 @@ const SEED_DATA = {
         {
           username: 'HomeArtStudio',
           display_name: 'Home Art Studio',
-          email: 'homeart@findora.com',
+          email: 'homeart@bor.com',
           bio: 'Creating custom wall art and home textiles. From canvas paintings to custom curtains, bringing personality to every home.',
           avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Canvas Art', 'Handwoven Rugs', 'Decorative Pillows', 'Wall Murals'],
@@ -96,7 +96,7 @@ const SEED_DATA = {
         {
           username: 'GadgetMods',
           display_name: 'Gadget Mods',
-          email: 'gadgets@findora.com',
+          email: 'gadgets@bor.com',
           bio: 'Tech enthusiast specializing in custom PC builds and electronic modifications. Performance upgrades and unique tech solutions.',
           avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Gaming PCs', 'RGB Lighting Kits', 'Performance SSDs', 'Cooling Systems'],
@@ -105,7 +105,7 @@ const SEED_DATA = {
         {
           username: 'SmartHomeHub',
           display_name: 'Smart Home Hub',
-          email: 'smarthome@findora.com',
+          email: 'smarthome@bor.com',
           bio: 'IoT specialist creating smart home solutions. Custom automation systems, smart devices, and home integration services.',
           avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face',
           products: ['Smart Home Controllers', 'Custom Sensors', 'Automation Kits', 'IoT Devices'],
@@ -114,7 +114,7 @@ const SEED_DATA = {
         {
           username: 'AudioCrafters',
           display_name: 'Audio Crafters',
-          email: 'audio@findora.com',
+          email: 'audio@bor.com',
           bio: 'Audio engineer crafting custom headphones and sound systems. Premium audio equipment and personalized sound experiences.',
           avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Headphones', 'Studio Monitors', 'Audio Cables', 'Sound Systems'],
@@ -128,7 +128,7 @@ const SEED_DATA = {
         {
           username: 'ModernArtGallery',
           display_name: 'Modern Art Gallery',
-          email: 'modernart@findora.com',
+          email: 'modernart@bor.com',
           bio: 'Contemporary artist creating digital and traditional art. Exploring themes of technology, nature, and human connection.',
           avatar: 'https://images.unsplash.com/photo-1541101767792-f9b2b1c4f127?w=150&h=150&fit=crop&crop=face',
           products: ['Digital Art Prints', 'Original Paintings', 'NFT Collections', 'Art Prints'],
@@ -137,7 +137,7 @@ const SEED_DATA = {
         {
           username: 'SculptureStudio',
           display_name: 'Sculpture Studio',
-          email: 'sculpture@findora.com',
+          email: 'sculpture@bor.com',
           bio: 'Sculptor working with metal, wood, and stone. Creating public art, commissions, and gallery pieces.',
           avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
           products: ['Metal Sculptures', 'Wood Carvings', 'Stone Art', 'Bronze Castings'],
@@ -146,7 +146,7 @@ const SEED_DATA = {
         {
           username: 'VintageTreasures',
           display_name: 'Vintage Treasures',
-          email: 'vintage@findora.com',
+          email: 'vintage@bor.com',
           bio: 'Collector and dealer of rare books, coins, and historical artifacts. Preserving history one piece at a time.',
           avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
           products: ['Rare Books', 'Antique Coins', 'Historical Documents', 'Vintage Photographs'],
@@ -160,7 +160,7 @@ const SEED_DATA = {
         {
           username: 'CustomGearCo',
           display_name: 'Custom Gear Co',
-          email: 'customgear@findora.com',
+          email: 'customgear@bor.com',
           bio: 'Creating personalized sports equipment and apparel. Custom fit, performance optimized, and uniquely yours.',
           avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Running Shoes', 'Personalized Jerseys', 'Sports Accessories', 'Training Equipment'],
@@ -169,7 +169,7 @@ const SEED_DATA = {
         {
           username: 'AdventureOutfitters',
           display_name: 'Adventure Outfitters',
-          email: 'adventure@findora.com',
+          email: 'adventure@bor.com',
           bio: 'Outdoor adventure specialists providing gear for hiking, camping, and survival. Quality equipment for serious outdoorsmen.',
           avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
           products: ['Camping Gear', 'Hiking Boots', 'Survival Kits', 'Outdoor Clothing'],
@@ -178,7 +178,7 @@ const SEED_DATA = {
         {
           username: 'FitnessForge',
           display_name: 'Fitness Forge',
-          email: 'fitness@findora.com',
+          email: 'fitness@bor.com',
           bio: 'Designing custom fitness equipment and training programs. Building strength, one custom piece at a time.',
           avatar: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Dumbbells', 'Home Gym Equipment', 'Training Accessories', 'Fitness Apparel'],
@@ -192,7 +192,7 @@ const SEED_DATA = {
         {
           username: 'IndieAuthorHub',
           display_name: 'Indie Author Hub',
-          email: 'indieauthor@findora.com',
+          email: 'indieauthor@bor.com',
           bio: 'Independent author publishing fiction, non-fiction, and poetry. Stories that inspire, educate, and entertain.',
           avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
           products: ['Fiction Novels', 'Self-Help Books', 'Poetry Collections', 'Audiobooks'],
@@ -201,7 +201,7 @@ const SEED_DATA = {
         {
           username: 'VinylVault',
           display_name: 'Vinyl Vault',
-          email: 'vinyl@findora.com',
+          email: 'vinyl@bor.com',
           bio: 'Curator of rare vinyl records and music memorabilia. Preserving the sound of music history.',
           avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
           products: ['Rare Vinyl Records', 'Vintage Turntables', 'Music Memorabilia', 'Collectible Albums'],
@@ -210,7 +210,7 @@ const SEED_DATA = {
         {
           username: 'FilmGearPro',
           display_name: 'Film Gear Pro',
-          email: 'filmgear@findora.com',
+          email: 'filmgear@bor.com',
           bio: 'Professional film equipment rental and sales. Cameras, lights, audio gear for filmmakers and content creators.',
           avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
           products: ['Professional Cameras', 'Lighting Equipment', 'Audio Gear', 'Stabilizers'],
@@ -224,7 +224,7 @@ const SEED_DATA = {
         {
           username: 'NaturalGlow',
           display_name: 'Natural Glow',
-          email: 'naturalglow@findora.com',
+          email: 'naturalglow@bor.com',
           bio: 'Creating natural, organic beauty products. Clean ingredients, sustainable packaging, and effective results.',
           avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
           products: ['Organic Skincare', 'Natural Makeup', 'Essential Oils', 'Wellness Supplements'],
@@ -233,7 +233,7 @@ const SEED_DATA = {
         {
           username: 'WellnessWarrior',
           display_name: 'Wellness Warrior',
-          email: 'wellness@findora.com',
+          email: 'wellness@bor.com',
           bio: 'Fitness trainer and wellness coach helping people achieve their health goals. Personalized training and nutrition plans.',
           avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
           products: ['Fitness Accessories', 'Nutrition Supplements', 'Workout Apparel', 'Recovery Tools'],
@@ -242,7 +242,7 @@ const SEED_DATA = {
         {
           username: 'AromaTherapy',
           display_name: 'Aroma Therapy Co',
-          email: 'aromatherapy@findora.com',
+          email: 'aromatherapy@bor.com',
           bio: 'Essential oil expert creating therapeutic blends and wellness products. Natural healing through aromatherapy.',
           avatar: 'https://images.unsplash.com/photo-1594824804732-ca8db723f8fa?w=150&h=150&fit=crop&crop=face',
           products: ['Essential Oil Blends', 'Diffusers', 'Aromatherapy Kits', 'Wellness Products'],
@@ -256,7 +256,7 @@ const SEED_DATA = {
         {
           username: 'CustomCarMods',
           display_name: 'Custom Car Mods',
-          email: 'carmods@findora.com',
+          email: 'carmods@bor.com',
           bio: 'Automotive customization specialist. Performance upgrades, aesthetic modifications, and unique vehicle transformations.',
           avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face',
           products: ['Performance Parts', 'Custom Wheels', 'Exhaust Systems', 'Body Kits'],
@@ -265,7 +265,7 @@ const SEED_DATA = {
         {
           username: 'ClassicCarCare',
           display_name: 'Classic Car Care',
-          email: 'classiccars@findora.com',
+          email: 'classiccars@bor.com',
           bio: 'Specializing in classic car restoration and maintenance. Preserving automotive history with expert craftsmanship.',
           avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
           products: ['Restoration Parts', 'Vintage Accessories', 'Car Care Products', 'Collectible Parts'],
@@ -274,7 +274,7 @@ const SEED_DATA = {
         {
           username: 'AutoStyleDesign',
           display_name: 'Auto Style Design',
-          email: 'autostyle@findora.com',
+          email: 'autostyle@bor.com',
           bio: 'Creating custom automotive interiors and accessories. Luxury interiors, custom upholstery, and premium accessories.',
           avatar: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Seat Covers', 'Dashboard Accessories', 'Floor Mats', 'Interior Lighting'],
@@ -288,7 +288,7 @@ const SEED_DATA = {
         {
           username: 'STEMplay',
           display_name: 'STEM Play',
-          email: 'stemplay@findora.com',
+          email: 'stemplay@bor.com',
           bio: 'Educational toy designer creating STEM learning tools. Making science, technology, engineering, and math fun for kids.',
           avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
           products: ['STEM Building Kits', 'Coding Toys', 'Science Experiment Kits', 'Educational Games'],
@@ -297,7 +297,7 @@ const SEED_DATA = {
         {
           username: 'BoardGameForge',
           display_name: 'Board Game Forge',
-          email: 'boardgames@findora.com',
+          email: 'boardgames@bor.com',
           bio: 'Independent board game designer creating unique gaming experiences. From strategy games to party games for all ages.',
           avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
           products: ['Strategy Board Games', 'Party Games', 'Card Games', 'Family Games'],
@@ -306,7 +306,7 @@ const SEED_DATA = {
         {
           username: 'FigureForge',
           display_name: 'Figure Forge',
-          email: 'figures@findora.com',
+          email: 'figures@bor.com',
           bio: 'Custom action figure and model designer. Creating detailed collectibles and personalized figurines.',
           avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
           products: ['Custom Action Figures', 'Model Kits', 'Collectible Statues', '3D Printed Models'],
@@ -320,7 +320,7 @@ const SEED_DATA = {
         {
           username: 'ArtisanBakes',
           display_name: 'Artisan Bakes',
-          email: 'artisanbakes@findora.com',
+          email: 'artisanbakes@bor.com',
           bio: 'Master baker creating artisanal breads and pastries. Traditional techniques meet modern flavors in every loaf.',
           avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
           products: ['Artisanal Bread', 'French Pastries', 'Specialty Cakes', 'Baking Kits'],
@@ -329,7 +329,7 @@ const SEED_DATA = {
         {
           username: 'CraftBrewCo',
           display_name: 'Craft Brew Co',
-          email: 'craftbrew@findora.com',
+          email: 'craftbrew@bor.com',
           bio: 'Craft beer brewery creating unique brews and beer experiences. Small batch, innovative flavors, community focused.',
           avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
           products: ['Craft Beer Packs', 'Brewing Kits', 'Beer Glasses', 'Brewery Merchandise'],
@@ -338,7 +338,7 @@ const SEED_DATA = {
         {
           username: 'GourmetImports',
           display_name: 'Gourmet Imports',
-          email: 'gourmet@findora.com',
+          email: 'gourmet@bor.com',
           bio: 'Curator of specialty foods from around the world. Authentic ingredients, rare delicacies, and culinary adventures.',
           avatar: 'https://images.unsplash.com/photo-1594824804732-ca8db723f8fa?w=150&h=150&fit=crop&crop=face',
           products: ['Imported Spices', 'Artisanal Cheeses', 'Rare Teas', 'Gourmet Ingredients'],

@@ -4,16 +4,16 @@ import "./index.css";
 
 import { StrictMode } from "react";
 
-// Register service worker for PWA
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js')
-    .then(registration => {
-      console.log('Service Worker registered successfully');
-    })
-    .catch(error => {
-      console.log('Service Worker registration failed:', error);
-    });
-}
+// Register service worker for PWA - DISABLED for stability
+// if ('serviceWorker' in navigator) {
+//   navigator.serviceWorker.register('/sw.js')
+//     .then(registration => {
+//       console.log('Service Worker registered successfully');
+//     })
+//     .catch(error => {
+//       console.log('Service Worker registration failed:', error);
+//     });
+// }
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./App";

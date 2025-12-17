@@ -23,8 +23,8 @@ export function Header() {
         </button>
 
         <Link to="/" className="font-bold text-xl">
-          FINDORA
-        </Link>
+           BOR
+         </Link>
       </div>
 
       {/* RIGHT SIDE */}

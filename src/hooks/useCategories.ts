@@ -113,7 +113,7 @@ export function useRootCategories(): UseCategoriesResult {
   const { categories, loading, error, refresh } = useCategories();
 
   const rootCategories = useMemo(() => {
-    return categories.filter(c => c.level === 1);
+    return categories.filter(c => c.level === 0);
   }, [categories]);
 
   return { categories: rootCategories, loading, error, refresh };
