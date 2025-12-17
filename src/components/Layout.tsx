@@ -13,7 +13,7 @@ export const Layout = ({ children }: { children: ReactNode }) => (
     <Header />
     <div className="flex">
       <LeftSidebar />
-      <main className="flex-1 p-6 overflow-auto">
+      <main className="flex-1 p-6 overflow-auto max-w-7xl mx-auto">
         <Suspense fallback={<LoadingSpinner />}>
           {children}
         </Suspense>

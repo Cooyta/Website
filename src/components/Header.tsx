@@ -3,25 +3,16 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUser } from "@/contexts/UserContext";
-import { useSidebar } from "@/components/ui/sidebar";
 
 export function Header() {
   const { user } = useAuth();
   const { profile } = useUser();
-  const { toggle } = useSidebar();
   const location = useLocation();
 
   return (
     <header className="sticky top-0 z-50 w-full h-16 flex items-center justify-between px-4 border-b bg-background">
       {/* LEFT SIDE */}
       <div className="flex items-center gap-4">
-        <button
-          onClick={toggle}
-          className="p-2 rounded hover:bg-muted transition"
-        >
-          ☰
-        </button>
-
         <Link to="/" className="font-bold text-xl">
            BOR
          </Link>

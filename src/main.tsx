@@ -35,37 +35,40 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Optional SupabaseProvider (recommended if you want wrapper later)
 import { supabase } from "@/integrations/supabase/client";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <ThemeProvider>
-          <ResolutionProvider>
-             <AuthProvider>
-              <UserProvider>
-                <NotificationsProvider>
-                  <LikesProvider>
-                    <CurrencyProvider>
-                      <CartProvider>
-                        <WishlistProvider>
-                          <ViewedItemsProvider>
-                            <SidebarProvider>
-                              <RouterProvider router={router} />
-                            </SidebarProvider>
-                          </ViewedItemsProvider>
-                        </WishlistProvider>
-                      </CartProvider>
-                    </CurrencyProvider>
-                  </LikesProvider>
-                </NotificationsProvider>
-              </UserProvider>
-            </AuthProvider>
-          </ResolutionProvider>
-        </ThemeProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <ThemeProvider>
+            <ResolutionProvider>
+               <AuthProvider>
+                 <UserProvider>
+                   <NotificationsProvider>
+                     <LikesProvider>
+                       <CurrencyProvider>
+                         <CartProvider>
+                           <WishlistProvider>
+                             <ViewedItemsProvider>
+                               <SidebarProvider>
+                                 <RouterProvider router={router} />
+                               </SidebarProvider>
+                             </ViewedItemsProvider>
+                           </WishlistProvider>
+                         </CartProvider>
+                       </CurrencyProvider>
+                     </LikesProvider>
+                   </NotificationsProvider>
+                 </UserProvider>
+               </AuthProvider>
+             </ResolutionProvider>
+           </ThemeProvider>
+         </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>
 );
