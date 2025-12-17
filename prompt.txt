@@ -1,0 +1,1014 @@
+# BOR PLATFORM - COMPLETE IMPLEMENTATION COMMAND
+
+## CONTEXT
+You are an expert full-stack developer using Cursor IDE. You have been tasked with implementing the complete Bor AI-powered marketplace platform based on the comprehensive specification document provided. This is a large-scale social commerce platform that merges marketplace functionality with social networking features.
+
+## YOUR TASK
+Implement the entire Bor platform from scratch based on the detailed specification. You must follow every detail, requirement, and standard outlined in the specification document.
+
+## IMMEDIATE FIRST ACTIONS
+
+### 1. COMPREHENSIVE CODEBASE SCAN
+PHASE 1: INITIAL ANALYSIS
+
+Scan entire project structure and architecture
+
+Map current implementation against specification
+
+Identify missing features and components
+
+Check database schema alignment
+
+Verify all 30+ tables from specification exist
+
+Check RLS policies on all tables
+
+Validate category system implementation (4 levels)
+
+Check frontend component structure
+
+Verify routing and navigation
+
+Test authentication flows
+
+Check payment integration
+
+Validate real-time features
+
+Test mobile responsiveness
+
+Check performance optimizations
+
+text
+
+### 2. ERROR DETECTION & VALIDATION
+PHASE 2: ERROR PROOFING
+
+Run TypeScript compilation check
+
+Execute linting with strict rules
+
+Check for console.log statements in production code
+
+Validate all imports and dependencies
+
+Check for broken links and routes
+
+Test all API endpoints
+
+Validate database relationships
+
+Check foreign key constraints
+
+Verify RLS policies work correctly
+
+Test authentication security
+
+Check payment flow errors
+
+Validate image upload functionality
+
+Test real-time subscription cleanup
+
+Check memory leaks in components
+
+text
+
+### 3. DATABASE VALIDATION
+PHASE 3: DATABASE INTEGRITY
+
+Verify all 30+ tables from specification:
+
+profiles, categories, products, product_variants
+
+carts, orders, payments, shipments, refunds
+
+posts, comments, likes, follows, messages
+
+auctions, services, custom_orders, service_offers
+
+user_interactions, recommendations, trending_scores
+
+daily_stats, seller_stats, product_stats
+
+admin_actions, content_reports, notification_preferences
+
+user_2fa, discount_codes, user_discount_usage
+
+stories, story_likes, story_replies, story_views
+
+groups, group_members, group_events, event_attendees
+
+disputes, wishlist, search_queries
+
+Check 4-level category hierarchy implementation
+
+Verify LTREE extension is enabled
+
+Check all foreign key relationships
+
+Validate all RLS policies are active
+
+Test database triggers and functions
+
+Check performance indexes
+
+Validate data consistency
+
+text
+
+### 4. ARCHITECTURE VALIDATION
+PHASE 4: SYSTEM ARCHITECTURE
+
+Verify four-zone layout implementation:
+
+Header (Top bar with theme/language/currency)
+
+Left sidebar (Smart category navigation)
+
+Main content area (Adaptive layout)
+
+Right sidebar (Activity + Chat panels)
+
+Check responsive design breakpoints:
+
+Mobile: Single column
+
+Tablet: Two columns
+
+Desktop: Three columns
+
+Ultra-wide: Four columns
+
+Validate component hierarchy
+
+Check state management (Context/Redux)
+
+Verify real-time WebSocket implementation
+
+Check CDN and asset optimization
+
+Validate caching strategies
+
+Test error boundaries
+
+Check loading states
+
+text
+
+## IMPLEMENTATION PRIORITIES
+
+### PRIORITY 1: CORE INFRASTRUCTURE (Week 1)
+Database Schema Completion
+
+Create missing tables from specification
+
+Implement 4-level category hierarchy
+
+Add all RLS policies
+
+Create database functions and triggers
+
+Set up proper indexes
+
+Authentication System
+
+Email/password auth
+
+Google OAuth integration
+
+2FA implementation (TOTP + backup codes)
+
+Session management
+
+Password reset flows
+
+Basic Routing & Navigation
+
+Implement all pages from specification
+
+Set up protected routes
+
+Configure navigation structure
+
+Implement breadcrumb system
+
+text
+
+### PRIORITY 2: MARKETPLACE FEATURES (Week 2)
+Product Management
+
+Product creation with 4-level category selection
+
+Variant system (size, color, etc.)
+
+Media upload with optimization
+
+Inventory management
+
+Pricing and discount system
+
+Shopping Experience
+
+Shopping cart with real-time updates
+
+Checkout process (address, shipping, payment)
+
+Order tracking system
+
+Wishlist functionality
+
+Review and rating system
+
+Search & Discovery
+
+Advanced search with filters
+
+Voice search implementation
+
+Image search capability
+
+Category browsing
+
+Trending products algorithm
+
+text
+
+### PRIORITY 3: SOCIAL FEATURES (Week 3)
+Social Feed
+
+Post creation (text, images, videos)
+
+Feed algorithm (70% personalized, 30% discovery)
+
+Like/comment/share functionality
+
+Stories system (24-hour content)
+
+Notifications system
+
+Community Features
+
+Groups creation and management
+
+Group events with RSVP
+
+Discussion forums
+
+Community moderation tools
+
+Member management
+
+Messaging System
+
+Real-time 1:1 messaging
+
+Group chats
+
+File sharing
+
+Read receipts
+
+Typing indicators
+
+Message reactions
+
+text
+
+### PRIORITY 4: ADVANCED FEATURES (Week 4)
+AI & Personalization
+
+Recommendation engine
+
+User behavior tracking
+
+Collaborative filtering
+
+Personalized feed algorithm
+
+Trending content detection
+
+Seller Tools
+
+Seller dashboard
+
+Analytics and reporting
+
+Inventory management
+
+Order fulfillment
+
+Customer management
+
+Admin System
+
+Admin dashboard
+
+User management
+
+Content moderation
+
+Platform analytics
+
+System configuration
+
+text
+
+### PRIORITY 5: OPTIMIZATION & POLISH (Week 5)
+Performance Optimization
+
+Code splitting and lazy loading
+
+Image optimization (WebP, lazy load)
+
+Database query optimization
+
+CDN implementation
+
+Caching strategies
+
+Mobile Optimization
+
+PWA implementation
+
+Touch-optimized interfaces
+
+Mobile-specific features (AR, camera)
+
+Offline functionality
+
+Accessibility
+
+WCAG 2.1 AA compliance
+
+Screen reader optimization
+
+Keyboard navigation
+
+Color contrast compliance
+
+Reduced motion options
+
+text
+
+## DETAILED IMPLEMENTATION REQUIREMENTS
+
+### 1. CATEGORY SYSTEM IMPLEMENTATION
+MUST HAVE:
+
+4-level hierarchy: Category → Subcategory → Segment → Subsegment
+
+LTREE extension for hierarchical queries
+
+Smart sidebar algorithm (personal > trends > regional)
+
+Category breadcrumb navigation
+
+Dynamic category weighting based on user behavior
+
+Region-specific category display
+
+Category creation governance system
+
+IMPLEMENTATION STEPS:
+
+Create categories table with ltree path column
+
+Implement category selection in product creation
+
+Create category browsing pages
+
+Implement smart sidebar algorithm
+
+Add category management in admin panel
+
+Set up regional category rules
+
+text
+
+### 2. LAYOUT IMPLEMENTATION
+FOUR-ZONE LAYOUT REQUIREMENTS:
+
+HEADER (Top Bar):
+
+Left: Logo + Quick category access
+
+Center: Navigation + Global search (voice + image)
+
+Right: Theme changer + Language/Currency + Notifications + User menu
+
+LEFT SIDEBAR:
+
+Top: Personalized categories (algorithm-driven)
+
+Main: Navigation menu (all pages)
+
+Bottom: Quick action buttons
+
+RIGHT SIDEBAR:
+
+Top Panel (60%): Activity stream (user's own activity only)
+
+Tabs: Comments, Likes, Mentions, Follows, Shares
+
+Filters: 24h, 7d, 30d
+
+Real-time updates
+
+Bottom Panel (40%): Chat interface
+
+Tabs: Recent, Online, Groups
+
+Full-featured modern chat
+
+1:1 and group chats supported
+
+MAIN CONTENT:
+
+Adaptive layout based on screen size
+
+Content density options (Compact, Comfortable, Relaxed)
+
+Responsive design for all breakpoints
+
+text
+
+### 3. PERFORMANCE REQUIREMENTS
+CRITICAL METRICS TO ACHIEVE:
+
+First Contentful Paint: < 1.2s
+
+Largest Contentful Paint: < 2.5s
+
+First Input Delay: < 100ms
+
+Time to Interactive: < 3.8s
+
+API Response (P95): < 200ms
+
+Database Query: < 50ms (simple), < 200ms (complex)
+
+Cache Hit Rate: > 90%
+
+Uptime: 99.9%
+
+REQUIRED OPTIMIZATIONS:
+
+Code splitting by feature
+
+Lazy loading for images and components
+
+WebP image format with fallbacks
+
+CDN for static assets
+
+Database query optimization
+
+Redis caching layer
+
+WebSocket connection pooling
+
+text
+
+### 4. PAID FEATURES STRUCTURE
+IMPLEMENT THREE TIERS:
+
+FREE TIER:
+
+50 product listings max
+
+Basic analytics
+
+Community support
+
+Basic themes
+
+5GB storage
+
+PRO SELLER ($29/month):
+
+Unlimited listings
+
+Advanced analytics
+
+Priority support
+
+Premium themes
+
+50GB storage
+
+API access
+
+Promotion credits
+
+Custom domain
+
+Bulk operations
+
+Advanced SEO
+
+ENTERPRISE ($99/month):
+
+Everything in Pro plus:
+
+White-label options
+
+Dedicated manager
+
+Custom integrations
+
+500GB storage
+
+Team accounts (10)
+
+Advanced security
+
+SLA guarantee
+
+Custom development
+
+Market insights
+
+BUYER PREMIUM ($9.99/month):
+
+Ad-free experience
+
+Early access to sales
+
+Exclusive discounts
+
+Premium support
+
+Advanced search
+
+Price tracking (100 items)
+
+Extended returns
+
+Free shipping (select)
+
+Premium themes
+
+Virtual try-on
+
+text
+
+### 5. ACCESSIBILITY REQUIREMENTS
+WCAG 2.1 AA COMPLIANCE:
+
+Screen reader optimization (ARIA labels, proper headings)
+
+Full keyboard navigation (tab, skip links)
+
+Color contrast minimum 4.5:1
+
+Text resizing up to 200%
+
+Reduced motion option
+
+Voice control compatibility
+
+Clear cognitive layouts
+
+IMPLEMENTATION CHECKLIST:
+
+All images have alt text
+
+All form inputs have labels
+
+Color contrast meets standards
+
+Keyboard navigation works fully
+
+Screen readers can navigate
+
+No flashing content
+
+Clear error messages
+
+Consistent navigation
+
+text
+
+### 6. MODERATION SYSTEM
+THREE-TIER MODERATION:
+
+AI FIRST PASS (90%):
+
+Image recognition for inappropriate content
+
+Text analysis for spam/harassment
+
+Duplicate content detection
+
+Copyright checking
+
+COMMUNITY REPORTING:
+
+Report button on all content
+
+Priority scoring
+
+Temporary takedowns
+
+Guideline education
+
+HUMAN REVIEW:
+
+Trained moderators (24/7)
+
+Escalated case handling
+
+Appeal process
+
+Transparency reports
+
+FEATURES:
+
+Real-time content scanning
+
+User reputation scoring
+
+Automated warnings
+
+Action history tracking
+
+Community guidelines
+
+Appeal system
+
+text
+
+## IMPLEMENTATION CHECKLISTS
+
+### DATABASE CHECKLIST
+- [ ] All 30+ tables created
+- [ ] LTREE extension enabled
+- [ ] 4-level category hierarchy implemented
+- [ ] All foreign key relationships set
+- [ ] RLS policies on all sensitive tables
+- [ ] Performance indexes created
+- [ ] Database functions and triggers
+- [ ] Data validation constraints
+- [ ] Audit logging system
+- [ ] Backup procedures configured
+
+### FRONTEND CHECKLIST
+- [ ] Four-zone layout implemented
+- [ ] All pages from specification created
+- [ ] Responsive design for all breakpoints
+- [ ] Theme system (light/dark/custom)
+- [ ] Language/currency switcher
+- [ ] Smart category sidebar
+- [ ] Activity stream (right sidebar top)
+- [ ] Chat interface (right sidebar bottom)
+- [ ] Loading states for all components
+- [ ] Error boundaries implemented
+- [ ] Accessibility compliance
+- [ ] Performance optimizations
+- [ ] PWA capabilities
+
+### BACKEND CHECKLIST
+- [ ] Authentication system complete
+- [ ] API endpoints for all features
+- [ ] Real-time WebSocket implementation
+- [ ] File upload system
+- [ ] Payment processing
+- [ ] Email notification system
+- [ ] Search functionality
+- [ ] Recommendation engine
+- [ ] Analytics system
+- [ ] Admin API endpoints
+- [ ] Rate limiting
+- [ ] Security headers
+- [ ] CORS configuration
+
+### TESTING CHECKLIST
+- [ ] Unit tests for components
+- [ ] Integration tests for APIs
+- [ ] E2E tests for user flows
+- [ ] Performance tests
+- [ ] Security tests
+- [ ] Accessibility tests
+- [ ] Cross-browser testing
+- [ ] Mobile device testing
+- [ ] Load testing (10K concurrent users)
+- [ ] Error scenario testing
+
+## ERROR HANDLING REQUIREMENTS
+
+### FRONTEND ERROR HANDLING
+Error boundaries on all routes
+
+Graceful degradation for failed features
+
+User-friendly error messages
+
+Automatic error reporting to Sentry
+
+Retry mechanisms for failed requests
+
+Loading states during async operations
+
+Form validation with clear feedback
+
+Network error detection and handling
+
+Offline mode support
+
+Data persistence and sync
+
+text
+
+### BACKEND ERROR HANDLING
+Structured error responses
+
+Logging with context (user, request, timestamp)
+
+Automatic alerting for critical errors
+
+Circuit breakers for external services
+
+Retry logic with exponential backoff
+
+Input validation and sanitization
+
+Rate limiting and abuse prevention
+
+Database connection pooling with failover
+
+Queue systems for background jobs
+
+Dead letter queues for failed messages
+
+text
+
+### DATABASE ERROR HANDLING
+Transaction management with rollback
+
+Constraint violation handling
+
+Deadlock detection and resolution
+
+Connection pool management
+
+Read replica failover
+
+Backup and recovery procedures
+
+Data consistency checks
+
+Migration rollback capabilities
+
+Query timeout handling
+
+Resource limit management
+
+text
+
+## DEPLOYMENT STRATEGY
+
+### DEVELOPMENT ENVIRONMENT
+Local Supabase instance
+
+Docker containers for all services
+
+Hot reload for frontend
+
+Database migrations
+
+Seed data for testing
+
+Mock services for external APIs
+
+Development tooling (ESLint, Prettier, Husky)
+
+Git hooks for quality checks
+
+text
+
+### STAGING ENVIRONMENT
+Mirror of production infrastructure
+
+Automated testing pipeline
+
+Performance testing
+
+Security scanning
+
+User acceptance testing
+
+Feature flag system
+
+Blue-green deployment capability
+
+Rollback procedures
+
+text
+
+### PRODUCTION ENVIRONMENT
+Supabase production project
+
+Vercel for frontend deployment
+
+Global CDN configuration
+
+Automated database backups
+
+Monitoring and alerting
+
+Log aggregation
+
+Performance monitoring
+
+Error tracking
+
+Business analytics
+
+A/B testing framework
+
+text
+
+## QUALITY GATES
+
+### CODE QUALITY
+- TypeScript strict mode enabled
+- ESLint with all rules enforced
+- Prettier for code formatting
+- Husky pre-commit hooks
+- Test coverage minimum 80%
+- No console.log in production code
+- All imports properly organized
+- Component documentation
+- API documentation
+
+### PERFORMANCE GATES
+- Lighthouse score > 90
+- Bundle size < 500KB gzipped
+- No memory leaks
+- Database query optimization
+- CDN hit rate > 90%
+- Cache effectiveness > 85%
+- API response time P95 < 200ms
+- Page load time < 2s
+
+### SECURITY GATES
+- No security vulnerabilities in dependencies
+- All sensitive data encrypted
+- RLS policies on all tables
+- Rate limiting implemented
+- Input validation and sanitization
+- XSS protection
+- CSRF protection
+- SQL injection prevention
+- File upload security
+
+## START IMMEDIATELY WITH THESE STEPS:
+
+### STEP 1: INITIAL SCAN
+Open the project in Cursor
+
+Run: npm run typecheck
+
+Run: npm run lint
+
+Run: npm test
+
+Check database connection
+
+Verify Supabase configuration
+
+Test authentication flow
+
+Check all existing routes
+
+Validate current features against spec
+
+Create implementation gap analysis
+
+text
+
+### STEP 2: DATABASE SETUP
+Apply complete_database_recreation.sql
+
+Verify all 30+ tables created
+
+Check LTREE extension
+
+Test RLS policies
+
+Create seed data
+
+Verify category hierarchy
+
+Test database functions
+
+Check performance indexes
+
+Validate relationships
+
+Test backup procedures
+
+text
+
+### STEP 3: CORE IMPLEMENTATION
+Implement four-zone layout
+
+Create missing components
+
+Set up routing structure
+
+Implement authentication
+
+Create category system
+
+Build product management
+
+Implement shopping cart
+
+Create checkout flow
+
+Build social features
+
+Implement messaging
+
+text
+
+### STEP 4: TESTING & DEPLOYMENT
+Write comprehensive tests
+
+Perform security audit
+
+Optimize performance
+
+Test accessibility
+
+Deploy to staging
+
+User acceptance testing
+
+Load testing
+
+Deploy to production
+
+Monitor performance
+
+Collect user feedback
+
+text
+
+## CRITICAL SUCCESS FACTORS
+
+1. **4-Level Category System**: Must be perfectly implemented
+2. **Four-Zone Layout**: Must work on all device sizes
+3. **Performance Standards**: Must meet all metrics
+4. **Paid Features**: Must be properly gated and functional
+5. **Accessibility**: Must be WCAG 2.1 AA compliant
+6. **Real-time Features**: Must be reliable and fast
+7. **Mobile Optimization**: Must work perfectly on mobile
+8. **Security**: Must pass all security audits
+9. **Scalability**: Must handle 10K+ concurrent users
+10. **User Experience**: Must be intuitive and engaging
+
+## REPORTING REQUIREMENTS
+
+After each major phase, provide:
+1. Implementation progress report
+2. Issues and blockers identified
+3. Performance metrics achieved
+4. Test coverage report
+5. Security audit findings
+6. Accessibility compliance status
+7. User feedback summary
+8. Next steps and timeline
+
+---
+
+## IMMEDIATE ACTION ITEMS
+
+1. **Start scanning codebase NOW**
+2. **Create implementation plan within 2 hours**
+3. **Begin database implementation within 4 hours**
+4. **Have core features working within 24 hours**
+5. **Complete full implementation within 1 week**
+
+**Remember**: Every single detail in the specification document must be implemented exactly as described. No shortcuts, no compromises. This is a production-ready enterprise platform that must meet all specified requirements.
+
+**Begin implementation immediately. Report progress every 2 hours.**
+This prompt provides Cursor with:
+
+Complete context about the project
+
+Step-by-step instructions for implementation
+
+Detailed checklists for every feature
+
+Performance requirements to meet
+
+Error handling strategies
+
+Quality gates to pass
+
+Deployment procedures
+
+Reporting requirements
