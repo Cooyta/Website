@@ -7,6 +7,7 @@ import { StoryViewer } from '@/components/StoryViewer';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 const Home = () => {
   const { user, loading: authLoading } = useAuth();
@@ -50,7 +51,7 @@ const Home = () => {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto" role="main" aria-label="Home page">
+    <div className="max-w-4xl mx-auto" role="main" aria-label="Home page">
       <StoriesBar onStoryClick={setSelectedStoryUser} />
       {selectedStoryUser && (
         <StoryViewer
@@ -60,41 +61,55 @@ const Home = () => {
         />
       )}
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold mb-4">Welcome to Bor</h1>
-          <p className="text-muted-foreground">Your marketplace for unique items and artisan products.</p>
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Welcome to Bor</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">Your marketplace for unique items and artisan products.</p>
+          </CardContent>
+        </Card>
 
-        <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Recent Posts</h2>
-          {loading && <p>Loading posts...</p>}
-          {error && <p>Error loading posts: {error}</p>}
-          {posts.length === 0 && !loading && <p>No posts yet.</p>}
-          {posts.map(post => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Posts</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading && <p>Loading posts...</p>}
+            {error && <p>Error loading posts: {error}</p>}
+            {posts.length === 0 && !loading && <p>No posts yet.</p>}
+            <div className="space-y-4">
+              {posts.map(post => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Trending Products Section */}
         {!trendingLoading && trendingProducts.length > 0 && (
-          <div>
-            <h2 className="text-xl font-semibold mb-4">Trending Products</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trendingProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  title={product.title || 'Product'}
-                  price={0} // Would need to fetch actual price
-                  image={product.image || '/placeholder.svg'}
-                  rating={4.5}
-                  reviews={10}
-                  type="Product"
-                  seller="Trending Seller"
-                  sellerId=""
-                />
-              ))}
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Trending Products</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {trendingProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    title={product.title || 'Product'}
+                    price={0} // Would need to fetch actual price
+                    image={product.image || '/placeholder.svg'}
+                    rating={4.5}
+                    reviews={10}
+                    type="Product"
+                    seller="Trending Seller"
+                    sellerId=""
+                  />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

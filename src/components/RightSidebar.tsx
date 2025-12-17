@@ -3,6 +3,7 @@
 import { Link } from "react-router-dom";
 import { useUser } from "@/contexts/UserContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function RightSidebar() {
   const { profile } = useUser();
@@ -30,25 +31,27 @@ export function RightSidebar() {
         )}
 
         {/* NOTIFICATIONS */}
-        <div className="mt-4">
-          <div className="font-semibold mb-2">Notifications</div>
+        <Card className="mt-4">
+          <CardContent>
+            <div className="font-semibold mb-2">Notifications</div>
 
-          {notifications.length === 0 ? (
-            <div classname="text-sm text-muted-foreground">No notifications</div>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {notifications.slice(0, 5).map((n) => (
-                <li key={n.id} className="text-sm">
-                  {n.title ?? "Notification"}
-                </li>
-              ))}
-            </ul>
-          )}
+            {notifications.length === 0 ? (
+              <div className="text-sm text-muted-foreground">No notifications</div>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {notifications.slice(0, 5).map((n) => (
+                  <li key={n.id} className="text-sm">
+                    {n.title ?? "Notification"}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          <Link to="/notifications" className="text-sm text-primary">
-            View all →
-          </Link>
-        </div>
+            <Link to="/notifications" className="text-sm text-primary">
+              View all →
+            </Link>
+          </CardContent>
+        </Card>
 
       </div>
     </aside>
