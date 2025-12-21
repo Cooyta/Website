@@ -4,24 +4,92 @@ import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 
+// Main pages
 const Home = lazy(() => import("./pages/Home"));
 const Feed = lazy(() => import("./pages/Feed"));
 const Explore = lazy(() => import("./pages/Explore"));
+const Search = lazy(() => import("./pages/Search"));
+
+// Category pages
 const CategoriesPage = lazy(() => import("./pages/CategoriesPage"));
 const SubCategoriesPage = lazy(() => import("./pages/SubCategoriesPage"));
 const CategoryProductsPage = lazy(() => import("./pages/CategoryProductsPage"));
+
+// Product pages
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+
+// User pages
+const Profile = lazy(() => import("./pages/Profile"));
+const UserAccount = lazy(() => import("./pages/Profile")); // Alias for backward compatibility
 const SellerProfile = lazy(() => import("./pages/SellerProfile"));
+const Seller = lazy(() => import("./pages/Seller"));
+const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
+const SellerOrderManagement = lazy(() => import("./pages/SellerOrderManagement"));
+
+// Social pages
 const PostDetail = lazy(() => import("./pages/PostDetail"));
-const Messages = lazy(() => import("./pages/Messages"));
+const Groups = lazy(() => import("./pages/Groups"));
+const GroupsAndCommunities = lazy(() => import("./pages/GroupsAndCommunities"));
+const Auctions = lazy(() => import("./pages/Auctions"));
+const Events = lazy(() => import("./pages/Events"));
+
+// Shopping pages
 const Cart = lazy(() => import("./pages/Cart"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
-const UserAccount = lazy(() => import("./pages/Profile"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation"));
+const OrderTrackingAndHistory = lazy(() => import("./pages/OrderTrackingAndHistory"));
+const Discounts = lazy(() => import("./pages/Discounts"));
+
+// Communication pages
+const Messages = lazy(() => import("./pages/Messages"));
+
+// Service pages
+const Services = lazy(() => import("./pages/Services"));
+const ServiceRequests = lazy(() => import("./pages/ServiceRequests"));
+
+// Admin pages
+const Admin = lazy(() => import("./pages/Admin"));
+const AdminAuth = lazy(() => import("./pages/AdminAuth"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
+
+// Auth pages
 const Auth = lazy(() => import("./pages/Auth"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const ChangePassword = lazy(() => import("./pages/ChangePassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+
+// Information pages
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const HelpAndSupportCenter = lazy(() => import("./pages/HelpAndSupportCenter"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const ShippingInformation = lazy(() => import("./pages/ShippingInformation"));
+const ReturnAndRefundPolicy = lazy(() => import("./pages/ReturnAndRefundPolicy"));
+const Careers = lazy(() => import("./pages/Careers"));
+const PressAndMedia = lazy(() => import("./pages/PressAndMedia"));
+const InvestorRelations = lazy(() => import("./pages/InvestorRelations"));
+const Industries = lazy(() => import("./pages/Industries"));
+const Artisans = lazy(() => import("./pages/Artisans"));
+const BrandPagesAndManufacturerHub = lazy(() => import("./pages/BrandPagesAndManufacturerHub"));
+const OnsiteCurrencyAndRewards = lazy(() => import("./pages/OnsiteCurrencyAndRewards"));
+const CommunityForum = lazy(() => import("./pages/CommunityForum"));
+const Blog = lazy(() => import("./pages/Blog"));
+
+// Dispute resolution
+const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
+
+// Seller sub-pages
+const NewProduct = lazy(() => import("./pages/seller/NewProduct"));
+const EditProduct = lazy(() => import("./pages/seller/EditProduct"));
+const AdvancedSellerAnalytics = lazy(() => import("./pages/seller/AdvancedSellerAnalytics"));
+
+// Error pages
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 export const router = createBrowserRouter([
+  // Main pages
   {
     path: "/",
     element: (
@@ -47,6 +115,16 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/search",
+    element: (
+      <Layout>
+        <Search />
+      </Layout>
+    ),
+  },
+
+  // Category pages
+  {
     path: "/categories",
     element: (
       <Layout>
@@ -63,19 +141,38 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path:
-      "/categories/:categoryName/:subCategoryName/:segmentName?/:subsegmentName?",
+    path: "/categories/:categoryName/:subCategoryName/:segmentName?/:subsegmentName?",
     element: (
       <Layout>
         <CategoryProductsPage />
       </Layout>
     ),
   },
+
+  // Product pages
   {
     path: "/product/:productSlug",
     element: (
       <Layout>
         <ProductDetail />
+      </Layout>
+    ),
+  },
+
+  // User pages
+  {
+    path: "/profile",
+    element: (
+      <Layout>
+        <Profile />
+      </Layout>
+    ),
+  },
+  {
+    path: "/account",
+    element: (
+      <Layout>
+        <UserAccount />
       </Layout>
     ),
   },
@@ -88,6 +185,56 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/seller",
+    element: (
+      <Layout>
+        <Seller />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/dashboard",
+    element: (
+      <Layout>
+        <SellerDashboard />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/orders",
+    element: (
+      <Layout>
+        <SellerOrderManagement />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/product/new",
+    element: (
+      <Layout>
+        <NewProduct />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/product/:productId/edit",
+    element: (
+      <Layout>
+        <EditProduct />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/analytics",
+    element: (
+      <Layout>
+        <AdvancedSellerAnalytics />
+      </Layout>
+    ),
+  },
+
+  // Social pages
+  {
     path: "/post/:postId",
     element: (
       <Layout>
@@ -96,13 +243,39 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/messages",
+    path: "/groups",
     element: (
       <Layout>
-        <Messages />
+        <Groups />
       </Layout>
     ),
   },
+  {
+    path: "/communities",
+    element: (
+      <Layout>
+        <GroupsAndCommunities />
+      </Layout>
+    ),
+  },
+  {
+    path: "/auctions",
+    element: (
+      <Layout>
+        <Auctions />
+      </Layout>
+    ),
+  },
+  {
+    path: "/events",
+    element: (
+      <Layout>
+        <Events />
+      </Layout>
+    ),
+  },
+
+  // Shopping pages
   {
     path: "/cart",
     element: (
@@ -120,27 +293,253 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/account",
+    path: "/checkout",
     element: (
       <Layout>
-        <UserAccount />
+        <Checkout />
       </Layout>
     ),
   },
   {
+    path: "/order/confirmation/:orderId",
+    element: (
+      <Layout>
+        <OrderConfirmation />
+      </Layout>
+    ),
+  },
+  {
+    path: "/orders",
+    element: (
+      <Layout>
+        <OrderTrackingAndHistory />
+      </Layout>
+    ),
+  },
+  {
+    path: "/discounts",
+    element: (
+      <Layout>
+        <Discounts />
+      </Layout>
+    ),
+  },
+
+  // Communication pages
+  {
+    path: "/messages",
+    element: (
+      <Layout>
+        <Messages />
+      </Layout>
+    ),
+  },
+
+  // Service pages
+  {
+    path: "/services",
+    element: (
+      <Layout>
+        <Services />
+      </Layout>
+    ),
+  },
+  {
+    path: "/service-requests",
+    element: (
+      <Layout>
+        <ServiceRequests />
+      </Layout>
+    ),
+  },
+
+  // Admin pages
+  {
+    path: "/admin",
+    element: <Admin />,
+  },
+  {
+    path: "/admin/auth",
+    element: <AdminAuth />,
+  },
+  {
+    path: "/admin/dashboard",
+    element: (
+      <Layout>
+        <AdminDashboard />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/analytics",
+    element: (
+      <Layout>
+        <AnalyticsDashboard />
+      </Layout>
+    ),
+  },
+
+  // Auth pages
+  {
     path: "/login",
     element: <Auth />,
   },
-   {
-     path: "/register",
-     element: <Auth />,
-   },
-   {
-     path: "/auth/callback",
-     element: <AuthCallback />,
-   },
-   {
-     path: "*",
-     element: <NotFound />,
-   },
+  {
+    path: "/register",
+    element: <Auth />,
+  },
+  {
+    path: "/auth/callback",
+    element: <AuthCallback />,
+  },
+  {
+    path: "/change-password",
+    element: (
+      <Layout>
+        <ChangePassword />
+      </Layout>
+    ),
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPassword />,
+  },
+
+  // Information pages
+  {
+    path: "/about",
+    element: (
+      <Layout>
+        <AboutUs />
+      </Layout>
+    ),
+  },
+  {
+    path: "/help",
+    element: (
+      <Layout>
+        <HelpAndSupportCenter />
+      </Layout>
+    ),
+  },
+  {
+    path: "/privacy",
+    element: (
+      <Layout>
+        <PrivacyPolicy />
+      </Layout>
+    ),
+  },
+  {
+    path: "/terms",
+    element: (
+      <Layout>
+        <TermsOfService />
+      </Layout>
+    ),
+  },
+  {
+    path: "/shipping",
+    element: (
+      <Layout>
+        <ShippingInformation />
+      </Layout>
+    ),
+  },
+  {
+    path: "/returns",
+    element: (
+      <Layout>
+        <ReturnAndRefundPolicy />
+      </Layout>
+    ),
+  },
+  {
+    path: "/careers",
+    element: (
+      <Layout>
+        <Careers />
+      </Layout>
+    ),
+  },
+  {
+    path: "/press",
+    element: (
+      <Layout>
+        <PressAndMedia />
+      </Layout>
+    ),
+  },
+  {
+    path: "/investors",
+    element: (
+      <Layout>
+        <InvestorRelations />
+      </Layout>
+    ),
+  },
+  {
+    path: "/industries",
+    element: (
+      <Layout>
+        <Industries />
+      </Layout>
+    ),
+  },
+  {
+    path: "/artisans",
+    element: (
+      <Layout>
+        <Artisans />
+      </Layout>
+    ),
+  },
+  {
+    path: "/brands",
+    element: (
+      <Layout>
+        <BrandPagesAndManufacturerHub />
+      </Layout>
+    ),
+  },
+  {
+    path: "/rewards",
+    element: (
+      <Layout>
+        <OnsiteCurrencyAndRewards />
+      </Layout>
+    ),
+  },
+  {
+    path: "/forum",
+    element: (
+      <Layout>
+        <CommunityForum />
+      </Layout>
+    ),
+  },
+  {
+    path: "/blog",
+    element: (
+      <Layout>
+        <Blog />
+      </Layout>
+    ),
+  },
+
+  // Dispute resolution
+  {
+    path: "/disputes",
+    element: (
+      <Layout>
+        <DisputeResolution />
+      </Layout>
+    ),
+  },
+
+  // Catch-all for 404
+  {
+    path: "*",
+    element: <NotFound />,
+  },
 ]);
