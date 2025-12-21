@@ -7,6 +7,9 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Search, Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -49,6 +52,10 @@ export function RightSidebar() {
   const [recentChats, setRecentChats] = useState<Chat[]>([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
   const [loadingChats, setLoadingChats] = useState(true);
+  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
+  const [chatSearchQuery, setChatSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
 
   // Fetch user activities from notifications
   useEffect(() => {
@@ -174,6 +181,95 @@ export function RightSidebar() {
     fetchRecentChats();
   }, [user?.id]);
 
+  // Search for users to start new conversations
+  const searchUsers = async (query: string) => {
+    if (!query.trim() || !user?.id) return;
+
+    setSearching(true);
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, username, display_name, avatar_url')
+        .neq('id', user.id) // Exclude current user
+        .or(`username.ilike.%${query}%,display_name.ilike.%${query}%`)
+        .limit(10);
+
+      if (error) throw error;
+      setSearchResults(data || []);
+    } catch (error) {
+      console.error('Error searching users:', error);
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleSearchChange = (query: string) => {
+    setChatSearchQuery(query);
+    if (query.trim().length > 0) {
+      searchUsers(query);
+    } else {
+      setSearchResults([]);
+    }
+  };
+
+  const startNewConversation = async (otherUserId: string) => {
+    if (!user?.id) return;
+
+    try {
+      // Check if conversation already exists between these two users
+      const { data: existingParticipants } = await supabase
+        .from('conversation_participants')
+        .select('conversation_id')
+        .in('user_id', [user.id, otherUserId]);
+
+      // Group by conversation and check for pairs
+      const conversationCounts: { [key: string]: number } = {};
+      existingParticipants?.forEach(participant => {
+        conversationCounts[participant.conversation_id] = (conversationCounts[participant.conversation_id] || 0) + 1;
+      });
+
+      // Find conversation with exactly 2 participants (both users)
+      const existingConversationId = Object.keys(conversationCounts).find(
+        convId => conversationCounts[convId] === 2
+      );
+
+      if (existingConversationId) {
+        // Conversation exists, navigate to it
+        console.log('Conversation already exists:', existingConversationId);
+        // TODO: Navigate to conversation
+      } else {
+        // Create new conversation
+        const { data: newConversation, error: convError } = await supabase
+          .from('conversations')
+          .insert({ is_group: false })
+          .select()
+          .single();
+
+        if (convError) throw convError;
+
+        // Add participants
+        const { error: partError } = await supabase
+          .from('conversation_participants')
+          .insert([
+            { conversation_id: newConversation.id, user_id: user.id },
+            { conversation_id: newConversation.id, user_id: otherUserId }
+          ]);
+
+        if (partError) throw partError;
+
+        console.log('New conversation created:', newConversation.id);
+        // TODO: Navigate to new conversation
+      }
+
+      setShowNewChatDialog(false);
+      setChatSearchQuery("");
+      setSearchResults([]);
+    } catch (error) {
+      console.error('Error starting conversation:', error);
+    }
+  };
+
   return (
     <div className="hidden lg:block w-80 h-full border-l bg-background flex flex-col">
       <div className="flex flex-col h-full">
@@ -186,7 +282,7 @@ export function RightSidebar() {
               <TabsTrigger value="mentions">Mentions</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="activity" className="h-full overflow-hidden flex flex-col">
+            <TabsContent value="activity" className="flex-1 overflow-hidden flex flex-col">
               {/* Time Filters */}
               <div className="flex gap-2 mb-2 flex-shrink-0">
                 {(['24h', '7d', '30d'] as const).map((timeframe) => (
@@ -208,11 +304,11 @@ export function RightSidebar() {
                     <Clock className="h-6 w-6 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Loading activities...</p>
                   </div>
-                ) : activities.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No recent activity</p>
-                  </div>
+                 ) : activities.length === 0 ? (
+                   <div className="text-center text-muted-foreground py-4">
+                     <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                     <p className="text-sm">There are no activities at this point</p>
+                   </div>
                 ) : (
                   activities.map((activity: Activity) => {
                     const Icon = activity.icon;
@@ -242,7 +338,7 @@ export function RightSidebar() {
         </div>
 
         {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
-        <div className="h-[calc(50vh-32px)] p-4 flex flex-col overflow-hidden">
+        <div className="flex-1 p-4 flex flex-col overflow-hidden">
           <Tabs defaultValue="recent" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
@@ -250,18 +346,18 @@ export function RightSidebar() {
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="recent" className="h-full overflow-hidden flex flex-col">
+            <TabsContent value="recent" className="flex-1 overflow-hidden flex flex-col">
               <div className="custom-scrollbar overflow-y-auto flex-1 space-y-2">
                 {loadingChats ? (
                   <div className="text-center text-muted-foreground py-4">
                     <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Loading chats...</p>
                   </div>
-                ) : recentChats.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No recent conversations</p>
-                  </div>
+                 ) : recentChats.length === 0 ? (
+                   <div className="text-center text-muted-foreground py-4">
+                     <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                     <p className="text-sm">There are no messages at this point</p>
+                   </div>
                 ) : (
                   recentChats.map((chat: Chat) => (
                     <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
@@ -292,29 +388,90 @@ export function RightSidebar() {
               </div>
             </TabsContent>
 
-            <TabsContent value="online" className="h-full overflow-hidden flex flex-col">
+            <TabsContent value="online" className="flex-1 overflow-hidden flex flex-col">
               <div className="custom-scrollbar overflow-y-auto flex-1">
                 <div className="text-center text-muted-foreground py-8">
                   <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">3 friends online</p>
+                  <p className="text-sm">There are no friends online at this point</p>
                 </div>
               </div>
             </TabsContent>
 
-            <TabsContent value="groups" className="h-full overflow-hidden flex flex-col">
+            <TabsContent value="groups" className="flex-1 overflow-hidden flex flex-col">
               <div className="custom-scrollbar overflow-y-auto flex-1">
                 <div className="text-center text-muted-foreground py-8">
                   <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">Join group chats</p>
+                  <p className="text-sm">There are no group chats at this point</p>
                 </div>
               </div>
             </TabsContent>
           </Tabs>
 
-          {/* Quick Message Button */}
-          <Button className="w-8 h-8 p-0 mt-2" size="sm">
-            <Send className="h-4 w-4" />
-          </Button>
+          {/* New Chat Button */}
+          <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
+            <DialogTrigger asChild>
+              <Button className="w-full mt-3" size="sm">
+                <Plus className="h-4 w-4 mr-2" />
+                New Chat
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Start New Conversation</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search for friends or users..."
+                    value={chatSearchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    className="pl-8"
+                  />
+                </div>
+
+                <div className="max-h-60 overflow-y-auto space-y-2">
+                  {searching ? (
+                    <div className="text-center text-muted-foreground py-4">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
+                      <p className="text-sm">Searching...</p>
+                    </div>
+                  ) : searchResults.length === 0 && chatSearchQuery.trim() ? (
+                    <div className="text-center text-muted-foreground py-4">
+                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">No users found</p>
+                    </div>
+                  ) : searchResults.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-4">
+                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Start typing to search for users</p>
+                    </div>
+                  ) : (
+                    searchResults.map((user) => (
+                      <div
+                        key={user.id}
+                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent cursor-pointer"
+                        onClick={() => startNewConversation(user.id)}
+                      >
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={user.avatar_url} />
+                          <AvatarFallback>{user.display_name?.[0] || user.username?.[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">
+                            {user.display_name || user.username}
+                          </p>
+                          {user.username && user.display_name && (
+                            <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>
