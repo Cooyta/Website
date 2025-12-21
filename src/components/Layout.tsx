@@ -9,29 +9,30 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 
 export const Layout = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-screen bg-background relative">
+  <div className="min-h-screen bg-background flex flex-col">
     <Header />
 
-    {/* Left Sidebar - positioned absolutely */}
-    <div className="fixed left-0 top-16 bottom-0 z-10">
-      <LeftSidebar />
-    </div>
+    {/* Main layout area with 25%/50%/25% distribution */}
+    <div className="flex flex-1 pt-16">
+      {/* Left Sidebar - 25% width */}
+      <aside className="w-1/4 min-w-0">
+        <LeftSidebar />
+      </aside>
 
-    {/* Right Sidebar - positioned absolutely */}
-    <div className="fixed right-0 top-16 bottom-0 z-10">
-      <RightSidebar />
-    </div>
-
-    {/* Main Content - with left and right margins for sidebar space */}
-    <main className="ml-64 mr-[500px] pt-16 min-h-screen p-6 overflow-auto">
-      <div className="max-w-7xl mx-auto flex justify-center">
-        <div className="w-full max-w-4xl">
+      {/* Main Content - 50% width */}
+      <main className="w-1/2 min-w-0 p-6 overflow-auto">
+        <div className="max-w-4xl mx-auto">
           <Suspense fallback={<LoadingSpinner />}>
             {children}
           </Suspense>
         </div>
-      </div>
-    </main>
+      </main>
+
+      {/* Right Sidebar - 25% width */}
+      <aside className="w-1/4 min-w-0">
+        <RightSidebar />
+      </aside>
+    </div>
 
     <MobileNavigation />
     <Toaster />

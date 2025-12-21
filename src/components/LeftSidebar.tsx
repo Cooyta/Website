@@ -130,7 +130,7 @@ export function LeftSidebar() {
   }
 
   return (
-    <div className="w-64 h-full bg-background border-r p-4 flex flex-col overflow-y-auto">
+    <div className="h-full bg-background border-r p-4 flex flex-col custom-scrollbar">
       {navContent}
     </div>
   );
