@@ -46,17 +46,17 @@ export function RightSidebar() {
     <div className="hidden lg:block h-full border-l bg-background flex flex-col">
       <div className="flex flex-col h-full">
 
-        {/* Top Panel (Activity Stream) - 50% height with scrollbar */}
-        <div className="h-1/2 p-4 border-b flex flex-col">
+        {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
+        <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="activity">Activity</TabsTrigger>
               <TabsTrigger value="mentions">Mentions</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="activity" className="flex-1 overflow-hidden">
+            <TabsContent value="activity" className="h-full overflow-hidden flex flex-col">
               {/* Time Filters */}
-              <div className="flex gap-2 mb-4">
+              <div className="flex gap-2 mb-4 flex-shrink-0">
                 {(['24h', '7d', '30d'] as const).map((timeframe) => (
                   <Button
                     key={timeframe}
@@ -69,8 +69,8 @@ export function RightSidebar() {
                 ))}
               </div>
 
-              {/* Activity Stream with custom scrollbar */}
-              <div className="custom-scrollbar overflow-y-auto flex-1 min-h-0 space-y-3">
+              {/* Activity Stream with custom scrollbar - takes remaining space */}
+              <div className="custom-scrollbar overflow-y-auto flex-1 space-y-3">
                 {mockActivities.map((activity) => {
                   const Icon = activity.icon;
                   return (
@@ -97,8 +97,8 @@ export function RightSidebar() {
           </Tabs>
         </div>
 
-        {/* Bottom Panel (Chat Interface) - 50% height with scrollbar */}
-        <div className="h-1/2 p-4 flex flex-col">
+        {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
+        <div className="h-[calc(50vh-32px)] p-4 flex flex-col overflow-hidden">
           <Tabs defaultValue="recent" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
@@ -106,8 +106,9 @@ export function RightSidebar() {
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="recent" className="flex-1 custom-scrollbar overflow-y-auto min-h-0 space-y-2">
-              {mockChats.map((chat) => (
+            <TabsContent value="recent" className="h-full overflow-hidden flex flex-col">
+              <div className="custom-scrollbar overflow-y-auto flex-1 space-y-2">
+                {mockChats.map((chat) => (
                 <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
                   <div className="relative">
                     <Avatar className="h-8 w-8">
@@ -133,20 +134,25 @@ export function RightSidebar() {
                     </div>
                   </div>
                 </div>
-              ))}
-            </TabsContent>
-
-            <TabsContent value="online" className="flex-1 custom-scrollbar overflow-y-auto min-h-0">
-              <div className="text-center text-muted-foreground py-8">
-                <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">3 friends online</p>
+                ))}
               </div>
             </TabsContent>
 
-            <TabsContent value="groups" className="flex-1 custom-scrollbar overflow-y-auto min-h-0">
-              <div className="text-center text-muted-foreground py-8">
-                <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Join group chats</p>
+            <TabsContent value="online" className="h-full overflow-hidden flex flex-col">
+              <div className="custom-scrollbar overflow-y-auto flex-1">
+                <div className="text-center text-muted-foreground py-8">
+                  <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">3 friends online</p>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="groups" className="h-full overflow-hidden flex flex-col">
+              <div className="custom-scrollbar overflow-y-auto flex-1">
+                <div className="text-center text-muted-foreground py-8">
+                  <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">Join group chats</p>
+                </div>
               </div>
             </TabsContent>
           </Tabs>

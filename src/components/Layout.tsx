@@ -9,11 +9,11 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 
 export const Layout = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-screen bg-background grid grid-cols-[25vw_50vw_25vw] grid-rows-[64px_1fr]
-    md:grid-cols-[minmax(250px,25vw)_minmax(500px,50vw)_minmax(250px,25vw)]
-    lg:grid-cols-[minmax(300px,25%)_minmax(600px,50%)_minmax(300px,25%)]
-    xl:grid-cols-[minmax(350px,25%)_minmax(700px,50%)_minmax(350px,25%)]
-    2xl:grid-cols-[minmax(400px,25%)_minmax(800px,50%)_minmax(400px,25%)]">
+  <div className="w-screen min-h-screen bg-background grid grid-cols-[25%_50%_25%] grid-rows-[64px_1fr]
+    md:grid-cols-[minmax(240px,25%)_minmax(480px,50%)_minmax(240px,25%)]
+    lg:grid-cols-[minmax(280px,25%)_minmax(560px,50%)_minmax(280px,25%)]
+    xl:grid-cols-[minmax(320px,25%)_minmax(640px,50%)_minmax(320px,25%)]
+    2xl:grid-cols-[minmax(360px,25%)_minmax(720px,50%)_minmax(360px,25%)]">
     {/* Header spans full width */}
     <header className="col-span-3 row-span-1">
       <Header />
