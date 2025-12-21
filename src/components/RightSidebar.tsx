@@ -337,17 +337,17 @@ export function RightSidebar() {
           </Tabs>
         </div>
 
-        {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
-        <div className="flex-1 p-4 flex flex-col overflow-hidden">
-          <Tabs defaultValue="recent" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
-              <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
-              <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
-              <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
-            </TabsList>
+        {/* Bottom Panel (Chat Interface) - Chat segment from tabs to New Chat button */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 min-h-0 flex flex-col p-4 pb-0">
+            <Tabs defaultValue="recent" className="flex flex-col min-h-0 flex-1">
+              <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
+                <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
+                <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
+                <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="recent" className="flex-1 overflow-hidden flex flex-col">
-              <div className="custom-scrollbar overflow-y-auto flex-1 space-y-2">
+              <TabsContent value="recent" className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                 {loadingChats ? (
                   <div className="text-center text-muted-foreground py-4">
                     <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
@@ -385,32 +385,28 @@ export function RightSidebar() {
                     </div>
                   ))
                 )}
-              </div>
-            </TabsContent>
+              </TabsContent>
 
-            <TabsContent value="online" className="flex-1 overflow-hidden flex flex-col">
-              <div className="custom-scrollbar overflow-y-auto flex-1">
+              <TabsContent value="online" className="flex-1 overflow-y-auto custom-scrollbar pr-1">
                 <div className="text-center text-muted-foreground py-8">
                   <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">There are no friends online at this point</p>
                 </div>
-              </div>
-            </TabsContent>
+              </TabsContent>
 
-            <TabsContent value="groups" className="flex-1 overflow-hidden flex flex-col">
-              <div className="custom-scrollbar overflow-y-auto flex-1">
+              <TabsContent value="groups" className="flex-1 overflow-y-auto custom-scrollbar pr-1">
                 <div className="text-center text-muted-foreground py-8">
                   <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">There are no group chats at this point</p>
                 </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+              </TabsContent>
+            </Tabs>
+          </div>
 
           {/* New Chat Button */}
           <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
             <DialogTrigger asChild>
-              <Button className="w-full mt-3" size="sm">
+              <Button className="w-full mx-4 mb-4 mt-3" size="sm">
                 <Plus className="h-4 w-4 mr-2" />
                 New Chat
               </Button>
