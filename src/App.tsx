@@ -18,6 +18,7 @@ const Cart = lazy(() => import("./pages/Cart"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
 const UserAccount = lazy(() => import("./pages/Profile"));
 const Auth = lazy(() => import("./pages/Auth"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 export const router = createBrowserRouter([
@@ -130,12 +131,16 @@ export const router = createBrowserRouter([
     path: "/login",
     element: <Auth />,
   },
-  {
-    path: "/register",
-    element: <Auth />,
-  },
-  {
-    path: "*",
-    element: <NotFound />,
-  },
+   {
+     path: "/register",
+     element: <Auth />,
+   },
+   {
+     path: "/auth/callback",
+     element: <AuthCallback />,
+   },
+   {
+     path: "*",
+     element: <NotFound />,
+   },
 ]);

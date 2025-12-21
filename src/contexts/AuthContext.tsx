@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return null;
     } catch (error) {
-      return { error: error as any };
+      return { error: error as Error };
     }
   };
 

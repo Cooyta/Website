@@ -31,7 +31,7 @@ interface CartItem {
 
 export function Header() {
   const { user, signOut } = useAuth();
-  const { profile } = useUser();
+  const { profile, loading: profileLoading } = useUser();
   const { theme, setTheme } = useTheme();
   const { items: cartItems } = useCart();
   const navigate = useNavigate();
@@ -173,9 +173,9 @@ export function Header() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 rounded-full ml-2">
                   <Avatar className="h-9 w-9">
-                    <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || "User"} />
+                    <AvatarImage src={profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || undefined} alt={profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || "User"} />
                     <AvatarFallback>
-                      {profile?.full_name?.[0] || profile?.username?.[0] || "U"}
+                      {(profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || profile?.username || "U")[0]}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
@@ -184,7 +184,7 @@ export function Header() {
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">
-                      {profile?.full_name || profile?.username || "User"}
+                      {profileLoading ? 'Loading...' : (profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || profile?.username || "User")}
                     </p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user.email}

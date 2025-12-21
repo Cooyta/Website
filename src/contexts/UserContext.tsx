@@ -8,10 +8,15 @@ interface UserProfile {
   id: string;
   full_name?: string;
   username?: string;
+  display_name?: string;
   avatar_url?: string;
+  bio?: string;
+  location?: string;
+  website?: string;
+  user_type?: string;
+  role?: string;
   created_at?: string;
   updated_at?: string;
-  metadata?: Record<string, unknown>;
 }
 
 interface UserContextType {

@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { toast } from 'sonner'
+import { useUser } from '@/contexts/UserContext'
 
 const AuthCallback = () => {
   const navigate = useNavigate()
+  const { refreshProfile } = useUser()
 
   useEffect(() => {
     const handleAuthCallback = async () => {
@@ -24,26 +26,30 @@ const AuthCallback = () => {
           if (error) {
             console.error('Session establishment error:', error)
             toast.error('Authentication failed')
-            navigate('/auth')
+            navigate('/login')
             return
           }
 
           if (data.session) {
+            // Ensure profile is created/refreshed after OAuth login
+            await refreshProfile()
             toast.success('Successfully signed in!')
             navigate('/')
           } else {
             toast.error('Session establishment failed')
-            navigate('/auth')
+            navigate('/login')
           }
         } else {
           // Listen for auth state changes (for cases where tokens are handled automatically)
-          const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+          const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_IN' && session) {
+              // Ensure profile is created/refreshed after OAuth login
+              await refreshProfile()
               toast.success('Successfully signed in!')
               navigate('/')
             } else if (event === 'SIGNED_OUT' || !session) {
               toast.error('Authentication failed')
-              navigate('/auth')
+              navigate('/login')
             }
           })
 
@@ -52,7 +58,7 @@ const AuthCallback = () => {
             const { data: { session } } = await supabase.auth.getSession()
             if (!session) {
               toast.error('Authentication failed')
-              navigate('/auth')
+              navigate('/login')
             }
           }, 2000)
 
@@ -61,12 +67,12 @@ const AuthCallback = () => {
       } catch (err) {
         console.error('Unexpected error:', err)
         toast.error('An unexpected error occurred')
-        navigate('/auth')
+        navigate('/login')
       }
     }
 
     handleAuthCallback()
-  }, [navigate])
+  }, [navigate, refreshProfile])
 
   return (
     <div className="flex min-h-screen items-center justify-center">
