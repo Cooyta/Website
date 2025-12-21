@@ -50,33 +50,34 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full h-16 flex items-center justify-between px-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      {/* LEFT SIDE - Logo + Quick category access */}
-      <div className="flex items-center gap-4">
-        <Link to="/" className="font-bold text-xl hover:text-primary transition-colors">
-           BOR
-        </Link>
-        <Link to="/categories" className="hidden md:block text-sm hover:text-primary transition-colors">
-          Categories
-        </Link>
-      </div>
+    <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex items-center justify-between h-full px-4 ml-64 mr-80">
+        {/* LEFT SIDE - Logo + Quick category access */}
+        <div className="flex items-center gap-4">
+          <Link to="/" className="font-bold text-xl hover:text-primary transition-colors">
+             BOR
+          </Link>
+          <Link to="/categories" className="hidden md:block text-sm hover:text-primary transition-colors">
+            Categories
+          </Link>
+        </div>
 
-      {/* CENTER - Global Search */}
-      <div className="flex-1 max-w-md mx-4">
-        <form onSubmit={handleSearch} className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search products, posts, users..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-4 w-full"
-          />
-        </form>
-      </div>
+        {/* CENTER - Global Search */}
+        <div className="flex-1 max-w-md mx-4">
+          <form onSubmit={handleSearch} className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search products, posts, users..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 pr-4 w-full"
+            />
+          </form>
+        </div>
 
-      {/* RIGHT SIDE - Theme/Language/Currency + Notifications + User menu */}
-      <div className="flex items-center gap-2">
+        {/* RIGHT SIDE - Theme/Language/Currency + Notifications + User menu */}
+        <div className="flex items-center gap-2">
         {/* Theme Switcher */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -171,6 +172,7 @@ export function Header() {
             </Link>
           </Button>
         )}
+        </div>
       </div>
     </header>
   );
