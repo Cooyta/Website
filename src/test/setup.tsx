@@ -27,6 +27,7 @@ vi.mock('lucide-react', () => ({
   Search: () => 'MockedIcon',
   RefreshCw: () => 'MockedIcon',
   Home: () => 'MockedIcon',
+  Loader2: () => 'MockedIcon',
   default: () => 'MockedIcon'
 }))
 

@@ -19,6 +19,20 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Separate analytics components with recharts
+          analytics: ['recharts'],
+          // Separate payment components
+          payments: ['@stripe/react-stripe-js', '@stripe/stripe-js'],
+          // Separate date picker
+          datepicker: ['react-day-picker'],
+          // Separate QR code generation
+          qrcode: ['qrcode'],
+        },
+      },
+    },
   },
   optimizeDeps: {
     include: ['react', 'react-dom', '@tanstack/react-query'],

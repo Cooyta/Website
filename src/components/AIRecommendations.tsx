@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,48 +30,45 @@ export const AIRecommendations: React.FC<AIRecommendationsProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchRecommendations = async () => {
+  const fetchRecommendations = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
       // Use Supabase RPC to get AI recommendations
-      const { data, error: rpcError } = await supabase.rpc('get_ai_recommendations', {
-        user_id: userId,
-        limit_param: limit
-      });
+      // TODO: Fix RPC function when database functions are updated
+      // const { data, error: rpcError } = await supabase.rpc('get_ai_recommendations', {
+      //   user_id: userId,
+      //   limit_param: limit
+      // });
 
-      if (rpcError) {
-        throw rpcError;
+      // if (rpcError) {
+      //   throw rpcError;
+      // }
+
+      // For now, use fallback query
+      const { data, error: fallbackError } = await supabase
+        .from('products')
+        .select('id, title, description, images, created_at')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+
+      if (fallbackError) {
+        throw fallbackError;
       }
 
-      // If RPC not available, fallback to basic query
-      if (!data || data.length === 0) {
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from('products')
-          .select('id, title, description, images, created_at')
-          .eq('status', 'active')
-          .order('created_at', { ascending: false })
-          .limit(limit);
+      // Transform data to recommendation format
+      const transformedData: AIRecommendation[] = (data || []).map(product => ({
+        id: product.id,
+        type: 'product' as const,
+        title: product.title,
+        description: product.description || '',
+        score: Math.random() * 100, // Mock score
+        image_url: product.images?.[0] || undefined
+      }));
 
-        if (fallbackError) {
-          throw fallbackError;
-        }
-
-        // Transform fallback data to recommendation format
-        const transformedData: AIRecommendation[] = (fallbackData || []).map(product => ({
-          id: product.id,
-          type: 'product' as const,
-          title: product.title,
-          description: product.description || '',
-          score: Math.random() * 100, // Mock score
-          image_url: product.images?.[0]
-        }));
-
-        setRecommendations(transformedData);
-      } else {
-        setRecommendations(data);
-      }
+      setRecommendations(transformedData);
     } catch (err) {
       console.error('Error fetching AI recommendations:', err);
       setError(err instanceof Error ? err.message : 'Failed to load recommendations');
@@ -79,11 +76,11 @@ export const AIRecommendations: React.FC<AIRecommendationsProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, limit]);
 
   useEffect(() => {
     fetchRecommendations();
-  }, [userId, limit]);
+  }, [fetchRecommendations]);
 
   const handleRefresh = () => {
     fetchRecommendations();

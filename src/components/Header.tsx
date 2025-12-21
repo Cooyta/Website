@@ -24,6 +24,11 @@ import { useCart } from "@/contexts/CartContext";
 
 type SearchType = 'text' | 'image' | 'voice';
 
+interface CartItem {
+  quantity: number;
+  [key: string]: unknown;
+}
+
 export function Header() {
   const { user, signOut } = useAuth();
   const { profile } = useUser();
@@ -33,7 +38,7 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchType, setSearchType] = useState<SearchType>('text');
 
-  const cartItemCount = cartItems?.reduce((sum: number, item: any) => sum + item.quantity, 0) || 0;
+  const cartItemCount = cartItems?.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0) || 0;
 
   const getThemeIcon = () => {
     switch (theme) {

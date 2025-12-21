@@ -2,7 +2,7 @@
 
 import "./index.css";
 
-import { StrictMode } from "react";
+import { StrictMode, Suspense } from "react";
 
 // Register service worker for PWA - DISABLED for stability
 // if ('serviceWorker' in navigator) {
@@ -54,9 +54,15 @@ createRoot(document.getElementById("root")!).render(
                          <CartProvider>
                            <WishlistProvider>
                              <ViewedItemsProvider>
-                               <SidebarProvider>
-                                 <RouterProvider router={router} />
-                               </SidebarProvider>
+                                  <SidebarProvider>
+                                    <Suspense fallback={
+                                      <div className="flex items-center justify-center min-h-screen">
+                                        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+                                      </div>
+                                    }>
+                                      <RouterProvider router={router} />
+                                    </Suspense>
+                                  </SidebarProvider>
                              </ViewedItemsProvider>
                            </WishlistProvider>
                          </CartProvider>
