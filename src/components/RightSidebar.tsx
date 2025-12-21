@@ -405,72 +405,74 @@ export function RightSidebar() {
           </div>
 
           {/* New Chat Button */}
-          <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
-            <DialogTrigger asChild>
-              <Button variant="default" size="sm" className="w-full mx-3">
-                <Plus className="h-4 w-4 mr-2" />
-                New Chat
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Start New Conversation</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search for friends or users..."
-                    value={chatSearchQuery}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    className="pl-8"
-                  />
-                </div>
+          <div className="px-3">
+            <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
+              <DialogTrigger asChild>
+                <Button variant="default" size="sm" className="w-full">
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Chat
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Start New Conversation</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="relative">
+                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search for friends or users..."
+                      value={chatSearchQuery}
+                      onChange={(e) => handleSearchChange(e.target.value)}
+                      className="pl-8"
+                    />
+                  </div>
 
-                <div className="max-h-60 overflow-y-auto space-y-2">
-                  {searching ? (
-                    <div className="text-center text-muted-foreground py-4">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
-                      <p className="text-sm">Searching...</p>
-                    </div>
-                  ) : searchResults.length === 0 && chatSearchQuery.trim() ? (
-                    <div className="text-center text-muted-foreground py-4">
-                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">No users found</p>
-                    </div>
-                  ) : searchResults.length === 0 ? (
-                    <div className="text-center text-muted-foreground py-4">
-                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">Start typing to search for users</p>
-                    </div>
-                  ) : (
-                    searchResults.map((user) => (
-                      <div
-                        key={user.id}
-                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent cursor-pointer"
-                        onClick={() => startNewConversation(user.id)}
-                      >
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.avatar_url} />
-                          <AvatarFallback>{user.display_name?.[0] || user.username?.[0]}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {user.display_name || user.username}
-                          </p>
-                          {user.username && user.display_name && (
-                            <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
-                          )}
-                        </div>
+                  <div className="max-h-60 overflow-y-auto space-y-2">
+                    {searching ? (
+                      <div className="text-center text-muted-foreground py-4">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
+                        <p className="text-sm">Searching...</p>
                       </div>
-                    ))
-                  )}
+                    ) : searchResults.length === 0 && chatSearchQuery.trim() ? (
+                      <div className="text-center text-muted-foreground py-4">
+                        <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">No users found</p>
+                      </div>
+                    ) : searchResults.length === 0 ? (
+                      <div className="text-center text-muted-foreground py-4">
+                        <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">Start typing to search for users</p>
+                      </div>
+                    ) : (
+                      searchResults.map((user) => (
+                        <div
+                          key={user.id}
+                          className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent cursor-pointer"
+                          onClick={() => startNewConversation(user.id)}
+                        >
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.avatar_url} />
+                            <AvatarFallback>{user.display_name?.[0] || user.username?.[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">
+                              {user.display_name || user.username}
+                            </p>
+                            {user.username && user.display_name && (
+                              <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+          </div>
+    </div>
     </div>
   );
 }
