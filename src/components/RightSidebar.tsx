@@ -43,7 +43,7 @@ export function RightSidebar() {
   ];
 
   return (
-    <div className="hidden lg:block h-full border-l bg-background flex flex-col">
+    <div className="hidden lg:block w-80 h-full border-l bg-background flex flex-col">
       <div className="flex flex-col h-full">
 
         {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
@@ -100,7 +100,7 @@ export function RightSidebar() {
         {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
         <div className="h-[calc(50vh-32px)] p-4 flex flex-col overflow-hidden">
           <Tabs defaultValue="recent" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-3 mb-4">
+            <TabsList className="grid w-full grid-cols-3 mb-2">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
               <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
@@ -158,9 +158,8 @@ export function RightSidebar() {
           </Tabs>
 
           {/* Quick Message Button */}
-          <Button className="w-full mt-4" size="sm">
-            <Send className="h-4 w-4 mr-2" />
-            Start New Chat
+          <Button className="w-8 h-8 p-0 mt-2" size="sm">
+            <Send className="h-4 w-4" />
           </Button>
         </div>
       </div>
