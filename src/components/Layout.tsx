@@ -9,9 +9,9 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 
 export const Layout = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-screen bg-background">
+  <div className="min-h-screen bg-background flex flex-col">
     <Header />
-    <div className="flex">
+    <div className="flex flex-1 overflow-hidden">
       <LeftSidebar />
       <main className="flex-1 p-6 overflow-auto max-w-7xl mx-auto">
         <Suspense fallback={<LoadingSpinner />}>

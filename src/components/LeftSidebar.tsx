@@ -34,7 +34,7 @@ export function LeftSidebar() {
   ];
 
   const navContent = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full flex-1">
       {/* Personalized Categories - Top */}
       {user && (
         <Card className="mb-4">
@@ -130,7 +130,7 @@ export function LeftSidebar() {
   }
 
   return (
-    <aside className="w-64 bg-background border-r p-4 h-full">
+    <aside className="w-64 bg-background border-r p-4 flex flex-col h-full overflow-y-auto">
       {navContent}
     </aside>
   );

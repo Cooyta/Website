@@ -43,7 +43,7 @@ export function RightSidebar() {
   ];
 
   return (
-    <aside className="hidden lg:block w-80 border-l bg-background h-full sticky top-16 overflow-hidden">
+    <aside className="hidden lg:block w-80 border-l bg-background flex flex-col h-full overflow-hidden">
       <div className="flex flex-col h-full">
 
         {/* Top Panel (60%) - Activity Stream */}
@@ -70,7 +70,7 @@ export function RightSidebar() {
               </div>
 
               {/* Activity Stream */}
-              <div className="space-y-3 max-h-64 overflow-y-auto">
+              <div className="space-y-3 flex-1 overflow-y-auto min-h-0">
                 {mockActivities.map((activity) => {
                   const Icon = activity.icon;
                   return (
@@ -106,7 +106,7 @@ export function RightSidebar() {
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="recent" className="space-y-2 max-h-48 overflow-y-auto">
+            <TabsContent value="recent" className="space-y-2 flex-1 overflow-y-auto min-h-0">
               {mockChats.map((chat) => (
                 <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
                   <div className="relative">
@@ -136,14 +136,14 @@ export function RightSidebar() {
               ))}
             </TabsContent>
 
-            <TabsContent value="online" className="space-y-2 max-h-48 overflow-y-auto">
+            <TabsContent value="online" className="space-y-2 flex-1 overflow-y-auto min-h-0">
               <div className="text-center text-muted-foreground py-8">
                 <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">3 friends online</p>
               </div>
             </TabsContent>
 
-            <TabsContent value="groups" className="space-y-2 max-h-48 overflow-y-auto">
+            <TabsContent value="groups" className="space-y-2 flex-1 overflow-y-auto min-h-0">
               <div className="text-center text-muted-foreground py-8">
                 <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">Join group chats</p>
