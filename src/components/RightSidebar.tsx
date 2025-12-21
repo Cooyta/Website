@@ -3,56 +3,160 @@
 import { Link } from "react-router-dom";
 import { useUser } from "@/contexts/UserContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
-import { Card, CardContent } from "@/components/ui/card";
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  MessageSquare,
+  Heart,
+  AtSign,
+  UserPlus,
+  Share,
+  Clock,
+  Users,
+  MessageCircle,
+  Send
+} from 'lucide-react';
 
 export function RightSidebar() {
   const { profile } = useUser();
   const { notifications } = useNotifications();
+  const [activityTimeframe, setActivityTimeframe] = useState<'24h' | '7d' | '30d'>('24h');
+
+  // Mock activity data - in production, this would come from user activity tracking
+  const mockActivities = [
+    { id: 1, type: 'comment', message: 'You commented on a post', time: '2h ago', icon: MessageSquare },
+    { id: 2, type: 'like', message: 'Your post got 5 likes', time: '4h ago', icon: Heart },
+    { id: 3, type: 'mention', message: '@username mentioned you', time: '6h ago', icon: AtSign },
+    { id: 4, type: 'follow', message: '3 new followers', time: '8h ago', icon: UserPlus },
+    { id: 5, type: 'share', message: 'Your post was shared', time: '12h ago', icon: Share },
+  ];
+
+  // Mock chat data
+  const mockChats = [
+    { id: 1, name: 'John Doe', message: 'Hey, about that product...', time: '5m ago', online: true },
+    { id: 2, name: 'Artisan Group', message: 'New order received!', time: '1h ago', unread: 2 },
+    { id: 3, name: 'Sarah Smith', message: 'Thanks for the review!', time: '2h ago', online: false },
+  ];
 
   return (
-    <aside
-      className="hidden lg:block w-64 border-l bg-background h-full p-4 sticky top-16"
-    >
-      <div className="flex flex-col gap-4">
+    <aside className="hidden lg:block w-80 border-l bg-background h-full sticky top-16 overflow-hidden">
+      <div className="flex flex-col h-full">
 
-        {/* PROFILE */}
-        {profile && (
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-muted" />
-            <div>
-              <div className="font-semibold">
-                {profile.username ?? profile.full_name ?? "User"}
-              </div>
-              <Link to="/account" className="text-sm text-primary">
-                View Profile
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* Top Panel (60%) - Activity Stream */}
+        <div className="flex-1 p-4 border-b">
+          <Tabs defaultValue="activity" className="h-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="activity">Activity</TabsTrigger>
+              <TabsTrigger value="mentions">Mentions</TabsTrigger>
+            </TabsList>
 
-        {/* NOTIFICATIONS */}
-        <Card className="mt-4">
-          <CardContent>
-            <div className="font-semibold mb-2">Notifications</div>
-
-            {notifications.length === 0 ? (
-              <div className="text-sm text-muted-foreground">No notifications</div>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {notifications.slice(0, 5).map((n) => (
-                  <li key={n.id} className="text-sm">
-                    {n.title ?? "Notification"}
-                  </li>
+            <TabsContent value="activity" className="space-y-4">
+              {/* Time Filters */}
+              <div className="flex gap-2">
+                {(['24h', '7d', '30d'] as const).map((timeframe) => (
+                  <Button
+                    key={timeframe}
+                    variant={activityTimeframe === timeframe ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setActivityTimeframe(timeframe)}
+                  >
+                    {timeframe}
+                  </Button>
                 ))}
-              </ul>
-            )}
+              </div>
 
-            <Link to="/notifications" className="text-sm text-primary">
-              View all →
-            </Link>
-          </CardContent>
-        </Card>
+              {/* Activity Stream */}
+              <div className="space-y-3 max-h-64 overflow-y-auto">
+                {mockActivities.map((activity) => {
+                  const Icon = activity.icon;
+                  return (
+                    <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors">
+                      <div className="p-1.5 rounded-full bg-primary/10">
+                        <Icon className="h-3 w-3 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm">{activity.message}</p>
+                        <p className="text-xs text-muted-foreground">{activity.time}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </TabsContent>
 
+            <TabsContent value="mentions" className="space-y-4">
+              <div className="text-center text-muted-foreground py-8">
+                <AtSign className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No mentions yet</p>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Bottom Panel (40%) - Chat Interface */}
+        <div className="flex-1 p-4">
+          <Tabs defaultValue="recent" className="h-full">
+            <TabsList className="grid w-full grid-cols-3 mb-4">
+              <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
+              <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
+              <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="recent" className="space-y-2 max-h-48 overflow-y-auto">
+              {mockChats.map((chat) => (
+                <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
+                  <div className="relative">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src="" />
+                      <AvatarFallback>{chat.name[0]}</AvatarFallback>
+                    </Avatar>
+                    {chat.online && (
+                      <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-green-500 rounded-full border-2 border-background" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium truncate">{chat.name}</p>
+                      <p className="text-xs text-muted-foreground">{chat.time}</p>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs text-muted-foreground truncate">{chat.message}</p>
+                      {chat.unread && (
+                        <Badge variant="destructive" className="h-4 w-4 p-0 flex items-center justify-center text-xs">
+                          {chat.unread}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="online" className="space-y-2 max-h-48 overflow-y-auto">
+              <div className="text-center text-muted-foreground py-8">
+                <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">3 friends online</p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="groups" className="space-y-2 max-h-48 overflow-y-auto">
+              <div className="text-center text-muted-foreground py-8">
+                <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Join group chats</p>
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          {/* Quick Message Button */}
+          <Button className="w-full mt-4" size="sm">
+            <Send className="h-4 w-4 mr-2" />
+            Start New Chat
+          </Button>
+        </div>
       </div>
     </aside>
   );

@@ -58,15 +58,13 @@ const changePasswordSchema = z.object({
 
 export default function Auth() {
   // ⬅️ NOTE: use AuthContext functions that actually exist
-  const { user, signIn, signUp, sendPasswordReset } = useAuth();
+  const { user, signIn, signUp, signInWithGoogle, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { mode, setMode } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   const toggleTheme = () => {
-    if (mode === 'light') setMode('dark');
-    else if (mode === 'dark') setMode('system');
-    else setMode('light');
+    setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
   const [isLoading, setIsLoading] = useState(false);
@@ -127,7 +125,7 @@ export default function Auth() {
 
       const result = await signIn({ email: emailToUse, password: loginPassword });
       if (result?.error) {
-        toast.error(result.error.message);
+        toast.error((result.error as Error).message);
         setIsLoading(false);
         return;
       }
@@ -157,7 +155,7 @@ export default function Auth() {
 
   const handle2FAVerified = async () => {
     if (pendingAuth) {
-      await supabase.auth.setSession(pendingAuth.session);
+      await supabase.auth.setSession(pendingAuth.session as { access_token: string; refresh_token: string; });
       setPendingAuth(null);
     }
   };
@@ -180,7 +178,7 @@ export default function Auth() {
       // Use AuthContext signUp (email/password)
       const result = await signUp({ email: signupEmail, password: signupPassword });
       if (result?.error) {
-        throw new Error(result.error.message);
+        throw new Error((result.error as Error).message);
       }
 
       // OPTIONAL: later you can add RPC / insert into `user_profiles` with username, displayName, referralCode
@@ -207,14 +205,9 @@ export default function Auth() {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: "https://website-liart-psi.vercel.app/auth/callback"
-        }
-      });
-      if (error) {
-        toast.error(error.message);
+      const result = await signInWithGoogle();
+      if (result?.error) {
+        toast.error((result.error as Error).message);
       }
     } finally {
       setIsLoading(false);
@@ -305,7 +298,7 @@ export default function Auth() {
         className="absolute top-4 right-4 z-10"
         onClick={toggleTheme}
       >
-        {mode === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </Button>
 
       {/* Background */}

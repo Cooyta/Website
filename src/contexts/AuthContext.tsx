@@ -10,8 +10,13 @@ interface AuthContextType {
   loading: boolean;
   signIn: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
   signUp: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
+  signInWithGoogle: () => Promise<{ error: unknown } | null>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<{ error: unknown } | null>;
+  enable2FA: () => Promise<{ secret: string; qrCode: string } | { error: unknown }>;
+  verify2FA: (token: string) => Promise<{ error: unknown } | null>;
+  disable2FA: () => Promise<{ error: unknown } | null>;
+  is2FAEnabled: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -72,6 +78,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? { error } : null;
   };
 
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
+    });
+    return error ? { error } : null;
+  };
+
+  const enable2FA = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-2fa-secret');
+      if (error) return { error };
+      return data;
+    } catch (error) {
+      return { error };
+    }
+  };
+
+  const verify2FA = async (token: string) => {
+    try {
+      const { error } = await supabase.functions.invoke('verify-2fa-token', {
+        body: { token }
+      });
+      if (!error) {
+        setIs2FAEnabled(true);
+      }
+      return error ? { error } : null;
+    } catch (error) {
+      return { error };
+    }
+  };
+
+  const disable2FA = async () => {
+    try {
+      const { error } = await supabase.functions.invoke('disable-2fa');
+      if (!error) {
+        setIs2FAEnabled(false);
+      }
+      return error ? { error } : null;
+    } catch (error) {
+      return { error };
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -80,8 +132,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         signIn,
         signUp,
+        signInWithGoogle,
         signOut,
         sendPasswordReset,
+        enable2FA,
+        verify2FA,
+        disable2FA,
+        is2FAEnabled,
       }}
     >
       {children}
