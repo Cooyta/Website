@@ -43,11 +43,11 @@ export function RightSidebar() {
   ];
 
   return (
-    <div className="hidden lg:block w-80 border-l bg-background flex flex-col h-screen overflow-hidden">
+    <div className="hidden lg:block w-[500px] border-l bg-background flex flex-col h-screen overflow-hidden">
       <div className="flex flex-col h-full">
 
-        {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
-        <div className="h-2/3 p-4 border-b flex flex-col">
+        {/* Top Panel (Activity Stream) - 50% height with scrollbar */}
+        <div className="h-1/2 p-4 border-b flex flex-col">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="activity">Activity</TabsTrigger>
@@ -97,8 +97,8 @@ export function RightSidebar() {
           </Tabs>
         </div>
 
-        {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
-        <div className="h-1/3 p-4 flex flex-col">
+        {/* Bottom Panel (Chat Interface) - 50% height with scrollbar */}
+        <div className="h-1/2 p-4 flex flex-col">
           <Tabs defaultValue="recent" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
