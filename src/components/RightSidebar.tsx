@@ -17,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   MessageSquare,
   Heart,
-  AtSign,
   UserPlus,
   Share,
   Clock,
@@ -50,8 +49,8 @@ export function RightSidebar() {
   const [activityTimeframe, setActivityTimeframe] = useState<'24h' | '7d' | '30d'>('24h');
   const [activities, setActivities] = useState<Activity[]>([]);
   const [recentChats, setRecentChats] = useState<Chat[]>([]);
-  const [loadingActivities, setLoadingActivities] = useState(true);
-  const [loadingChats, setLoadingChats] = useState(true);
+  const [loadingActivities, setLoadingActivities] = useState(false);
+  const [loadingChats, setLoadingChats] = useState(false);
   const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const [chatSearchQuery, setChatSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -277,12 +276,11 @@ export function RightSidebar() {
         {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
         <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-2 mb-2 flex-shrink-0">
-              <TabsTrigger value="activity">Activity</TabsTrigger>
-              <TabsTrigger value="mentions">Mentions</TabsTrigger>
-            </TabsList>
+              <TabsList className="grid w-full grid-cols-1 mb-2 flex-shrink-0">
+                <TabsTrigger value="activity">Activity</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="activity" className="flex-1 overflow-hidden flex flex-col">
+              <TabsContent value="activity" className="flex-1 overflow-hidden flex flex-col">
               {/* Time Filters */}
               <div className="flex gap-2 mb-2 flex-shrink-0">
                 {(['24h', '7d', '30d'] as const).map((timeframe) => (
@@ -304,11 +302,11 @@ export function RightSidebar() {
                     <Clock className="h-6 w-6 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Loading activities...</p>
                   </div>
-                 ) : activities.length === 0 ? (
-                   <div className="text-center text-muted-foreground py-4">
-                     <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                     <p className="text-sm">There are no activities at this point</p>
-                   </div>
+                ) : activities.length === 0 ? (
+                  <div className="text-center text-muted-foreground py-4">
+                    <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No recent activities</p>
+                  </div>
                 ) : (
                   activities.map((activity: Activity) => {
                     const Icon = activity.icon;
@@ -325,13 +323,6 @@ export function RightSidebar() {
                     );
                   })
                 )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="mentions" className="space-y-4">
-              <div className="text-center text-muted-foreground py-8">
-                <AtSign className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No mentions yet</p>
               </div>
             </TabsContent>
           </Tabs>
@@ -353,11 +344,11 @@ export function RightSidebar() {
                     <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Loading chats...</p>
                   </div>
-                 ) : recentChats.length === 0 ? (
-                   <div className="text-center text-muted-foreground py-4">
-                     <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                     <p className="text-sm">There are no messages at this point</p>
-                   </div>
+                ) : recentChats.length === 0 ? (
+                  <div className="text-center text-muted-foreground py-4">
+                    <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No recent conversations</p>
+                  </div>
                 ) : (
                   recentChats.map((chat: Chat) => (
                     <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
@@ -406,7 +397,7 @@ export function RightSidebar() {
           {/* New Chat Button */}
           <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
             <DialogTrigger asChild>
-              <Button className="w-full mx-4 mb-4 mt-3" size="sm">
+              <Button className="w-full px-4 py-2 mx-4 mb-4" size="sm">
                 <Plus className="h-4 w-4 mr-2" />
                 New Chat
               </Button>
