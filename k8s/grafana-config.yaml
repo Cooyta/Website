@@ -1,0 +1,325 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-config
+  namespace: bor-platform
+data:
+  alertmanager.yml: |
+    global:
+      smtp_smarthost: 'smtp.gmail.com:587'
+      smtp_from: 'alerts@bor-marketplace.com'
+      smtp_auth_username: 'your-email@gmail.com'
+      smtp_auth_password: 'your-app-password'
+
+    # Templates for custom message formatting
+    templates:
+      - '/etc/alertmanager/templates/*.tmpl'
+
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: 'default'
+      routes:
+      # Critical alerts - immediate notification
+      - match:
+          severity: critical
+        receiver: 'critical-alerts'
+        continue: true
+
+      # System alerts - infrastructure team
+      - match:
+          category: system
+        receiver: 'system-team'
+        continue: true
+
+      # Application alerts - development team
+      - match:
+          category: application
+        receiver: 'dev-team'
+        continue: true
+
+      # Business alerts - business team
+      - match:
+          category: business
+        receiver: 'business-team'
+        continue: true
+
+      # Database alerts - DBA team
+      - match:
+          category: database
+        receiver: 'dba-team'
+        continue: true
+
+      # Kubernetes alerts - platform team
+      - match:
+          category: kubernetes
+        receiver: 'platform-team'
+        continue: true
+
+      # Default fallback
+      - match:
+          severity: warning
+        receiver: 'warning-alerts'
+
+    receivers:
+    - name: 'default'
+      email_configs:
+      - to: 'alerts@bor-marketplace.com'
+        send_resolved: true
+
+    - name: 'critical-alerts'
+      email_configs:
+      - to: 'critical@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/CRITICAL/WEBHOOK'
+        channel: '#critical-alerts'
+        send_resolved: true
+        title: '🚨 CRITICAL: {{ .GroupLabels.alertname }}'
+        text: |
+          *Alert:* {{ .GroupLabels.alertname }}
+          *Severity:* {{ .GroupLabels.severity }}
+          *Description:* {{ .CommonAnnotations.summary }}
+          *Details:* {{ .CommonAnnotations.description }}
+          *Runbook:* {{ .CommonAnnotations.runbook_url }}
+          *Started:* {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+      pagerduty_configs:
+      - service_key: 'your-pagerduty-service-key'
+        description: '{{ .GroupLabels.alertname }}: {{ .CommonAnnotations.summary }}'
+
+    - name: 'system-team'
+      email_configs:
+      - to: 'system-team@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/SYSTEM/WEBHOOK'
+        channel: '#system-alerts'
+        send_resolved: true
+        title: '🖥️ System: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    - name: 'dev-team'
+      email_configs:
+      - to: 'dev-team@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/DEV/WEBHOOK'
+        channel: '#dev-alerts'
+        send_resolved: true
+        title: '💻 App: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    - name: 'business-team'
+      email_configs:
+      - to: 'business@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/BUSINESS/WEBHOOK'
+        channel: '#business-alerts'
+        send_resolved: true
+        title: '📊 Business: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    - name: 'dba-team'
+      email_configs:
+      - to: 'dba@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/DBA/WEBHOOK'
+        channel: '#dba-alerts'
+        send_resolved: true
+        title: '🗄️ DB: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    - name: 'platform-team'
+      email_configs:
+      - to: 'platform@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/PLATFORM/WEBHOOK'
+        channel: '#platform-alerts'
+        send_resolved: true
+        title: '☸️ K8s: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    - name: 'warning-alerts'
+      email_configs:
+      - to: 'warnings@bor-marketplace.com'
+        send_resolved: true
+      slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/WARNING/WEBHOOK'
+        channel: '#warnings'
+        send_resolved: true
+        title: '⚠️ Warning: {{ .GroupLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'
+
+    # SMS/Webhook for critical alerts
+    - name: 'sms-alerts'
+      webhook_configs:
+      - url: 'https://api.twilio.com/2010-04-01/Accounts/YOUR_ACCOUNT/Messages.json'
+        http_config:
+          basic_auth:
+            username: 'your-twilio-sid'
+            password: 'your-twilio-token'
+        send_resolved: false
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: bor-platform
+data:
+  grafana.ini: |
+    [server]
+    domain = grafana.bor-platform.svc.cluster.local
+    root_url = %(protocol)s://%(domain)s:%(http_port)s/
+
+    [security]
+    admin_user = admin
+    admin_password = ${GF_SECURITY_ADMIN_PASSWORD}
+
+    [users]
+    allow_sign_up = false
+
+    [auth.anonymous]
+    enabled = false
+
+    [database]
+    type = sqlite3
+    path = /var/lib/grafana/grafana.db
+
+    [alerting]
+    enabled = true
+
+    [unified_alerting]
+    enabled = true
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: bor-platform
+data:
+  bor-monitoring.json: |
+    {
+      "dashboard": {
+        "id": null,
+        "title": "Bor Marketplace Monitoring",
+        "tags": ["bor", "marketplace"],
+        "timezone": "browser",
+        "panels": [
+          {
+            "id": 1,
+            "title": "Application Response Time",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+                "legendFormat": "95th percentile"
+              },
+              {
+                "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket[5m]))",
+                "legendFormat": "50th percentile"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": 2,
+            "title": "System CPU Usage",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "100 - (avg by(instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+                "legendFormat": "CPU Usage %"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 0
+            }
+          },
+          {
+            "id": 3,
+            "title": "Memory Usage",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100",
+                "legendFormat": "Memory Usage %"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            }
+          },
+          {
+            "id": 4,
+            "title": "HTTP Request Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total[5m])",
+                "legendFormat": "Request Rate"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 8
+            }
+          },
+          {
+            "id": 5,
+            "title": "Pod Resource Usage",
+            "type": "table",
+            "targets": [
+              {
+                "expr": "kube_pod_container_resource_requests{resource=\"cpu\"}",
+                "legendFormat": "CPU Requests"
+              },
+              {
+                "expr": "kube_pod_container_resource_limits{resource=\"cpu\"}",
+                "legendFormat": "CPU Limits"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 24,
+              "x": 0,
+              "y": 16
+            }
+          }
+        ],
+        "time": {
+          "from": "now-1h",
+          "to": "now"
+        },
+        "timepicker": {},
+        "templating": {
+          "list": []
+        },
+        "annotations": {
+          "list": []
+        },
+        "refresh": "5s",
+        "schemaVersion": 27,
+        "version": 0,
+        "links": []
+      }
+    }

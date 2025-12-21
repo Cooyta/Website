@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bor-config-prod
+  namespace: bor-platform-prod
+data:
+  NODE_ENV: "production"
+  PORT: "8081"
+  VITE_SUPABASE_URL: "https://prod-your-project.supabase.co"
+  VITE_SUPABASE_ANON_KEY: "your-prod-anon-key"
+  DATABASE_URL: "postgresql://user:password@postgres-prod:5432/bor_prod"
+  REDIS_URL: "redis://redis-prod:6379"
+  JWT_SECRET: "prod-jwt-secret-change-this"
+  STRIPE_PUBLISHABLE_KEY: "pk_live_prod_key"
+  STRIPE_SECRET_KEY: "sk_live_prod_secret"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USER: "alerts@bor-marketplace.com"
+  SMTP_PASS: "prod-app-password"
+  SENTRY_DSN: "your-prod-sentry-dsn"
+  GRAFANA_URL: "http://grafana-prod:3000"
+  PROMETHEUS_URL: "http://prometheus-prod:9090"

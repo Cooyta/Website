@@ -1,0 +1,195 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: bor-platform
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    rule_files:
+      - /etc/prometheus/alert_rules.yml
+
+    scrape_configs:
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+
+      - job_name: 'bor-frontend'
+        static_configs:
+          - targets: ['bor-frontend:8081']
+        scrape_interval: 5s
+        metrics_path: '/metrics'
+
+      - job_name: 'bor-backend'
+        static_configs:
+          - targets: ['bor-backend:3000']
+        scrape_interval: 5s
+        metrics_path: '/metrics'
+
+      - job_name: 'node-exporter'
+        static_configs:
+          - targets: ['node-exporter:9100']
+
+      - job_name: 'kube-state-metrics'
+        static_configs:
+          - targets: ['kube-state-metrics:8080']
+
+      - job_name: 'kubernetes-apiservers'
+        kubernetes_sd_configs:
+          - role: endpoints
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        relabel_configs:
+        - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+          action: keep
+          regex: default;kubernetes;https
+
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ['alertmanager:9093']
+
+  alert_rules.yml: |
+    groups:
+    - name: bor_system_alerts
+      rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: system
+        annotations:
+          summary: "High CPU usage detected on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}%. This may impact application performance."
+          runbook_url: "https://bor-platform.com/runbooks/high-cpu"
+
+      - alert: HighMemoryUsage
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          category: system
+        annotations:
+          summary: "High memory usage detected on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value }}%. System may become unresponsive."
+          runbook_url: "https://bor-platform.com/runbooks/high-memory"
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 10
+        for: 5m
+        labels:
+          severity: critical
+          category: system
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk space is below 10%. Clean up space or scale storage."
+          runbook_url: "https://bor-platform.com/runbooks/low-disk"
+
+      - alert: NodeDown
+        expr: up{job="node-exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: system
+        annotations:
+          summary: "Node {{ $labels.instance }} is down"
+          description: "Node has been unreachable for 2 minutes. Immediate investigation required."
+          runbook_url: "https://bor-platform.com/runbooks/node-down"
+
+    - name: bor_application_alerts
+      rules:
+      - alert: ApplicationDown
+        expr: up{job=~"bor-frontend|bor-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: application
+        annotations:
+          summary: "{{ $labels.job }} is down"
+          description: "Application {{ $labels.job }} has been down for more than 1 minute."
+          runbook_url: "https://bor-platform.com/runbooks/app-down"
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) * 100 > 5
+        for: 3m
+        labels:
+          severity: critical
+          category: application
+        annotations:
+          summary: "High error rate on {{ $labels.job }}"
+          description: "Error rate is {{ $value }}%. Check application logs."
+          runbook_url: "https://bor-platform.com/runbooks/high-errors"
+
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: application
+        annotations:
+          summary: "High response time on {{ $labels.job }}"
+          description: "95th percentile response time is {{ $value }}s. Performance degradation detected."
+          runbook_url: "https://bor-platform.com/runbooks/high-latency"
+
+      - alert: DatabaseConnectionIssues
+        expr: increase(pg_stat_database_xact_rollback_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "High database transaction rollbacks"
+          description: "Database experiencing {{ $value }} rollbacks in 5 minutes. Check connection pool."
+          runbook_url: "https://bor-platform.com/runbooks/db-issues"
+
+      - alert: PodRestartingFrequently
+        expr: increase(kube_pod_container_status_restarts_total[10m]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          category: kubernetes
+        annotations:
+          summary: "Pod {{ $labels.pod }} restarting frequently"
+          description: "Pod has restarted {{ $value }} times in the last 10 minutes."
+          runbook_url: "https://bor-platform.com/runbooks/pod-restarts"
+
+      - alert: LowPodCount
+        expr: count by (deployment) (kube_deployment_spec_replicas) - count by (deployment) (kube_deployment_status_replicas_available) > 0
+        for: 2m
+        labels:
+          severity: critical
+          category: kubernetes
+        annotations:
+          summary: "Deployment {{ $labels.deployment }} has unavailable pods"
+          description: "Some pods in deployment are not available. Check pod status."
+          runbook_url: "https://bor-platform.com/runbooks/pod-unavailable"
+
+    - name: bor_business_alerts
+      rules:
+      - alert: LowUserEngagement
+        expr: rate(user_sessions_total[1h]) < 10
+        for: 15m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "Low user engagement detected"
+          description: "User session rate has dropped below normal levels."
+          runbook_url: "https://bor-platform.com/runbooks/low-engagement"
+
+      - alert: PaymentFailuresHigh
+        expr: rate(payment_failures_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          category: business
+        annotations:
+          summary: "High payment failure rate"
+          description: "Payment failure rate is {{ $value }}%. Revenue impact detected."
+          runbook_url: "https://bor-platform.com/runbooks/payment-failures"

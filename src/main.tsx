@@ -37,6 +37,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
+// Import Sentry for error tracking and performance monitoring
+import "@/lib/sentry";
+
+// Import performance monitoring and user journey tracking
+import "@/lib/performance";
+
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(

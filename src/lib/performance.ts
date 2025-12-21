@@ -1,5 +1,51 @@
-// Performance monitoring utility
+// Performance monitoring utility with distributed tracing
 import * as Sentry from "@sentry/react";
+// User journey tracking and distributed tracing
+let userJourney: Array<{event: string, timestamp: number, data?: any}> = [];
+
+const trackUserJourney = (event: string, data?: any) => {
+  userJourney.push({
+    event,
+    timestamp: Date.now(),
+    data
+  });
+
+  // Keep only last 100 events to avoid memory issues
+  if (userJourney.length > 100) {
+    userJourney = userJourney.slice(-100);
+  }
+
+  // Send to monitoring in production
+  if (import.meta.env.PROD) {
+    console.log(`[Journey] ${event}:`, data);
+  }
+};
+
+// Track page views and route changes
+if (typeof window !== 'undefined') {
+  let currentPath = window.location.pathname;
+
+  const trackPageView = () => {
+    trackUserJourney('page_view', {
+      path: window.location.pathname,
+      referrer: document.referrer,
+      userAgent: navigator.userAgent
+    });
+  };
+
+  // Initial page load
+  trackPageView();
+
+  // Listen for navigation changes
+  const originalPushState = window.history.pushState;
+  window.history.pushState = function(state, title, url) {
+    originalPushState.call(this, state, title, url);
+    if (url && typeof url === 'string' && url !== currentPath) {
+      currentPath = url;
+      trackPageView();
+    }
+  };
+}
 
 export const performanceMonitor = {
   start: (name: string) => {
@@ -41,13 +87,20 @@ export const performanceMonitor = {
   trackError: (error: Error, context?: Record<string, unknown>) => {
     console.error('[ERROR]', error);
     Sentry.captureException(error, {
-      tags: context,
+      extra: context,
     });
   },
 
   trackUserAction: (action: string, properties?: Record<string, unknown>) => {
-    // Sentry.metrics.increment(`user_action.${action}`, 1, {
-    //   tags: properties,
-    // });
+    trackUserJourney(`user_action_${action}`, properties);
+    // Additional tracking can be added here
+  },
+
+  getUserJourney: () => {
+    return [...userJourney];
+  },
+
+  clearUserJourney: () => {
+    userJourney = [];
   },
 };

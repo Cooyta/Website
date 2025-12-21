@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bor-config-dev
+  namespace: bor-platform-dev
+data:
+  NODE_ENV: "development"
+  PORT: "8081"
+  VITE_SUPABASE_URL: "https://dev-your-project.supabase.co"
+  VITE_SUPABASE_ANON_KEY: "your-dev-anon-key"
+  DATABASE_URL: "postgresql://user:password@postgres-dev:5432/bor_dev"
+  REDIS_URL: "redis://redis-dev:6379"
+  JWT_SECRET: "dev-jwt-secret-change-in-prod"
+  STRIPE_PUBLISHABLE_KEY: "pk_test_dev_key"
+  STRIPE_SECRET_KEY: "sk_test_dev_secret"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USER: "dev-alerts@bor-marketplace.com"
+  SMTP_PASS: "dev-app-password"
+  SENTRY_DSN: "your-dev-sentry-dsn"
+  GRAFANA_URL: "http://grafana-dev:3000"
+  PROMETHEUS_URL: "http://prometheus-dev:9090"

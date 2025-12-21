@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bor-frontend
+  namespace: bor-platform
+  labels:
+    app: bor-frontend
+spec:
+  selector:
+    app: bor-frontend
+  ports:
+  - port: 80
+    targetPort: 8081
+    protocol: TCP
+    name: http
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bor-backend
+  namespace: bor-platform
+  labels:
+    app: bor-backend
+spec:
+  selector:
+    app: bor-backend
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bor-postgres
+  namespace: bor-platform
+  labels:
+    app: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bor-redis
+  namespace: bor-platform
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+    protocol: TCP
+    name: redis
+  type: ClusterIP

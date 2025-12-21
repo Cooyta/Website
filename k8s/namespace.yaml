@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bor-platform
+  labels:
+    name: bor-platform
+    app: bor
