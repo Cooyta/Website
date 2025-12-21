@@ -49,14 +49,14 @@ export function RightSidebar() {
         {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
         <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsList className="grid w-full grid-cols-2 mb-2 flex-shrink-0">
               <TabsTrigger value="activity">Activity</TabsTrigger>
               <TabsTrigger value="mentions">Mentions</TabsTrigger>
             </TabsList>
 
             <TabsContent value="activity" className="h-full overflow-hidden flex flex-col">
               {/* Time Filters */}
-              <div className="flex gap-2 mb-4 flex-shrink-0">
+              <div className="flex gap-2 mb-2 flex-shrink-0">
                 {(['24h', '7d', '30d'] as const).map((timeframe) => (
                   <Button
                     key={timeframe}
@@ -100,7 +100,7 @@ export function RightSidebar() {
         {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
         <div className="h-[calc(50vh-32px)] p-4 flex flex-col overflow-hidden">
           <Tabs defaultValue="recent" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-3 mb-2">
+            <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
               <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
