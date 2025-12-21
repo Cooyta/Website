@@ -130,8 +130,8 @@ export function LeftSidebar() {
   }
 
   return (
-    <aside className="w-64 bg-background border-r p-4 flex flex-col h-full overflow-y-auto">
+    <div className="w-64 h-full bg-background border-r p-4 flex flex-col overflow-y-auto">
       {navContent}
-    </aside>
+    </div>
   );
 }

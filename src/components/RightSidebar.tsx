@@ -43,7 +43,7 @@ export function RightSidebar() {
   ];
 
   return (
-    <aside className="hidden lg:block w-80 border-l bg-background flex flex-col h-full overflow-hidden">
+    <div className="hidden lg:block w-80 border-l bg-background flex flex-col h-full overflow-hidden">
       <div className="flex flex-col h-full">
 
         {/* Top Panel (60%) - Activity Stream */}
@@ -158,6 +158,6 @@ export function RightSidebar() {
           </Button>
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
