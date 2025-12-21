@@ -407,7 +407,7 @@ export function RightSidebar() {
           {/* New Chat Button */}
           <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
             <DialogTrigger asChild>
-              <Button variant="default" size="sm" className="w-full">
+              <Button variant="default" size="sm" className="w-full mx-3">
                 <Plus className="h-4 w-4 mr-2" />
                 New Chat
               </Button>
