@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Search, Plus } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Search, Plus, ChevronDown } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -17,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   MessageSquare,
   Heart,
+  AtSign,
   UserPlus,
   Share,
   Clock,
@@ -277,24 +279,32 @@ export function RightSidebar() {
         <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
               <TabsList className="grid w-full grid-cols-1 mb-2 flex-shrink-0">
-                <TabsTrigger value="activity">Activity</TabsTrigger>
+                <div className="flex items-center justify-between w-full px-3">
+                  <TabsTrigger value="activity" className="flex-1 text-left data-[state=active]:bg-transparent data-[state=active]:shadow-none">
+                    Activity
+                  </TabsTrigger>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                        <ChevronDown className="h-3 w-3" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {(['24h', '7d', '30d'] as const).map((timeframe) => (
+                        <DropdownMenuItem
+                          key={timeframe}
+                          onClick={() => setActivityTimeframe(timeframe)}
+                          className={activityTimeframe === timeframe ? "bg-accent" : ""}
+                        >
+                          {timeframe}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </TabsList>
 
               <TabsContent value="activity" className="flex-1 overflow-hidden flex flex-col">
-              {/* Time Filters */}
-              <div className="flex gap-2 mb-2 flex-shrink-0">
-                {(['24h', '7d', '30d'] as const).map((timeframe) => (
-                  <Button
-                    key={timeframe}
-                    variant={activityTimeframe === timeframe ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setActivityTimeframe(timeframe)}
-                  >
-                    {timeframe}
-                  </Button>
-                ))}
-              </div>
-
               {/* Activity Stream with custom scrollbar - takes remaining space */}
               <div className="custom-scrollbar overflow-y-auto flex-1 space-y-3">
                 {loadingActivities ? (
@@ -397,7 +407,7 @@ export function RightSidebar() {
           {/* New Chat Button */}
           <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
             <DialogTrigger asChild>
-              <Button className="w-full px-4 py-2 mx-4 mb-4" size="sm">
+              <Button className="w-full px-3 py-2 mx-2 mb-4" size="sm">
                 <Plus className="h-4 w-4 mr-2" />
                 New Chat
               </Button>
