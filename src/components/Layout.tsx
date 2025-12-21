@@ -9,28 +9,28 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 
 export const Layout = ({ children }: { children: ReactNode }) => (
-  <div className="w-screen min-h-screen bg-background grid grid-cols-[auto_1fr_auto] grid-rows-[64px_1fr]">
+  <div className="w-screen h-screen bg-background grid grid-cols-[280px_1fr_320px] grid-rows-[64px_1fr] overflow-hidden">
     {/* Header spans full width */}
     <header className="col-span-3 row-span-1">
       <Header />
     </header>
 
-    {/* Left Sidebar - 25% width */}
-    <aside className="col-span-1 row-span-1 row-start-2">
+    {/* Left Sidebar - Fixed 280px width */}
+    <aside className="col-span-1 row-span-1 row-start-2 overflow-hidden">
       <LeftSidebar />
     </aside>
 
-    {/* Main Content - 50% width */}
-    <main className="col-span-1 row-span-1 row-start-2 p-6 overflow-auto">
-      <div className="max-w-4xl mx-auto">
+    {/* Main Content - Flexible width with proper constraints */}
+    <main className="col-span-1 row-span-1 row-start-2 p-6 overflow-auto min-h-0">
+      <div className="max-w-4xl mx-auto min-h-full">
         <Suspense fallback={<LoadingSpinner />}>
           {children}
         </Suspense>
       </div>
     </main>
 
-    {/* Right Sidebar - 25% width */}
-    <aside className="col-span-1 row-span-1 row-start-2">
+    {/* Right Sidebar - Fixed 320px width */}
+    <aside className="col-span-1 row-span-1 row-start-2 overflow-hidden">
       <RightSidebar />
     </aside>
 

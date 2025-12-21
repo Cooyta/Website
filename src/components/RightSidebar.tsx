@@ -271,7 +271,7 @@ export function RightSidebar() {
   };
 
   return (
-    <div className="hidden lg:block w-80 h-full border-l bg-background flex flex-col">
+    <div className="hidden lg:block h-full border-l bg-background flex flex-col">
       <div className="flex flex-col h-full">
 
         {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}

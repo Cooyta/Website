@@ -120,7 +120,7 @@ export function LeftSidebar() {
         <SheetTrigger asChild>
           {/* The trigger is in Header */}
         </SheetTrigger>
-        <SheetContent side="left" className="w-64 p-0">
+        <SheetContent side="left" className="w-72 p-0">
           <div className="p-4 h-full">
             {navContent}
           </div>
@@ -130,7 +130,7 @@ export function LeftSidebar() {
   }
 
   return (
-    <div className="w-72 h-full bg-background border-r p-4 flex flex-col custom-scrollbar">
+    <div className="h-full bg-background border-r p-4 flex flex-col custom-scrollbar">
       {navContent}
     </div>
   );
