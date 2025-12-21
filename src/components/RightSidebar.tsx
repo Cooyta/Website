@@ -43,20 +43,20 @@ export function RightSidebar() {
   ];
 
   return (
-    <div className="hidden lg:block w-80 border-l bg-background flex flex-col h-full overflow-hidden">
+    <div className="hidden lg:block w-80 border-l bg-background flex flex-col h-screen overflow-hidden">
       <div className="flex flex-col h-full">
 
-        {/* Top Panel (60%) - Activity Stream */}
-        <div className="flex-1 p-4 border-b">
-          <Tabs defaultValue="activity" className="h-full">
+        {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
+        <div className="h-2/3 p-4 border-b flex flex-col">
+          <Tabs defaultValue="activity" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="activity">Activity</TabsTrigger>
               <TabsTrigger value="mentions">Mentions</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="activity" className="space-y-4">
+            <TabsContent value="activity" className="flex-1 overflow-hidden">
               {/* Time Filters */}
-              <div className="flex gap-2">
+              <div className="flex gap-2 mb-4">
                 {(['24h', '7d', '30d'] as const).map((timeframe) => (
                   <Button
                     key={timeframe}
@@ -69,8 +69,8 @@ export function RightSidebar() {
                 ))}
               </div>
 
-              {/* Activity Stream */}
-              <div className="space-y-3 flex-1 overflow-y-auto min-h-0">
+              {/* Activity Stream with scrollbar */}
+              <div className="overflow-y-auto flex-1 min-h-0 space-y-3">
                 {mockActivities.map((activity) => {
                   const Icon = activity.icon;
                   return (
@@ -97,16 +97,16 @@ export function RightSidebar() {
           </Tabs>
         </div>
 
-        {/* Bottom Panel (40%) - Chat Interface */}
-        <div className="flex-1 p-4">
-          <Tabs defaultValue="recent" className="h-full">
+        {/* Bottom Panel (Chat Interface) - Fixed height with scrollbar */}
+        <div className="h-1/3 p-4 flex flex-col">
+          <Tabs defaultValue="recent" className="flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
               <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
               <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="recent" className="space-y-2 flex-1 overflow-y-auto min-h-0">
+            <TabsContent value="recent" className="flex-1 overflow-y-auto min-h-0 space-y-2">
               {mockChats.map((chat) => (
                 <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
                   <div className="relative">
@@ -136,14 +136,14 @@ export function RightSidebar() {
               ))}
             </TabsContent>
 
-            <TabsContent value="online" className="space-y-2 flex-1 overflow-y-auto min-h-0">
+            <TabsContent value="online" className="flex-1 overflow-y-auto min-h-0">
               <div className="text-center text-muted-foreground py-8">
                 <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">3 friends online</p>
               </div>
             </TabsContent>
 
-            <TabsContent value="groups" className="space-y-2 flex-1 overflow-y-auto min-h-0">
+            <TabsContent value="groups" className="flex-1 overflow-y-auto min-h-0">
               <div className="text-center text-muted-foreground py-8">
                 <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">Join group chats</p>

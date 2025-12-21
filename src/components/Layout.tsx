@@ -24,10 +24,12 @@ export const Layout = ({ children }: { children: ReactNode }) => (
 
     {/* Main Content - with left and right margins for sidebar space */}
     <main className="ml-64 mr-80 pt-16 min-h-screen p-6 overflow-auto">
-      <div className="max-w-7xl mx-auto">
-        <Suspense fallback={<LoadingSpinner />}>
-          {children}
-        </Suspense>
+      <div className="max-w-7xl mx-auto flex justify-center">
+        <div className="w-full max-w-4xl">
+          <Suspense fallback={<LoadingSpinner />}>
+            {children}
+          </Suspense>
+        </div>
       </div>
     </main>
 
