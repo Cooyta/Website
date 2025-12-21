@@ -17,6 +17,9 @@ interface LikesContextType {
   loading: boolean;
   toggleLike: (opts: { postId?: string; productId?: string }) => Promise<void>;
   refresh: () => Promise<void>;
+  isLiked: (opts: { postId?: string; productId?: string }) => boolean;
+  addComment: (postId: string, content: string) => Promise<void>;
+  addReview: (productId: string, rating: number, content: string) => Promise<void>;
 }
 
 const LikesContext = createContext<LikesContextType | undefined>(undefined);
@@ -67,6 +70,34 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     await loadLikes();
   };
 
+  const isLiked = ({ postId, productId }: { postId?: string; productId?: string }) => {
+    const matchField = postId ? "post_id" : "product_id";
+    const matchValue = postId ?? productId;
+
+    return likes.some((l) => (l as unknown)[matchField] === matchValue);
+  };
+
+  const addComment = async (postId: string, content: string) => {
+    if (!profile) return;
+
+    await supabase.from("post_comments").insert({
+      post_id: postId,
+      user_id: profile.id,
+      content: content,
+    });
+  };
+
+  const addReview = async (productId: string, rating: number, content: string) => {
+    if (!profile) return;
+
+    await supabase.from("reviews").insert({
+      product_id: productId,
+      user_id: profile.id,
+      rating: rating,
+      content: content,
+    });
+  };
+
   useEffect(() => {
     loadLikes();
   }, [profile]);
@@ -95,6 +126,9 @@ export function LikesProvider({ children }: { children: ReactNode }) {
         loading,
         toggleLike,
         refresh: loadLikes,
+        isLiked,
+        addComment,
+        addReview,
       }}
     >
       {children}

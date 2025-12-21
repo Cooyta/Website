@@ -3,15 +3,22 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
+import type { Json } from "@/supabase/types";
 
 interface Notification {
   id: string;
   user_id: string;
   title: string;
-  message: string;
+  description?: string | null;
   type?: string;
-  created_at: string;
-  read: boolean;
+  created_at: string | null;
+  is_read?: boolean | null;
+  read?: boolean;
+  link?: string | null;
+  metadata?: Json | null;
+  priority?: string | null;
+  expires_at?: string | null;
+  updated_at?: string | null;
 }
 
 interface NotificationsContextType {
@@ -19,6 +26,11 @@ interface NotificationsContextType {
   loading: boolean;
   markAsRead: (id: string) => Promise<void>;
   refresh: () => Promise<void>;
+  unreadCount: number;
+  markAllAsRead: () => Promise<void>;
+  refreshNotifications: () => Promise<void>;
+  addOrderNotification: (orderId: string, message: string) => Promise<void>;
+  addCommentNotification: (postId: string, commentId: string, userId: string) => Promise<void>;
 }
 
 const NotificationsContext = createContext<NotificationsContextType | undefined>(undefined);
@@ -51,9 +63,45 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   };
 
   const markAsRead = async (id: string) => {
-    await supabase.from("notifications").update({ read: true }).eq("id", id);
+    await supabase.from("notifications").update({ is_read: true }).eq("id", id);
     await loadNotifications();
   };
+
+  const markAllAsRead = async () => {
+    if (!profile) return;
+    await supabase.from("notifications").update({ is_read: true }).eq("user_id", profile.id);
+    await loadNotifications();
+  };
+
+  const refreshNotifications = loadNotifications;
+
+  const addOrderNotification = async (orderId: string, message: string) => {
+    if (!profile) return;
+
+    await supabase.from("notifications").insert({
+      user_id: profile.id,
+      title: "New Order",
+      description: message,
+      type: "order",
+      is_read: false,
+    });
+    await loadNotifications();
+  };
+
+  const addCommentNotification = async (postId: string, commentId: string, userId: string) => {
+    if (!profile || userId === profile.id) return;
+
+    await supabase.from("notifications").insert({
+      user_id: userId,
+      title: "New Comment",
+      description: `Someone commented on your post`,
+      type: "comment",
+      is_read: false,
+    });
+    await loadNotifications();
+  };
+
+  const unreadCount = notifications.filter(n => !n.is_read && !n.read).length;
 
   useEffect(() => {
     loadNotifications();
@@ -85,6 +133,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         loading,
         markAsRead,
         refresh: loadNotifications,
+        unreadCount,
+        markAllAsRead,
+        refreshNotifications,
+        addOrderNotification,
+        addCommentNotification,
       }}
     >
       {children}

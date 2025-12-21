@@ -16,6 +16,9 @@ interface WishlistContextType {
   loading: boolean;
   toggleWishlist: (productId: string) => Promise<void>;
   refresh: () => Promise<void>;
+  addToWishlist: (productId: string) => Promise<void>;
+  removeFromWishlist: (productId: string) => Promise<void>;
+  isInWishlist: (productId: string) => boolean;
 }
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
@@ -63,6 +66,34 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     await loadWishlist();
   };
 
+  const addToWishlist = async (productId: string) => {
+    if (!profile) return;
+
+    const existing = items.find((i) => i.product_id === productId);
+    if (existing) return;
+
+    await supabase.from("wishlist").insert({
+      user_id: profile.id,
+      product_id: productId,
+    });
+
+    await loadWishlist();
+  };
+
+  const removeFromWishlist = async (productId: string) => {
+    if (!profile) return;
+
+    const existing = items.find((i) => i.product_id === productId);
+    if (!existing) return;
+
+    await supabase.from("wishlist").delete().eq("id", existing.id);
+    await loadWishlist();
+  };
+
+  const isInWishlist = (productId: string) => {
+    return items.some((i) => i.product_id === productId);
+  };
+
   useEffect(() => {
     loadWishlist();
   }, [profile]);
@@ -91,6 +122,9 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         loading,
         toggleWishlist,
         refresh: loadWishlist,
+        addToWishlist,
+        removeFromWishlist,
+        isInWishlist,
       }}
     >
       {children}

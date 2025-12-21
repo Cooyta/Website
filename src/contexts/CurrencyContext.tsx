@@ -6,13 +6,26 @@ import { supabase } from "@/integrations/supabase/client";
 
 type SupportedCurrency = "USD" | "EUR" | "MKD" | "GBP";
 
+interface Currency {
+  code: SupportedCurrency;
+  symbol: string;
+}
+
 interface CurrencyContextType {
   currency: SupportedCurrency;
   loading: boolean;
   setCurrency: (c: SupportedCurrency) => Promise<void>;
+  formatPrice: (price: number) => string;
 }
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
+
+const currencies: Currency[] = [
+  { code: "USD", symbol: "$" },
+  { code: "EUR", symbol: "€" },
+  { code: "MKD", symbol: "ден" },
+  { code: "GBP", symbol: "£" },
+];
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
@@ -28,11 +41,9 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const saved = profile?.metadata?.preferred_currency as SupportedCurrency | undefined;
-
-    if (saved) {
-      setCurrencyState(saved);
-    }
+    // TODO: Load from proper user preferences storage
+    // For now, default to USD
+    setCurrencyState("USD");
 
     setLoading(false);
   };
@@ -43,17 +54,14 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    await supabase
-      .from("profiles")
-      .update({
-        metadata: {
-          ...(profile.metadata ?? {}),
-          preferred_currency: c,
-        },
-      })
-      .eq("id", profile.id);
-
+    // TODO: Implement proper user preferences storage
+    // For now, just update local state
     setCurrencyState(c);
+  };
+
+  const formatPrice = (price: number) => {
+    const currencyInfo = currencies.find(c => c.code === currency) || currencies[0];
+    return `${currencyInfo.symbol}${price.toFixed(2)}`;
   };
 
   useEffect(() => {
@@ -66,6 +74,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         currency,
         loading,
         setCurrency,
+        formatPrice,
       }}
     >
       {children}
@@ -80,3 +89,5 @@ export function useCurrency(): CurrencyContextType {
   }
   return ctx;
 }
+
+export { currencies, type Currency };

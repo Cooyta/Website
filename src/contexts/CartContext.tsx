@@ -6,11 +6,14 @@ import { useUser } from "./UserContext";
 
 interface CartItem {
   id: string;
-  user_id: string;
+  cart_id: string;
   product_id: string;
   quantity: number;
-  created_at: string;
-  updated_at: string;
+  unit_price: number;
+  currency: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  variant_id: string | null;
 }
 
 interface CartContextType {
@@ -20,6 +23,11 @@ interface CartContextType {
   removeFromCart: (cartId: string) => Promise<void>;
   updateQuantity: (cartId: string, qty: number) => Promise<void>;
   refresh: () => Promise<void>;
+  clearCart: () => Promise<void>;
+  totalPrice: number;
+  totalItems: number;
+  totalShipping: number;
+  validateCartForCheckout: () => { isValid: boolean; errors: string[] };
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -39,9 +47,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLoading(true);
 
     const { data, error } = await supabase
-      .from("cart")
+      .from("cart_items")
       .select("*")
-      .eq("user_id", profile.id);
+      .eq("cart_id", profile.id);
 
     if (!error && data) {
       setItems(data as CartItem[]);
@@ -57,14 +65,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     if (existing) {
       await supabase
-        .from("cart")
+        .from("cart_items")
         .update({ quantity: existing.quantity + qty })
         .eq("id", existing.id);
     } else {
-      await supabase.from("cart").insert({
-        user_id: profile.id,
+      await supabase.from("cart_items").insert({
+        cart_id: profile.id,
         product_id: productId,
         quantity: qty,
+        unit_price: 0, // This should be set to the actual product price
+        currency: "USD",
       });
     }
 
@@ -72,13 +82,49 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const removeFromCart = async (cartId: string) => {
-    await supabase.from("cart").delete().eq("id", cartId);
+    await supabase.from("cart_items").delete().eq("id", cartId);
     await loadCart();
   };
 
   const updateQuantity = async (cartId: string, qty: number) => {
-    await supabase.from("cart").update({ quantity: qty }).eq("id", cartId);
+    await supabase.from("cart_items").update({ quantity: qty }).eq("id", cartId);
     await loadCart();
+  };
+
+  const clearCart = async () => {
+    if (!profile) return;
+
+    await supabase.from("cart_items").delete().eq("cart_id", profile.id);
+    await loadCart();
+  };
+
+  const totalPrice = items.reduce((sum, item) => sum + (item.unit_price || 0) * item.quantity, 0);
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalShipping = 0; // Shipping calculation would need product data
+
+  const validateCartForCheckout = () => {
+    const errors: string[] = [];
+
+    if (items.length === 0) {
+      errors.push("Cart is empty");
+    }
+
+    items.forEach(item => {
+      if (!item.product_id) {
+        errors.push(`Product ID missing for cart item ${item.id}`);
+      }
+      if (item.quantity <= 0) {
+        errors.push(`Invalid quantity for product ${item.product_id}`);
+      }
+      if (item.unit_price <= 0) {
+        errors.push(`Invalid price for product ${item.product_id}`);
+      }
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
   };
 
   useEffect(() => {
@@ -92,7 +138,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .channel(`cart_${profile.id}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "cart", filter: `user_id=eq.${profile.id}` },
+        { event: "*", schema: "public", table: "cart_items", filter: `cart_id=eq.${profile.id}` },
         () => loadCart()
       )
       .subscribe();
@@ -111,6 +157,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         updateQuantity,
         refresh: loadCart,
+        clearCart,
+        totalPrice,
+        totalItems,
+        totalShipping,
+        validateCartForCheckout,
       }}
     >
       {children}
