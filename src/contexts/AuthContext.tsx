@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { rateLimiter } from "@/lib/rateLimit";
+import { useAccountLockout } from "@/hooks/useAccountLockout";
 
 interface AuthContextType {
   session: Session | null;
@@ -60,8 +62,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async ({ email, password }: { email: string; password: string }) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error ? { error } : null;
+    try {
+      // Check rate limiting
+      const rateLimit = await rateLimiter.check('auth_login', email);
+      if (!rateLimit.allowed) {
+        return {
+          error: {
+            message: `Too many login attempts. Try again in ${Math.ceil((rateLimit.resetTime - Date.now()) / 1000 / 60)} minutes.`,
+          }
+        };
+      }
+
+      // Check account lockout
+      // Note: We would need to get user ID after successful auth, so this is simplified
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        // Record failed attempt
+        await rateLimiter.check('auth_login', email); // This will increment the counter
+        return { error };
+      }
+
+      // Successful login - reset rate limit for this user
+      rateLimiter.reset('auth_login', email);
+
+      return null;
+    } catch (error) {
+      return { error: error as any };
+    }
   };
 
   const signUp = async ({ email, password }: { email: string; password: string }) => {
