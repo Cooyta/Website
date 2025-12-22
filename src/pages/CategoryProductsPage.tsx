@@ -69,11 +69,12 @@ export default function CategoryProductsPage() {
         setError(null);
 
         // Use ltree path matching for hierarchical queries
+        // Convert LTREE to text and use LIKE for pattern matching
         const { data, error } = await supabase
           .from("products")
           .select("*")
           .eq("status", "active")
-          .or(`category_path.eq.${categoryPath},category_path.like.${categoryPath}.%`)
+          .or(`text(category_path) LIKE '${categoryPath}%', text(category_path) = '${categoryPath}'`)
           .order("created_at", { ascending: false });
 
         if (error) {
