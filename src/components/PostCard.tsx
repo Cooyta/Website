@@ -24,24 +24,24 @@ export interface Post {
   description?: string;
   image_urls?: string[];
   video_url?: string;
-  price?: number;
-  sale_type?: 'fixed_price' | 'auction' | 'representation' | 'service';
-  auction_end_date?: string;
-  current_bid?: number;
-  min_bid?: number;
-  is_available?: boolean;
-  stock_quantity?: number;
+  price?: number | null;
+  sale_type?: 'fixed_price' | 'auction' | 'representation' | 'service' | null;
+  auction_end_date?: string | null;
+  current_bid?: number | null;
+  min_bid?: number | null;
+  is_available?: boolean | null;
+  stock_quantity?: number | null;
   tags?: string[];
   category_path?: string[];
-  material?: string;
-  condition?: 'new' | 'used' | 'refurbished' | 'like_new';
-  shipping_cost?: number;
-  estimated_delivery?: string;
+  material?: string | null;
+  condition?: 'new' | 'used' | 'refurbished' | 'like_new' | null;
+  shipping_cost?: number | null;
+  estimated_delivery?: string | null;
   likes_count: number;
   comments_count: number;
   taggedProducts?: { id: string; product_id: string; products: { title: string; price: number; images: string[] } }[];
   shares_count: number;
-  created_at: string;
+  created_at: string | null;
   is_liked?: boolean;
 }
 

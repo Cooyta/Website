@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, MessageSquare, Users, TrendingUp, Store, Package, Heart, ShoppingCart } from 'lucide-react';
+import { Plus, MessageSquare, Users, TrendingUp, Store, Package, Heart, ShoppingCart, User } from 'lucide-react';
 
 export function LeftSidebar() {
   const { user } = useAuth();
@@ -61,30 +61,32 @@ export function LeftSidebar() {
       {/* Main Navigation */}
       <nav className="flex flex-col gap-1 mb-4">
         {navItems.map(({ to, label, icon: Icon }) => (
-          <Link
+          <Button
             key={to}
-            to={to}
-            className={`flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors ${
-              location.pathname === to ? 'bg-accent text-primary font-semibold' : ''
-            }`}
+            asChild
+            variant={location.pathname === to ? "default" : "ghost"}
+            className="justify-start h-auto py-2 px-3"
           >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
-          </Link>
+            <Link to={to}>
+              <Icon className="h-4 w-4" />
+              <span>{label}</span>
+            </Link>
+          </Button>
         ))}
 
         {user && (
-          <Link
-            to="/account"
-            className={`flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors ${
-              location.pathname === '/account' ? 'bg-accent text-primary font-semibold' : ''
-            }`}
+          <Button
+            asChild
+            variant={location.pathname === '/account' ? "default" : "ghost"}
+            className="justify-start h-auto py-2 px-3"
           >
-            <div className="h-4 w-4 rounded-full bg-muted flex items-center justify-center text-xs">
-              {profile?.full_name?.[0] || profile?.username?.[0] || "U"}
-            </div>
-            <span>Account</span>
-          </Link>
+            <Link to="/account">
+              <div className="h-4 w-4 rounded-full bg-muted flex items-center justify-center text-xs">
+                {profile?.full_name?.[0] || profile?.username?.[0] || "U"}
+              </div>
+              <span>Account</span>
+            </Link>
+          </Button>
         )}
       </nav>
 
