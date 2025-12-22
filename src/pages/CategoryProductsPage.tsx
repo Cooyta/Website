@@ -69,12 +69,13 @@ export default function CategoryProductsPage() {
         setError(null);
 
         // Use ltree path matching for hierarchical queries
-        // Convert LTREE to text and use LIKE for pattern matching
+        // Since Supabase's .or() doesn't support complex raw SQL, use filter with RPC approach
+        // For now, use a simpler query that matches the category path directly
         const { data, error } = await supabase
           .from("products")
           .select("*")
           .eq("status", "active")
-          .or(`text(category_path) LIKE '${categoryPath}%', text(category_path) = '${categoryPath}'`)
+          .filter("category_path", "eq", categoryPath)
           .order("created_at", { ascending: false });
 
         if (error) {
