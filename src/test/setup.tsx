@@ -2,6 +2,7 @@ import React from 'react'
 import { expect, afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import * as matchers from '@testing-library/jest-dom/matchers'
+import MockIcon from './MockIcon'
 
 // extends Vitest's expect method with methods from react-testing-library
 expect.extend(matchers)
@@ -22,9 +23,6 @@ vi.mock('*.svg', () => ({ default: 'mocked-image' }))
 vi.mock('*.ico', () => ({ default: 'mocked-image' }))
 
 // Mock lucide-react icons
-const MockIcon = ({ className, ...props }: { className?: string; [key: string]: unknown }) =>
-  React.createElement('div', { className, ...props }, 'MockedIcon');
-
 vi.mock('lucide-react', () => ({
   Package: MockIcon,
   Search: MockIcon,
