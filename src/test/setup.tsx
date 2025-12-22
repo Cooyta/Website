@@ -22,7 +22,7 @@ vi.mock('*.svg', () => ({ default: 'mocked-image' }))
 vi.mock('*.ico', () => ({ default: 'mocked-image' }))
 
 // Mock lucide-react icons
-const MockIcon = ({ className, ...props }: { className?: string; [key: string]: any }) =>
+const MockIcon = ({ className, ...props }: { className?: string; [key: string]: unknown }) =>
   React.createElement('div', { className, ...props }, 'MockedIcon');
 
 vi.mock('lucide-react', () => ({
@@ -45,7 +45,7 @@ vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'mock-anon-key')
 
 // Mock Supabase client
 const createMockQueryBuilder = (table: string) => {
-  let mockData: any[] = [];
+  let mockData: Record<string, unknown>[] = [];
   if (table === 'categories') {
     mockData = [{ path: 'art_crafts', level: 1 }];
   } else if (table === 'products') {
@@ -76,7 +76,7 @@ const createMockQueryBuilder = (table: string) => {
     limit: vi.fn(() => builder),
     order: vi.fn(() => builder),
     single: vi.fn(() => Promise.resolve(result)),
-    then: (resolve: (value: any) => any) => resolve(result),
+    then: (resolve: (value: unknown) => unknown) => resolve(result),
   };
   return builder;
 };
