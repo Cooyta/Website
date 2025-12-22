@@ -22,13 +22,21 @@ vi.mock('*.svg', () => ({ default: 'mocked-image' }))
 vi.mock('*.ico', () => ({ default: 'mocked-image' }))
 
 // Mock lucide-react icons
+const MockIcon = ({ className, ...props }: { className?: string; [key: string]: any }) =>
+  React.createElement('div', { className, ...props }, 'MockedIcon');
+
 vi.mock('lucide-react', () => ({
-  Package: () => 'MockedIcon',
-  Search: () => 'MockedIcon',
-  RefreshCw: () => 'MockedIcon',
-  Home: () => 'MockedIcon',
-  Loader2: () => 'MockedIcon',
-  default: () => 'MockedIcon'
+  Package: MockIcon,
+  Search: MockIcon,
+  RefreshCw: MockIcon,
+  Home: MockIcon,
+  Loader2: MockIcon,
+  ShoppingCart: MockIcon,
+  User: MockIcon,
+  Bell: MockIcon,
+  Settings: MockIcon,
+  LogOut: MockIcon,
+  default: MockIcon
 }))
 
 // Mock environment variables that might be used in tests
@@ -36,8 +44,8 @@ vi.stubEnv('VITE_SUPABASE_URL', 'https://mock.supabase.co')
 vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'mock-anon-key')
 
 // Mock Supabase client
-const createMockQueryBuilder = (table) => {
-  let mockData = [];
+const createMockQueryBuilder = (table: string) => {
+  let mockData: any[] = [];
   if (table === 'categories') {
     mockData = [{ path: 'art_crafts', level: 1 }];
   } else if (table === 'products') {
@@ -68,7 +76,7 @@ const createMockQueryBuilder = (table) => {
     limit: vi.fn(() => builder),
     order: vi.fn(() => builder),
     single: vi.fn(() => Promise.resolve(result)),
-    then: (resolve) => resolve(result),
+    then: (resolve: (value: any) => any) => resolve(result),
   };
   return builder;
 };
