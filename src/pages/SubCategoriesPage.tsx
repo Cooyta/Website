@@ -4,7 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { useCategoryByPath, useCategoryChildren, getCategoryPathFromSlugs } from "@/hooks/useCategories";
 import { ChevronRight, ArrowLeft, Grid3x3 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 
 export default function SubCategoriesPage() {
@@ -20,6 +20,8 @@ export default function SubCategoriesPage() {
   const { children: subcategories, loading: subsLoading, error: subsError } = useCategoryChildren(
     selectedCategory?.id || null
   );
+
+
 
   if (categoryLoading || subsLoading) return (
     <div className="max-w-7xl mx-auto p-8">
@@ -115,9 +117,7 @@ export default function SubCategoriesPage() {
         {selectedCategory.description && (
           <p className="text-xl text-muted-foreground mb-6">{selectedCategory.description}</p>
         )}
-        <Badge variant="outline" className="text-sm">
-          {subcategories.length} subcategories available
-        </Badge>
+
       </div>
 
       {/* Subcategories Grid */}
@@ -147,50 +147,22 @@ function SubCategoryCard({
   subcategory: { id: string; name: string; slug: string; description?: string };
   parentCategory: { path: string; slug: string }
 }) {
-  const { children: segments } = useCategoryChildren(subcategory.id);
   const subPath = `${parentCategory.path}.${subcategory.slug}`;
   const subUrl = `/categories/${subPath.replace(/\./g, '/')}`;
 
   return (
     <Card className="hover:shadow-lg transition-all duration-200 group cursor-pointer h-full">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl group-hover:text-primary transition-colors">
-            <Link to={subUrl} className="flex items-center gap-2">
-              {subcategory.name}
-              <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </Link>
-          </CardTitle>
-          <Badge variant="secondary" className="text-xs">
-            {segments.length} segments
-          </Badge>
-        </div>
+        <CardTitle className="text-xl group-hover:text-primary transition-colors">
+          <Link to={subUrl} className="flex items-center gap-2">
+            {subcategory.name}
+            <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </Link>
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex-1">
         {subcategory.description && (
-          <CardDescription className="mb-4">{subcategory.description}</CardDescription>
-        )}
-
-        {segments.length > 0 && (
-          <div className="space-y-2">
-            <h4 className="text-sm font-medium text-muted-foreground">Available Segments:</h4>
-            <div className="flex flex-wrap gap-1">
-              {segments.slice(0, 2).map((segment) => (
-                <Link
-                  key={segment.id}
-                  to={`/categories/${subPath.replace(/\./g, '/')}/${segment.slug}`}
-                  className="text-xs bg-muted hover:bg-muted/80 px-2 py-1 rounded-md transition-colors"
-                >
-                  {segment.name}
-                </Link>
-              ))}
-              {segments.length > 2 && (
-                <span className="text-xs text-muted-foreground px-2 py-1">
-                  +{segments.length - 2} more
-                </span>
-              )}
-            </div>
-          </div>
+          <CardDescription>{subcategory.description}</CardDescription>
         )}
       </CardContent>
     </Card>

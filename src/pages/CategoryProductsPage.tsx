@@ -131,27 +131,7 @@ export default function CategoryProductsPage() {
         <p className="text-muted-foreground mb-8">{selectedCategory.description}</p>
       )}
 
-      {/* Subcategories navigation */}
-      {subcategories.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">Subcategories</h2>
-          <div className="flex flex-wrap gap-2">
-            {subcategories.map((sub) => {
-              const subPath = `${selectedCategory.path}.${sub.slug}`;
-              const subUrl = `/categories/${subPath.replace(/\./g, '/')}`;
-              return (
-                <Link
-                  key={sub.id}
-                  to={subUrl}
-                  className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"
-                >
-                  {sub.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+
 
       {/* Products */}
       {loadingProducts ? (
