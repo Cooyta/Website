@@ -31,6 +31,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { ViewedItemsProvider } from "@/contexts/ViewedItemsContext";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Optional SupabaseProvider (recommended if you want wrapper later)
@@ -41,11 +42,34 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "@/lib/sentry";
 
 // Import performance monitoring and user journey tracking
-import "@/lib/performance";
+import { performanceMonitor } from "@/lib/performance";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
+      retry: (failureCount, error) => {
+        // Don't retry on 4xx errors
+        if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
+          if (error.status >= 400 && error.status < 500) {
+            return false;
+          }
+        }
+        return failureCount < 3;
+      },
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
 
-createRoot(document.getElementById("root")!).render(
+const root = createRoot(document.getElementById("root")!);
+
+root.render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
@@ -60,6 +84,7 @@ createRoot(document.getElementById("root")!).render(
                          <CartProvider>
                            <WishlistProvider>
                              <ViewedItemsProvider>
+                               <SubscriptionProvider>
                                   <SidebarProvider>
                                     <Suspense fallback={
                                       <div className="flex items-center justify-center min-h-screen">
@@ -69,6 +94,7 @@ createRoot(document.getElementById("root")!).render(
                                       <RouterProvider router={router} />
                                     </Suspense>
                                   </SidebarProvider>
+                               </SubscriptionProvider>
                              </ViewedItemsProvider>
                            </WishlistProvider>
                          </CartProvider>
@@ -80,7 +106,10 @@ createRoot(document.getElementById("root")!).render(
              </ResolutionProvider>
            </ThemeProvider>
          </TooltipProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
-  </StrictMode>
-);
+       </QueryClientProvider>
+     </ErrorBoundary>
+   </StrictMode>
+ );
+
+// Initialize performance monitoring after render
+performanceMonitor.initWebVitals();

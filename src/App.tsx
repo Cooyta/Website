@@ -54,6 +54,9 @@ const AdminAuth = lazy(() => import("./pages/AdminAuth"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
 
+// Pricing page
+const Pricing = lazy(() => import("./pages/Pricing"));
+
 // Auth pages
 const Auth = lazy(() => import("./pages/Auth"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
@@ -349,6 +352,16 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <ServiceRequests />
+      </Layout>
+    ),
+  },
+
+  // Pricing page
+  {
+    path: "/pricing",
+    element: (
+      <Layout>
+        <Pricing />
       </Layout>
     ),
   },

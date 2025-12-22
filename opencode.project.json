@@ -47,6 +47,19 @@
     "seller": "src/pages/SellerProfile.tsx",
     "product": "src/pages/ProductDetail.tsx"
   },
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "ctx7sk-9a13dd32-988d-4ba2-9b52-a820e3d64ef7"
+      },
+      "enabled": true
+    }
+  },
+  "autoInvokeRules": [
+    "Always use context7 when I need code generation, setup or configuration steps, or library/API documentation. This means you should automatically use the Context7 MCP tools to resolve library id and get library docs without me having to explicitly ask."
+  ],
   "tasks": {
     "auth": {
       "description": "Build full login/signup/reset/change password system connected to Supabase",

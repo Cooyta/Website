@@ -1,8 +1,8 @@
-# FINDORA PLATFORM - COMPREHENSIVE PROJECT DOCUMENTATION
+# BOR PLATFORM - COMPREHENSIVE PROJECT DOCUMENTATION
 
 ## EXECUTIVE SUMMARY
 
-Findora is a sophisticated social-commerce platform that seamlessly integrates social media functionality with e-commerce capabilities. The platform serves as a hybrid marketplace where users can discover products, connect with sellers, participate in auctions, engage in social interactions, and conduct business transactions. Built with modern web technologies, Findora combines the community-building aspects of social networks with the transactional capabilities of online marketplaces.
+Bor is a sophisticated social-commerce platform that seamlessly integrates social media functionality with e-commerce capabilities. The platform serves as a hybrid marketplace where users can discover products, connect with sellers, participate in auctions, engage in social interactions, and conduct business transactions. Built with modern web technologies, Bor combines the community-building aspects of social networks with the transactional capabilities of online marketplaces.
 
 **Current Status**: Fully functional social-commerce platform with 6 major systems implemented and 10 advanced systems planned for completion.
 
@@ -979,4 +979,4 @@ Order Tracking → Delivery → Review Submission → Social Sharing
 7. Create API documentation
 8. Perform final review and testing
 
-This documentation provides complete context for seamless continuation of the Findora platform development. All technical details, architectural decisions, and implementation plans are documented to ensure no knowledge gaps for future development sessions.
+This documentation provides complete context for seamless continuation of the Bor platform development. All technical details, architectural decisions, and implementation plans are documented to ensure no knowledge gaps for future development sessions.

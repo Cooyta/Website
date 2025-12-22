@@ -76,7 +76,7 @@ export const AIRecommendations: React.FC<AIRecommendationsProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [userId, limit]);
+  }, [limit]);
 
   useEffect(() => {
     fetchRecommendations();

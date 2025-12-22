@@ -19,17 +19,39 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    sourcemap: false, // Reduce bundle size in production
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
     rollupOptions: {
       output: {
         manualChunks: {
-          // Separate analytics components with recharts
+          // Core React libraries
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          // UI libraries
+          'ui-vendor': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select', '@radix-ui/react-tabs'],
+          // State management
+          'query-vendor': ['@tanstack/react-query'],
+          // Supabase
+          'supabase-vendor': ['@supabase/supabase-js'],
+          // Analytics components with recharts
           analytics: ['recharts'],
-          // Separate payment components
+          // Payment components
           payments: ['@stripe/react-stripe-js', '@stripe/stripe-js'],
-          // Separate date picker
+          // Date picker
           datepicker: ['react-day-picker'],
-          // Separate QR code generation
+          // QR code generation
           qrcode: ['qrcode'],
+          // Icons
+          icons: ['lucide-react'],
+          // Form handling
+          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          // Utilities
+          utils: ['clsx', 'tailwind-merge', 'date-fns', 'i18next'],
         },
       },
     },

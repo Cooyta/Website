@@ -113,7 +113,7 @@ export function useRootCategories(): UseCategoriesResult {
   const { categories, loading, error, refresh } = useCategories();
 
   const rootCategories = useMemo(() => {
-    return categories.filter(c => c.level === 0);
+    return categories.filter(c => c.level === 1 && !c.parent_id);
   }, [categories]);
 
   return { categories: rootCategories, loading, error, refresh };
@@ -292,7 +292,6 @@ export function useCategoryPath(categoryId: string | null): UseCategoryPathResul
 
         if (data) {
           const typedData = data as { path: string };
-           CATEGORY_CACHE[cacheKey] = [{ path: typedData.path } as { path: string }];
           setPath(typedData.path);
         }
       } catch (err) {
@@ -341,7 +340,7 @@ export function useCategoryLevelsFromPath(path: string | null) {
       currentPath = currentPath ? `${currentPath}.${slugs[i]}` : slugs[i];
       const category = categories.find(c => c.path === currentPath);
       if (category) {
-        result[`level${i + 1}`] = category;
+        result[`level${i + 1}` as keyof typeof result] = category;
       }
     }
 

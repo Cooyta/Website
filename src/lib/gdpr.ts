@@ -1,14 +1,24 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/supabase/types';
+
+type Profile = Database['public']['Tables']['profiles']['Row'];
+type Order = Database['public']['Tables']['orders']['Row'];
+type Product = Database['public']['Tables']['products']['Row'];
+type Post = Database['public']['Tables']['posts']['Row'];
+type UserInteraction = Database['public']['Tables']['user_interactions']['Row'];
+type SecurityLog = Database['public']['Tables']['security_audit_log']['Row'];
+type UserPreference = Database['public']['Tables']['user_preferences']['Row'];
+type AuditLog = Database['public']['Tables']['admin_actions']['Row'];
 
 export interface UserDataExport {
-  profile: any;
-  orders: any[];
-  products: any[];
-  posts: any[];
-  interactions: any[];
-  securityLogs: any[];
-  preferences: any;
-  auditLogs: any[];
+  profile: Profile | null;
+  orders: Order[];
+  products: Product[];
+  posts: Post[];
+  interactions: UserInteraction[];
+  securityLogs: SecurityLog[];
+  preferences: UserPreference | null;
+  auditLogs: AuditLog[];
   exportDate: string;
 }
 

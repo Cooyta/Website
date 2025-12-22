@@ -32,7 +32,7 @@ interface Activity {
   type: string;
   message: string;
   time: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 interface Chat {
@@ -42,6 +42,21 @@ interface Chat {
   time: string;
   online?: boolean;
   unread?: number;
+}
+
+interface SearchResult {
+  id: string;
+  username: string | null;
+  display_name: string | null;
+  avatar_url?: string | null;
+}
+
+interface ConversationParticipant {
+  user_id: string;
+  profiles: {
+    username: string | null;
+    display_name: string | null;
+  } | null;
 }
 
 export function RightSidebar() {
@@ -55,7 +70,7 @@ export function RightSidebar() {
   const [loadingChats, setLoadingChats] = useState(false);
   const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const [chatSearchQuery, setChatSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
 
   // Fetch user activities from notifications
@@ -154,7 +169,7 @@ export function RightSidebar() {
 
         if (conversations && conversations.length > 0) {
           const chatData = conversations.map(conversation => {
-            const otherParticipant = conversation.participants?.find((p: any) => p.user_id !== user.id);
+            const otherParticipant = (conversation.participants as ConversationParticipant[])?.find((p) => p.user_id !== user.id);
             const lastMessage = conversation.last_message?.[0];
 
             return {
@@ -452,7 +467,7 @@ export function RightSidebar() {
                           onClick={() => startNewConversation(user.id)}
                         >
                           <Avatar className="h-8 w-8">
-                            <AvatarImage src={user.avatar_url} />
+                            <AvatarImage src={user.avatar_url || undefined} />
                             <AvatarFallback>{user.display_name?.[0] || user.username?.[0]}</AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">

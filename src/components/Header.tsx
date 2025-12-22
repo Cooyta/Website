@@ -64,19 +64,32 @@ export function Header() {
   };
 
   return (
-    <header className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header
+      className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+      role="banner"
+      aria-label="Site header"
+    >
       <div className="flex items-center justify-between h-full px-6">
 
         {/* FAR LEFT - BOR Logo */}
         <div className="flex items-center">
-          <Link to="/" className="font-bold text-2xl hover:text-primary transition-colors">
+          <Link
+            to="/"
+            className="font-bold text-2xl hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm px-1"
+            aria-label="BOR homepage"
+          >
             BOR
           </Link>
         </div>
 
         {/* CENTER - Enhanced Search with Type Selector */}
         <div className="flex-1 max-w-2xl mx-8">
-          <form onSubmit={handleSearch} className="flex">
+          <form
+            onSubmit={handleSearch}
+            className="flex"
+            role="search"
+            aria-label="Site search"
+          >
             {/* Search Type Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -84,24 +97,39 @@ export function Header() {
                   variant="outline"
                   size="sm"
                   className="rounded-r-none border-r-0 px-3 h-10"
+                  aria-label={`Current search type: ${searchType}. Click to change search type`}
+                  aria-haspopup="menu"
+                  aria-expanded="false"
                 >
                   {getSearchTypeIcon()}
-                  <ChevronDown className="ml-1 h-3 w-3" />
+                  <ChevronDown className="ml-1 h-3 w-3" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="start" role="menu" aria-label="Search type options">
                 <DropdownMenuLabel>Search Type</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setSearchType('text')}>
-                  <Type className="mr-2 h-4 w-4" />
+                <DropdownMenuItem
+                  onClick={() => setSearchType('text')}
+                  role="menuitem"
+                  aria-selected={searchType === 'text'}
+                >
+                  <Type className="mr-2 h-4 w-4" aria-hidden="true" />
                   Text Search
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSearchType('image')}>
-                  <ImageIcon className="mr-2 h-4 w-4" />
+                <DropdownMenuItem
+                  onClick={() => setSearchType('image')}
+                  role="menuitem"
+                  aria-selected={searchType === 'image'}
+                >
+                  <ImageIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                   Image Search
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSearchType('voice')}>
-                  <Mic className="mr-2 h-4 w-4" />
+                <DropdownMenuItem
+                  onClick={() => setSearchType('voice')}
+                  role="menuitem"
+                  aria-selected={searchType === 'voice'}
+                >
+                  <Mic className="mr-2 h-4 w-4" aria-hidden="true" />
                   Voice Search
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -109,27 +137,44 @@ export function Header() {
 
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 type="text"
                 placeholder={`Search by ${searchType}...`}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 rounded-l-none h-10"
+                aria-label={`Search input for ${searchType} search`}
+                aria-describedby="search-help"
               />
+              <span id="search-help" className="sr-only">
+                Press Enter to search or use the dropdown to change search type
+              </span>
             </div>
           </form>
         </div>
 
         {/* RIGHT SIDE - Cart + Currency + Theme + Language + User/Auth (far right) */}
-        <div className="flex items-center gap-2">
-
+        <nav className="flex items-center gap-2" role="navigation" aria-label="User actions">
           {/* Cart */}
-          <Button variant="ghost" size="sm" asChild className="relative">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="relative"
+            aria-label={`Shopping cart${cartItemCount > 0 ? ` with ${cartItemCount} items` : ', empty'}`}
+          >
             <Link to="/cart">
-              <ShoppingCart className="h-4 w-4" />
+              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
               {cartItemCount > 0 && (
-                <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                  aria-label={`${cartItemCount} items in cart`}
+                >
                   {cartItemCount}
                 </Badge>
               )}
@@ -142,23 +187,42 @@ export function Header() {
           {/* Theme Switcher */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="w-9 px-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-9 px-0"
+                aria-label={`Current theme: ${theme}. Click to change theme`}
+                aria-haspopup="menu"
+                aria-expanded="false"
+              >
                 {getThemeIcon()}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" role="menu" aria-label="Theme options">
               <DropdownMenuLabel>Theme</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setTheme("light")}>
-                <Sun className="mr-2 h-4 w-4" />
+              <DropdownMenuItem
+                onClick={() => setTheme("light")}
+                role="menuitem"
+                aria-selected={theme === "light"}
+              >
+                <Sun className="mr-2 h-4 w-4" aria-hidden="true" />
                 Light
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme("dark")}>
-                <Moon className="mr-2 h-4 w-4" />
+              <DropdownMenuItem
+                onClick={() => setTheme("dark")}
+                role="menuitem"
+                aria-selected={theme === "dark"}
+              >
+                <Moon className="mr-2 h-4 w-4" aria-hidden="true" />
                 Dark
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme("system")}>
-                <Monitor className="mr-2 h-4 w-4" />
+              <DropdownMenuItem
+                onClick={() => setTheme("system")}
+                role="menuitem"
+                aria-selected={theme === "system"}
+              >
+                <Monitor className="mr-2 h-4 w-4" aria-hidden="true" />
                 System
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -214,7 +278,7 @@ export function Header() {
             </Link>
           )}
 
-        </div>
+        </nav>
       </div>
     </header>
   );

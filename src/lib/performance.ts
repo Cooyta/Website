@@ -47,6 +47,41 @@ if (typeof window !== 'undefined') {
   };
 }
 
+// Core Web Vitals tracking
+let webVitalsReported = false;
+
+const reportWebVitals = (metric: any) => {
+  if (webVitalsReported) return;
+  webVitalsReported = true;
+
+  const { name, value, id } = metric;
+
+  console.log(`[WEB_VITAL] ${name}: ${value.toFixed(2)} (${id})`);
+
+  // Send to monitoring service
+  trackUserJourney(`web_vital_${name.toLowerCase()}`, {
+    value: Math.round(value),
+    id,
+    timestamp: Date.now()
+  });
+
+  // Check against targets
+  switch (name) {
+    case 'FCP':
+      if (value > 1200) console.warn('⚠️ FCP exceeded target: >1.2s');
+      break;
+    case 'LCP':
+      if (value > 2500) console.warn('⚠️ LCP exceeded target: >2.5s');
+      break;
+    case 'FID':
+      if (value > 100) console.warn('⚠️ FID exceeded target: >100ms');
+      break;
+    case 'CLS':
+      if (value > 0.1) console.warn('⚠️ CLS exceeded target: >0.1');
+      break;
+  }
+};
+
 export const performanceMonitor = {
   start: (name: string) => {
     if (typeof window !== 'undefined' && window.performance) {
@@ -69,6 +104,24 @@ export const performanceMonitor = {
       //     unit: 'millisecond',
       //   });
       // }
+    }
+  },
+
+  // Initialize Core Web Vitals tracking
+  initWebVitals: () => {
+    if (typeof window !== 'undefined') {
+      // Dynamic import to avoid bundle bloat in development
+      import('web-vitals').then(({ onFCP, onLCP, onCLS }) => {
+        try {
+          onFCP(reportWebVitals);
+          onLCP(reportWebVitals);
+          onCLS(reportWebVitals);
+        } catch (err) {
+          console.warn('Web Vitals tracking failed:', err);
+        }
+      }).catch(err => {
+        console.warn('Web Vitals tracking failed to load:', err);
+      });
     }
   },
 

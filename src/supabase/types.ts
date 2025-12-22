@@ -7,33 +7,43 @@ export type Json =
   | Json[]
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
+      account_lockout: {
+        Row: {
+          attempts: number | null
+          created_at: string | null
+          id: string
+          last_attempt: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          attempts?: number | null
+          created_at?: string | null
+          id?: string
+          last_attempt?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number | null
+          created_at?: string | null
+          id?: string
+          last_attempt?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_lockout_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_actions: {
         Row: {
           action_type: string
@@ -69,6 +79,85 @@ export type Database = {
           {
             foreignKeyName: "admin_actions_admin_id_fkey"
             columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_chat_sessions: {
+        Row: {
+          context: Json | null
+          conversation_id: string
+          created_at: string | null
+          id: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: Json | null
+          conversation_id: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          conversation_id?: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_chat_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          key_hash: string
+          last_used: string | null
+          name: string
+          permissions: string[] | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash: string
+          last_used?: string | null
+          name: string
+          permissions?: string[] | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash?: string
+          last_used?: string | null
+          name?: string
+          permissions?: string[] | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1453,55 +1542,70 @@ export type Database = {
         Row: {
           billing_address: Json
           buyer_id: string
+          carrier: string | null
           created_at: string | null
           currency: string | null
+          delivered_at: string | null
           discount_amount: number | null
           id: string
           notes: string | null
           payment_intent_id: string | null
           payment_method: string | null
           seller_id: string
+          shipped_at: string | null
           shipping_address: Json
           shipping_amount: number | null
           status: string | null
           tax_amount: number | null
           total_amount: number
+          tracking_number: string | null
+          type: string | null
           updated_at: string | null
         }
         Insert: {
           billing_address: Json
           buyer_id: string
+          carrier?: string | null
           created_at?: string | null
           currency?: string | null
+          delivered_at?: string | null
           discount_amount?: number | null
           id?: string
           notes?: string | null
           payment_intent_id?: string | null
           payment_method?: string | null
           seller_id: string
+          shipped_at?: string | null
           shipping_address: Json
           shipping_amount?: number | null
           status?: string | null
           tax_amount?: number | null
           total_amount: number
+          tracking_number?: string | null
+          type?: string | null
           updated_at?: string | null
         }
         Update: {
           billing_address?: Json
           buyer_id?: string
+          carrier?: string | null
           created_at?: string | null
           currency?: string | null
+          delivered_at?: string | null
           discount_amount?: number | null
           id?: string
           notes?: string | null
           payment_intent_id?: string | null
           payment_method?: string | null
           seller_id?: string
+          shipped_at?: string | null
           shipping_address?: Json
           shipping_amount?: number | null
           status?: string | null
           tax_amount?: number | null
           total_amount?: number
+          tracking_number?: string | null
+          type?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -1761,6 +1865,7 @@ export type Database = {
           images: string[] | null
           location: string | null
           product_id: string | null
+          product_tags: string[] | null
           tags: string[] | null
           type: string | null
           updated_at: string | null
@@ -1775,6 +1880,7 @@ export type Database = {
           images?: string[] | null
           location?: string | null
           product_id?: string | null
+          product_tags?: string[] | null
           tags?: string[] | null
           type?: string | null
           updated_at?: string | null
@@ -1789,6 +1895,7 @@ export type Database = {
           images?: string[] | null
           location?: string | null
           product_id?: string | null
+          product_tags?: string[] | null
           tags?: string[] | null
           type?: string | null
           updated_at?: string | null
@@ -2052,6 +2159,7 @@ export type Database = {
           created_at: string | null
           display_name: string | null
           email_verified: boolean | null
+          full_name: string | null
           id: string
           location: string | null
           phone_verified: boolean | null
@@ -2072,6 +2180,7 @@ export type Database = {
           created_at?: string | null
           display_name?: string | null
           email_verified?: boolean | null
+          full_name?: string | null
           id: string
           location?: string | null
           phone_verified?: boolean | null
@@ -2092,6 +2201,7 @@ export type Database = {
           created_at?: string | null
           display_name?: string | null
           email_verified?: boolean | null
+          full_name?: string | null
           id?: string
           location?: string | null
           phone_verified?: boolean | null
@@ -2421,6 +2531,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "search_queries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      security_audit_log: {
+        Row: {
+          created_at: string | null
+          event_type: string
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          severity: string
+          source: string
+          timestamp: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_type: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          severity: string
+          source: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          severity?: string
+          source?: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_audit_log_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2864,6 +3021,98 @@ export type Database = {
           },
         ]
       }
+      subscription_features: {
+        Row: {
+          created_at: string | null
+          feature_key: string
+          feature_value: Json | null
+          id: string
+          plan_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          feature_key: string
+          feature_value?: Json | null
+          id?: string
+          plan_id: string
+        }
+        Update: {
+          created_at?: string | null
+          feature_key?: string
+          feature_value?: Json | null
+          id?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_features_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          analytics_level: string | null
+          api_access: boolean | null
+          created_at: string | null
+          custom_domain: boolean | null
+          description: string | null
+          display_name: string
+          features: Json
+          id: string
+          is_active: boolean | null
+          max_products: number | null
+          max_storage_gb: number | null
+          name: string
+          price_monthly: number
+          price_yearly: number
+          support_level: string | null
+          team_accounts: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          analytics_level?: string | null
+          api_access?: boolean | null
+          created_at?: string | null
+          custom_domain?: boolean | null
+          description?: string | null
+          display_name: string
+          features?: Json
+          id?: string
+          is_active?: boolean | null
+          max_products?: number | null
+          max_storage_gb?: number | null
+          name: string
+          price_monthly?: number
+          price_yearly?: number
+          support_level?: string | null
+          team_accounts?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          analytics_level?: string | null
+          api_access?: boolean | null
+          created_at?: string | null
+          custom_domain?: boolean | null
+          description?: string | null
+          display_name?: string
+          features?: Json
+          id?: string
+          is_active?: boolean | null
+          max_products?: number | null
+          max_storage_gb?: number | null
+          name?: string
+          price_monthly?: number
+          price_yearly?: number
+          support_level?: string | null
+          team_accounts?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       trending_scores: {
         Row: {
           comments_count: number | null
@@ -2937,6 +3186,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "user_2fa_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_consent: {
+        Row: {
+          analytics_consent: boolean | null
+          consent_version: string | null
+          created_at: string | null
+          id: string
+          ip_address: unknown
+          marketing_consent: boolean | null
+          updated_at: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          analytics_consent?: boolean | null
+          consent_version?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          marketing_consent?: boolean | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          analytics_consent?: boolean | null
+          consent_version?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          marketing_consent?: boolean | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_consent_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
@@ -3078,15 +3371,65 @@ export type Database = {
           },
         ]
       }
+      user_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          created_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          plan_id: string
+          status: string
+          stripe_subscription_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan_id: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan_id?: string
+          status?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      calculate_user_preferences: {
-        Args: { p_user_id: string }
-        Returns: undefined
-      }
       create_notification: {
         Args: {
           p_description?: string
@@ -3099,98 +3442,36 @@ export type Database = {
         }
         Returns: string
       }
-      create_service_request: {
-        Args: {
-          attachments_param?: string[]
-          budget_param?: number
-          deadline_param?: string
-          description_param: string
-        }
-        Returns: string
+      get_pricing_insights: {
+        Args: { current_price_param: number; product_id_param: string }
+        Returns: Json
       }
-      decrement_stock: {
-        Args: { product_id: string; quantity: number }
-        Returns: undefined
-      }
-      get_collaborative_recommendations: {
-        Args: { p_limit?: number; p_user_id: string }
+      get_user_plan_limits: {
+        Args: { user_id_param: string }
         Returns: {
-          category_path: unknown
-          images: string[]
-          price: number
-          product_id: string
-          score: number
-          title: string
+          analytics_level: string
+          max_products: number
+          storage_gb: number
         }[]
       }
-      get_content_based_recommendations: {
-        Args: { p_limit?: number; p_user_id: string }
+      get_user_subscription_plan: {
+        Args: { user_id_param: string }
         Returns: {
-          category_path: unknown
-          images: string[]
-          price: number
-          product_id: string
-          score: number
-          title: string
+          current_period_end: string
+          features: Json
+          plan_display_name: string
+          plan_id: string
+          plan_name: string
+          status: string
         }[]
-      }
-      get_personalized_recommendations: {
-        Args: { p_limit?: number; p_user_id: string }
-        Returns: {
-          category_path: unknown
-          images: string[]
-          price: number
-          product_id: string
-          recommendation_type: string
-          score: number
-          title: string
-        }[]
-      }
-      get_similar_products: {
-        Args: { p_limit?: number; p_product_id: string }
-        Returns: {
-          category_path: unknown
-          images: string[]
-          price: number
-          product_id: string
-          similarity_score: number
-          title: string
-        }[]
-      }
-      get_trending_products: {
-        Args: { p_limit?: number }
-        Returns: {
-          category_path: unknown
-          images: string[]
-          price: number
-          product_id: string
-          purchases_count: number
-          title: string
-          trending_score: number
-          views_count: number
-        }[]
-      }
-      increment_stock: {
-        Args: { product_id: string; quantity: number }
-        Returns: undefined
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       text2ltree: { Args: { "": string }; Returns: unknown }
-      track_user_interaction: {
-        Args: {
-          p_content_id: string
-          p_content_type: string
-          p_interaction_type: string
-          p_ip_address?: unknown
-          p_location?: Json
-          p_session_id?: string
-          p_user_agent?: string
-          p_user_id: string
-        }
-        Returns: undefined
+      user_has_feature_access: {
+        Args: { feature_key_param: string; user_id_param: string }
+        Returns: boolean
       }
-      update_trending_scores: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
@@ -3319,9 +3600,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },

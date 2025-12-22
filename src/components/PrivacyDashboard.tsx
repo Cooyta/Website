@@ -34,7 +34,7 @@ export const PrivacyDashboard = () => {
 
   useEffect(() => {
     if (user?.id) {
-      loadConsent();
+      GDPRManager.checkConsent(user.id).then(setConsent).catch(console.error);
     }
   }, [user?.id]);
 

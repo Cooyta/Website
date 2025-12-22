@@ -37,6 +37,16 @@ CREATE POLICY "Admins can view all audit logs" ON audit_logs
 CREATE POLICY "System can create audit logs" ON audit_logs
   FOR INSERT WITH CHECK (true);
 
+-- Add admin policy for refunds table (added in separate migration)
+CREATE POLICY "Admins can update refunds" ON refunds
+  FOR UPDATE USING (
+    EXISTS (
+      SELECT 1 FROM profiles
+      WHERE profiles.id = auth.uid()
+      AND profiles.role = 'admin'
+    )
+  );
+
 -- Function to check if user is admin
 CREATE OR REPLACE FUNCTION is_admin(user_id uuid DEFAULT auth.uid())
 RETURNS boolean
