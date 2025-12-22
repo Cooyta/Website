@@ -84,17 +84,29 @@ const Explore = () => {
       if (error) throw error;
 
       if (data) {
-        const formattedPosts: Post[] = data.map((post: any) => ({
+        const formattedPosts: Post[] = data.map((post: {
+          id: string;
+          user_id: string;
+          type: string | null;
+          content: string | null;
+          images: string[] | null;
+          videos: string[] | null;
+          tags: string[] | null;
+          created_at: string | null;
+          profiles?: { display_name?: string | null; username?: string | null; avatar_url?: string | null };
+          post_likes?: unknown[];
+          post_comments?: unknown[];
+        }) => ({
           id: post.id,
           user_id: post.user_id,
-          user_name: (post.profiles as any)?.display_name || (post.profiles as any)?.username,
-          user_avatar: (post.profiles as any)?.avatar_url,
-          user_username: (post.profiles as any)?.username,
+          user_name: post.profiles?.display_name || post.profiles?.username || undefined,
+          user_avatar: post.profiles?.avatar_url || undefined,
+          user_username: post.profiles?.username || undefined,
           type: (post.type as Post['type']) || 'text',
           content: post.content || '',
           description: '',
           image_urls: post.images || [],
-          video_url: post.videos?.[0],
+          video_url: post.videos?.[0] || undefined,
           price: null,
           sale_type: null,
           auction_end_date: null,
@@ -108,8 +120,8 @@ const Explore = () => {
           condition: null,
           shipping_cost: null,
           estimated_delivery: null,
-          likes_count: post.post_likes?.length || 0,
-          comments_count: post.post_comments?.length || 0,
+          likes_count: Array.isArray(post.post_likes) ? post.post_likes.length : 0,
+          comments_count: Array.isArray(post.post_comments) ? post.post_comments.length : 0,
           shares_count: 0,
           created_at: post.created_at,
         }));
@@ -144,17 +156,29 @@ const Explore = () => {
       if (error) throw error;
 
       if (data) {
-        const formattedPosts: Post[] = data.map((post: any) => ({
+        const formattedPosts: Post[] = data.map((post: {
+          id: string;
+          user_id: string;
+          type: string | null;
+          content: string | null;
+          images: string[] | null;
+          videos: string[] | null;
+          tags: string[] | null;
+          created_at: string | null;
+          profiles?: { display_name?: string | null; username?: string | null; avatar_url?: string | null };
+          post_likes?: unknown[];
+          post_comments?: unknown[];
+        }) => ({
           id: post.id,
           user_id: post.user_id,
-          user_name: (post.profiles as any)?.display_name || (post.profiles as any)?.username,
-          user_avatar: (post.profiles as any)?.avatar_url,
-          user_username: (post.profiles as any)?.username,
+          user_name: post.profiles?.display_name || post.profiles?.username || undefined,
+          user_avatar: post.profiles?.avatar_url || undefined,
+          user_username: post.profiles?.username || undefined,
           type: (post.type as Post['type']) || 'text',
           content: post.content || '',
           description: '',
           image_urls: post.images || [],
-          video_url: post.videos?.[0],
+          video_url: post.videos?.[0] || undefined,
           price: null,
           sale_type: null,
           auction_end_date: null,
@@ -168,8 +192,8 @@ const Explore = () => {
           condition: null,
           shipping_cost: null,
           estimated_delivery: null,
-          likes_count: post.post_likes?.length || 0,
-          comments_count: post.post_comments?.length || 0,
+          likes_count: Array.isArray(post.post_likes) ? post.post_likes.length : 0,
+          comments_count: Array.isArray(post.post_comments) ? post.post_comments.length : 0,
           shares_count: 0,
           created_at: post.created_at,
         }));
