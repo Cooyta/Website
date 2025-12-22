@@ -406,6 +406,18 @@ export const router = createBrowserRouter([
     element: <AuthCallback />,
   },
   {
+    path: "/auth/v1/callback",
+    element: <AuthCallback />,
+  },
+  {
+    path: "/auth/v1/verify",
+    element: <AuthCallback />,
+  },
+  {
+    path: "/auth/v1/authorize",
+    element: <AuthCallback />,
+  },
+  {
     path: "/change-password",
     element: (
       <Layout>
