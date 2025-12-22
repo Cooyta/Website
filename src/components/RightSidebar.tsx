@@ -290,8 +290,8 @@ export function RightSidebar() {
     <div className="hidden lg:block h-full border-l bg-background flex flex-col">
       <div className="flex flex-col h-full">
 
-        {/* Activity Panel - Equal height (1/3) */}
-        <div className="flex-1 p-4 border-b flex flex-col overflow-hidden">
+        {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
+        <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
           <Tabs defaultValue="activity" className="flex flex-col h-full">
               <TabsList className="grid w-full grid-cols-1 mb-2 flex-shrink-0">
                 <div className="flex items-center justify-between w-full px-3">
@@ -353,9 +353,9 @@ export function RightSidebar() {
           </Tabs>
         </div>
 
-        {/* Chat Panel - Equal height (1/3) */}
-        <div className="flex-1 flex flex-col border-b overflow-hidden">
-          <div className="flex-1 min-h-0 flex flex-col p-4">
+        {/* Bottom Panel (Chat Interface) - Chat segment from tabs to New Chat button */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 min-h-0 flex flex-col p-4 pb-0">
             <Tabs defaultValue="recent" className="flex flex-col min-h-0 flex-1">
               <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
                 <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
@@ -418,18 +418,16 @@ export function RightSidebar() {
               </TabsContent>
             </Tabs>
           </div>
-        </div>
 
-        {/* New Chat Button Panel - Equal height (1/3) */}
-        <div className="flex-1 flex flex-col justify-center p-4">
-          <div className="w-full">
-            <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
-              <DialogTrigger asChild>
-                <Button variant="default" size="sm" className="w-full h-12">
-                  <Plus className="h-5 w-5 mr-2" />
-                  New Chat
-                </Button>
-              </DialogTrigger>
+           {/* New Chat Button */}
+           <div className="p-4 pt-2">
+             <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
+               <DialogTrigger asChild>
+                 <Button variant="ghost" size="sm" className="w-full text-xs justify-start">
+                   <Plus className="h-4 w-4 mr-2" />
+                   New Chat
+                 </Button>
+               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>Start New Conversation</DialogTitle>
