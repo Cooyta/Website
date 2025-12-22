@@ -1,6 +1,6 @@
 // src/contexts/LikesContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
 
@@ -29,7 +29,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
   const [likes, setLikes] = useState<Like[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadLikes = async () => {
+  const loadLikes = useCallback(async () => {
     if (!profile) {
       setLikes([]);
       setLoading(false);
@@ -48,7 +48,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const toggleLike = async ({ postId, productId }: { postId?: string; productId?: string }) => {
     if (!profile) return;
@@ -100,7 +100,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadLikes();
-  }, [profile]);
+  }, [loadLikes]);
 
   useEffect(() => {
     if (!profile) return;
@@ -117,7 +117,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile]);
+  }, [profile, loadLikes]);
 
   return (
     <LikesContext.Provider

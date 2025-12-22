@@ -1,6 +1,6 @@
 // src/contexts/CartContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
 
@@ -37,7 +37,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadCart = async () => {
+  const loadCart = useCallback(async () => {
     if (!profile) {
       setItems([]);
       setLoading(false);
@@ -56,7 +56,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const addToCart = async (productId: string, qty: number = 1) => {
     if (!profile) return;
@@ -129,7 +129,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadCart();
-  }, [profile]);
+  }, [loadCart]);
 
   useEffect(() => {
     if (!profile) return;
@@ -146,7 +146,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile]);
+  }, [profile, loadCart]);
 
   return (
     <CartContext.Provider

@@ -224,7 +224,7 @@ const ProductDetail = () => {
       // Scroll to top when product changes
       window.scrollTo(0, 0);
     }
-  }, [product, addViewedItem, user, trackInteraction]);
+  }, [product, addViewedItem, user, trackInteraction, loadReviews, loadComments]);
 
   // Real-time subscriptions for reviews and comments
   useEffect(() => {

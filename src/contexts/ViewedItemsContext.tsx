@@ -1,6 +1,6 @@
 // src/contexts/ViewedItemsContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
 
@@ -25,7 +25,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ViewedItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadViewed = async () => {
+  const loadViewed = useCallback(async () => {
     if (!profile) {
       setItems([]);
       setLoading(false);
@@ -45,7 +45,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const addViewedItem = async (productId: string) => {
     if (!profile) return;
@@ -60,7 +60,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadViewed();
-  }, [profile]);
+  }, [loadViewed]);
 
   useEffect(() => {
     if (!profile) return;
@@ -77,7 +77,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile]);
+  }, [profile, loadViewed]);
 
   return (
     <ViewedItemsContext.Provider

@@ -1,6 +1,6 @@
 // src/contexts/NotificationsContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
 import type { Json } from "@/supabase/types";
@@ -40,7 +40,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!profile) {
       setNotifications([]);
       setLoading(false);
@@ -60,7 +60,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const markAsRead = async (id: string) => {
     await supabase.from("notifications").update({ is_read: true }).eq("id", id);
@@ -105,7 +105,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadNotifications();
-  }, [profile]);
+  }, [loadNotifications]);
 
     // Optional: realtime subscription
     // unsubscribe on cleanup
@@ -124,7 +124,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile]);
+  }, [profile, loadNotifications]);
 
   return (
     <NotificationsContext.Provider

@@ -1,6 +1,6 @@
 // src/contexts/CurrencyContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { useUser } from "./UserContext";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -135,7 +135,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<SupportedCurrency>("USD");
   const [loading, setLoading] = useState(true);
 
-  const loadCurrency = async () => {
+  const loadCurrency = useCallback(async () => {
     if (!profile) {
       setCurrencyState("USD");
       setLoading(false);
@@ -149,7 +149,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     setCurrencyState("USD");
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const setCurrency = async (c: SupportedCurrency) => {
     if (!profile) {
@@ -169,7 +169,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadCurrency();
-  }, [profile]);
+  }, [loadCurrency]);
 
   return (
     <CurrencyContext.Provider

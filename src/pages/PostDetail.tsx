@@ -51,7 +51,7 @@ const PostDetail = () => {
       loadPost();
       loadComments();
     }
-  }, [id]);
+  }, [id, loadPost, loadComments]);
 
   // Real-time subscriptions
   useEffect(() => {

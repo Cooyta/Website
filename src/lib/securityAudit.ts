@@ -7,7 +7,7 @@ export interface SecurityEvent {
   user_id?: string;
   ip_address?: string;
   user_agent?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   severity: 'low' | 'medium' | 'high' | 'critical';
   source: 'frontend' | 'backend' | 'api';
 }
@@ -137,7 +137,7 @@ export class SecurityAuditLogger {
     });
   }
 
-  static async logSuspiciousActivity(activity: string, userId?: string, ipAddress?: string, metadata?: Record<string, any>) {
+  static async logSuspiciousActivity(activity: string, userId?: string, ipAddress?: string, metadata?: Record<string, unknown>) {
     await this.logEvent({
       event_type: 'suspicious_activity',
       user_id: userId,
@@ -148,7 +148,7 @@ export class SecurityAuditLogger {
     });
   }
 
-  static async logIntrusionAttempt(attackType: string, ipAddress: string, metadata?: Record<string, any>) {
+  static async logIntrusionAttempt(attackType: string, ipAddress: string, metadata?: Record<string, unknown>) {
     await this.logEvent({
       event_type: 'intrusion_attempt',
       ip_address: ipAddress,

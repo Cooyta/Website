@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AccountLockout } from '@/lib/mfa';
 
@@ -19,7 +19,7 @@ export const useAccountLockout = (userId?: string) => {
   const [loading, setLoading] = useState(false);
 
   // Load lockout state from database
-  const loadLockoutState = async () => {
+  const loadLockoutState = useCallback(async () => {
     if (!userId) return;
 
     setLoading(true);
@@ -59,7 +59,7 @@ export const useAccountLockout = (userId?: string) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   // Record failed authentication attempt
   const recordFailedAttempt = async () => {
@@ -128,7 +128,7 @@ export const useAccountLockout = (userId?: string) => {
 
   // Update countdown timer
   useEffect(() => {
-    if (!lockoutState.isLocked || lockoutState.lockoutTimeRemaining <= 0) return;
+    if (!lockoutState.isLocked) return;
 
     const interval = setInterval(() => {
       setLockoutState(prev => {
@@ -148,14 +148,14 @@ export const useAccountLockout = (userId?: string) => {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [lockoutState.isLocked, lockoutState.lastAttempt]);
+  }, [lockoutState.isLocked]);
 
   // Load lockout state when userId changes
   useEffect(() => {
     if (userId) {
       loadLockoutState();
     }
-  }, [userId]);
+  }, [userId, loadLockoutState]);
 
   return {
     lockoutState,

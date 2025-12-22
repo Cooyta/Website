@@ -1,6 +1,6 @@
 // src/contexts/WishlistContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "./UserContext";
 
@@ -28,7 +28,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadWishlist = async () => {
+  const loadWishlist = useCallback(async () => {
     if (!profile) {
       setItems([]);
       setLoading(false);
@@ -47,7 +47,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(false);
-  };
+  }, [profile]);
 
   const toggleWishlist = async (productId: string) => {
     if (!profile) return;
@@ -96,7 +96,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadWishlist();
-  }, [profile]);
+  }, [loadWishlist]);
 
   useEffect(() => {
     if (!profile) return;
@@ -113,7 +113,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile]);
+  }, [profile, loadWishlist]);
 
   return (
     <WishlistContext.Provider

@@ -47,7 +47,7 @@ const SellerProfile = () => {
       loadProfile();
       loadPosts();
     }
-  }, [id]);
+  }, [id, loadProfile, loadPosts]);
 
   const loadProfile = useCallback(async () => {
     try {

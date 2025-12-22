@@ -1,9 +1,9 @@
 // Performance monitoring utility with distributed tracing
 import * as Sentry from "@sentry/react";
 // User journey tracking and distributed tracing
-let userJourney: Array<{event: string, timestamp: number, data?: any}> = [];
+let userJourney: Array<{event: string, timestamp: number, data?: Record<string, unknown>}> = [];
 
-const trackUserJourney = (event: string, data?: any) => {
+const trackUserJourney = (event: string, data?: Record<string, unknown>) => {
   userJourney.push({
     event,
     timestamp: Date.now(),
@@ -50,7 +50,7 @@ if (typeof window !== 'undefined') {
 // Core Web Vitals tracking
 let webVitalsReported = false;
 
-const reportWebVitals = (metric: any) => {
+const reportWebVitals = (metric: { name: string; value: number; id: string }) => {
   if (webVitalsReported) return;
   webVitalsReported = true;
 
