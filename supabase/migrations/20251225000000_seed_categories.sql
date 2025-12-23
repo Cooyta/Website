@@ -92,17 +92,6 @@ INSERT INTO categories (name, slug, description, level, path, parent_id, sort_or
 ('Makeup', 'makeup', 'Natural and handmade cosmetics', 2, 'beauty-wellness.makeup', (SELECT id FROM categories WHERE path = 'beauty-wellness'), 3, true),
 ('Wellness', 'wellness', 'Aromatherapy and wellness products', 2, 'beauty-wellness.wellness', (SELECT id FROM categories WHERE path = 'beauty-wellness'), 4, true);
 
--- Add some sample products to demonstrate hierarchical categorization
-INSERT INTO products (seller_id, title, description, price, currency, type, category_path, images, stock_quantity, is_available, status) VALUES
--- Arts & Crafts > Paintings > Oil Paintings > Landscape
-('00000000-0000-0000-0000-000000000000', 'Mountain Landscape Oil Painting', 'Beautiful mountain landscape painted in traditional oil technique', 299.99, 'USD', 'product', 'arts-crafts.paintings.oil-paintings.landscape', ARRAY['https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400'], 1, true, 'active'),
--- Arts & Crafts > Paintings > Oil Paintings > Portrait
-('00000000-0000-0000-0000-000000000000', 'Classical Portrait Study', 'Detailed portrait study of a young woman in Renaissance style', 450.00, 'USD', 'product', 'arts-crafts.paintings.oil-paintings.portrait', ARRAY['https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400'], 1, true, 'active'),
--- Jewelry & Accessories > Necklaces > Silver
-('00000000-0000-0000-0000-000000000000', 'Sterling Silver Moon Necklace', 'Handcrafted sterling silver necklace with moon pendant', 89.99, 'USD', 'product', 'jewelry-accessories.necklaces.silver', ARRAY['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400'], 5, true, 'active'),
--- Home & Living > Decor > Wall Art
-('00000000-0000-0000-0000-000000000000', 'Abstract Canvas Wall Art', 'Modern abstract wall art perfect for contemporary decor', 149.99, 'USD', 'product', 'home-living.decor.wall-art', ARRAY['https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400'], 3, true, 'active'),
--- Electronics > Mobile Accessories > iPhone Cases > iPhone 15
-('00000000-0000-0000-0000-000000000000', 'iPhone 15 Pro Custom Case', 'Premium leather case custom designed for iPhone 15 Pro', 79.99, 'USD', 'product', 'electronics.mobile-accessories.iphone-cases.iphone-15', ARRAY['https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400'], 10, true, 'active'),
--- Beauty & Wellness > Skincare
-('00000000-0000-0000-0000-000000000000', 'Natural Face Serum', 'Handmade natural face serum with organic ingredients', 39.99, 'USD', 'product', 'beauty-wellness.skincare', ARRAY['https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400'], 15, true, 'active');
+-- Note: Product seeding requires actual auth users to exist first.
+-- Run npm run seed after authentication is set up to populate demo products.
+-- For now, just the category hierarchy is seeded here.

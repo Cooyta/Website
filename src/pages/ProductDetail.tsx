@@ -9,8 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ProductCard } from '@/components/ProductCard';
-import { ARVisualization } from '@/components/ARVisualization';
-import { BlockchainAuthenticity } from '@/components/BlockchainAuthenticity';
 import { useCart } from '@/contexts/CartContext';
 import { useViewedItems } from '@/contexts/ViewedItemsContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -682,43 +680,6 @@ const ProductDetail = () => {
               </DialogContent>
             </Dialog>
           </div>
-        </div>
-
-        {/* AR Visualization */}
-        <div className="mt-12">
-          <ARVisualization
-            productId={product.id.toString()}
-            productName={product.title}
-            imageUrl={product.images?.[0] || ''}
-            dimensions={{
-              width: 12,
-              height: 8,
-              depth: 2
-            }}
-          />
-        </div>
-
-        {/* Blockchain Authenticity */}
-        <div className="mt-8">
-          <BlockchainAuthenticity
-            productId={product.id.toString()}
-            certificate={{
-              id: 'cert-123',
-              productId: product.id.toString(),
-              certificateId: 'CERT-2024-001',
-              blockchainTxHash: '0x1234567890abcdef1234567890abcdef12345678',
-              ipfsHash: 'QmYwAPJzv5CZsnAztx8',
-              timestamp: new Date().toISOString(),
-              issuer: 'Bor Authenticity Network',
-              status: 'verified',
-              metadata: {
-                material: product.material || 'Various',
-                origin: 'Handcrafted in USA',
-                productionDate: new Date().toISOString(),
-                certifications: ['Fair Trade', 'Sustainable Materials', 'Artisan Verified']
-              }
-            }}
-          />
         </div>
       </div>
     </div>

@@ -80,20 +80,27 @@ const AdminDashboard = () => {
 
   const loadUsers = useCallback(async () => {
     const { data, error } = await supabase
-      .from('accounts')
-      .select('*')
+      .from('profiles')
+      .select('id, username, display_name, role, banned_at, ban_reason, created_at')
       .order('created_at', { ascending: false })
       .limit(50);
 
-    if (!error) setUsers(data || []);
+    if (!error) {
+      // Get emails from auth.users would require admin API, so we'll show username instead
+      const formattedUsers = (data || []).map(profile => ({
+        ...profile,
+        email: profile.username ? `${profile.username}@user` : 'N/A'
+      }));
+      setUsers(formattedUsers);
+    }
   }, []);
 
   const loadPosts = useCallback(async () => {
     const { data, error } = await supabase
       .from('posts')
       .select(`
-        id, content, created_at, deleted_at,
-        profiles!posts_account_id_fkey (username, display_name)
+        id, content, created_at,
+        profiles:user_id (username, display_name)
       `)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -112,7 +119,7 @@ const AdminDashboard = () => {
       .from('products')
       .select(`
         id, title, status, created_at,
-        profiles!products_account_id_fkey (username)
+        profiles:seller_id (username)
       `)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -130,14 +137,20 @@ const AdminDashboard = () => {
     const { data, error } = await supabase
       .from('orders')
       .select(`
-        id, total, status, created_at,
-        buyer:profiles!orders_account_id_fkey (username),
-        seller:profiles!orders_account_id_fkey (username)
+        id, total_amount, status, created_at,
+        buyer:profiles!orders_buyer_id_fkey (username),
+        seller:profiles!orders_seller_id_fkey (username)
       `)
       .order('created_at', { ascending: false })
       .limit(50);
 
-    if (!error) setOrders(data || []);
+    if (!error) {
+      const formattedOrders = (data || []).map(order => ({
+        ...order,
+        total: order.total_amount
+      }));
+      setOrders(formattedOrders);
+    }
   }, []);
 
   const loadAdminData = useCallback(async () => {

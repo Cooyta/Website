@@ -22,20 +22,18 @@ vi.mock('*.jpeg', () => ({ default: 'mocked-image' }))
 vi.mock('*.svg', () => ({ default: 'mocked-image' }))
 vi.mock('*.ico', () => ({ default: 'mocked-image' }))
 
-// Mock lucide-react icons
-vi.mock('lucide-react', () => ({
-  Package: MockIcon,
-  Search: MockIcon,
-  RefreshCw: MockIcon,
-  Home: MockIcon,
-  Loader2: MockIcon,
-  ShoppingCart: MockIcon,
-  User: MockIcon,
-  Bell: MockIcon,
-  Settings: MockIcon,
-  LogOut: MockIcon,
-  default: MockIcon
-}))
+// Mock lucide-react icons with Proxy to handle all icons dynamically
+vi.mock('lucide-react', () => {
+  return new Proxy({}, {
+    get: (_, prop) => {
+      // Return MockIcon for all icon names
+      if (typeof prop === 'string' && prop !== 'default' && prop !== '__esModule') {
+        return MockIcon;
+      }
+      return MockIcon;
+    }
+  });
+})
 
 // Mock environment variables that might be used in tests
 vi.stubEnv('VITE_SUPABASE_URL', 'https://mock.supabase.co')

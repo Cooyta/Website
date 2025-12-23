@@ -8,10 +8,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProducts } from '@/hooks/useProducts';
-import { useForYouFeed, trackInteraction } from '@/hooks/useRecommendations';
+import { usePersonalizedFeed, FeedPost } from '@/hooks/usePersonalizedFeed';
 import { Database } from '@/supabase/types';
 import { logger } from '@/lib/logger';
 import { RealtimeChannel } from '@supabase/supabase-js'; // Import RealtimeChannel
@@ -393,7 +393,34 @@ const Feed = () => {
   };
 
 const ForYouTabContent = () => {
-  const { items, loading, error } = useForYouFeed(20);
+  const {
+    posts,
+    loading,
+    loadingMore,
+    hasMore,
+    error,
+    refresh,
+    loadMore
+  } = usePersonalizedFeed({ feedType: 'for_you', limit: 20 });
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Intersection observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingMore) {
+          loadMore();
+        }
+      },
+      { threshold: 1.0 }
+    );
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loadMore]);
 
   if (loading) {
     return (
@@ -411,47 +438,66 @@ const ForYouTabContent = () => {
     );
   }
 
-  if (items.length === 0) {
+  if (posts.length === 0) {
     return (
       <Card className="p-12 text-center">
-        <p className="text-muted-foreground">No personalized content available yet. Follow some users to see their posts here!</p>
+        <div className="flex flex-col items-center gap-4">
+          <Sparkles className="h-12 w-12 text-muted-foreground" />
+          <p className="text-muted-foreground">
+            No personalized content available yet. Follow some users to see their posts here!
+          </p>
+        </div>
       </Card>
     );
   }
 
+  // Convert FeedPost to Post format for PostCard
+  const convertToPost = (feedPost: FeedPost): Post => ({
+    id: feedPost.post_id,
+    user_id: feedPost.user_id,
+    user_name: feedPost.author_display_name || feedPost.author_username,
+    user_avatar: feedPost.author_avatar_url,
+    user_username: feedPost.author_username,
+    type: feedPost.type as 'text' | 'image' | 'video' | 'carousel' | 'poll',
+    content: feedPost.content || '',
+    image_urls: feedPost.images || [],
+    video_url: feedPost.videos?.[0] || null,
+    likes_count: feedPost.likes_count,
+    comments_count: feedPost.comments_count,
+    shares_count: 0,
+    created_at: feedPost.created_at
+  });
+
   return (
     <div className="space-y-6">
-      {items.map((item) => {
-        if (item.type === 'post') {
-          // Convert recommendation item to Post format
-          const post: Post = {
-            id: item.id,
-            user_id: '', // Would need to fetch from the item
-            user_name: 'Unknown User',
-            user_avatar: null,
-            user_username: 'unknown',
-            type: 'text',
-            content: item.content || '',
-            image_urls: item.image ? [item.image] : [],
-            created_at: new Date().toISOString(),
-            likes_count: 0,
-            comments_count: 0,
-            shares_count: 0
-          };
-
-          return (
-            <div key={item.id}>
-              <div className="text-xs text-muted-foreground mb-1">
-                {item.reason}
+      {posts.map((feedPost) => {
+        const post = convertToPost(feedPost);
+        return (
+          <div key={feedPost.post_id}>
+            {feedPost.is_following && (
+              <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                <Users className="h-3 w-3" />
+                From someone you follow
               </div>
-              <Link to={`/post/${item.id}`}>
-                <PostCard post={post} />
-              </Link>
-            </div>
-          );
-        }
-        return null;
+            )}
+            {feedPost.engagement_score > 50 && !feedPost.is_following && (
+              <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                <TrendingUp className="h-3 w-3" />
+                Trending post
+              </div>
+            )}
+            <Link to={`/post/${feedPost.post_id}`}>
+              <PostCard post={post} />
+            </Link>
+          </div>
+        );
       })}
+      <div ref={loadMoreRef} className="flex justify-center py-8">
+        {loadingMore && <Loader2 className="h-6 w-6 animate-spin text-primary" />}
+        {!hasMore && !loadingMore && posts.length > 0 && (
+          <p className="text-muted-foreground">No more posts to load</p>
+        )}
+      </div>
     </div>
   );
 };
