@@ -68,7 +68,24 @@ const Feed = () => {
         }
 
         if (data) {
-        const formattedPosts: Post[] = data.map((post: unknown) => ({
+        // Define the shape of posts from the query
+        interface PostData {
+          id: string;
+          user_id: string;
+          content: string | null;
+          images: string[];
+          videos?: string[];
+          type: string;
+          tags?: string[];
+          created_at: string;
+          profiles?: {
+            username: string;
+            display_name: string | null;
+            avatar_url: string | null;
+          };
+        }
+
+        const formattedPosts: Post[] = (data as PostData[]).map((post) => ({
             id: post.id,
             user_id: post.user_id,
             user_name: post.profiles?.display_name || 'Unknown User',
@@ -78,8 +95,8 @@ const Feed = () => {
            content: post.content || '',
            description: '',
            image_urls: post.images || [],
-            video_url: (post as unknown).video_url,
-            tags: (post as unknown).tags || [],
+            video_url: post.videos?.[0] || undefined,
+            tags: post.tags || [],
             likes_count: 0,
             comments_count: 0,
             shares_count: 0,
@@ -140,7 +157,27 @@ const Feed = () => {
       if (error) throw error;
 
       if (data && data.length > 0) {
-        const formattedPosts: Post[] = data.map((post: unknown) => ({
+        // Define the shape of posts from the query
+        interface PostDataWithCounts {
+          id: string;
+          user_id: string;
+          content: string | null;
+          images: string[];
+          videos?: string[];
+          type: string;
+          tags?: string[];
+          created_at: string;
+          likes_count?: number;
+          comments_count?: number;
+          shares_count?: number;
+          profiles?: {
+            username: string;
+            display_name: string | null;
+            avatar_url: string | null;
+          };
+        }
+
+        const formattedPosts: Post[] = (data as PostDataWithCounts[]).map((post) => ({
             id: post.id,
             user_id: post.user_id,
             user_name: post.profiles?.display_name || 'Unknown User',
@@ -148,8 +185,8 @@ const Feed = () => {
             user_username: post.profiles?.username || 'unknown',
     type: 'text',
             content: post.content || '',
-            image_urls: (post as unknown).image_urls || post.images || [],
-            video_url: (post as unknown).video_url,
+            image_urls: post.images || [],
+            video_url: post.videos?.[0] || undefined,
             price: null,
             sale_type: null,
             auction_end_date: null,
@@ -157,7 +194,7 @@ const Feed = () => {
             min_bid: null,
             is_available: true,
             stock_quantity: null,
-            tags: (post as unknown).tags || [],
+            tags: post.tags || [],
             category_path: [],
             material: null,
             condition: null,

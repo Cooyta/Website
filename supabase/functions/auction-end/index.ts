@@ -76,18 +76,26 @@ serve(async (req) => {
             buyer_id: winnerId,
             seller_id: auction.seller_id,
             total_amount: finalPrice,
-            status: 'pending',
+            status: 'pending_payment',
             type: 'auction',
-            items: [{
-              product_id: auction.product_id,
-              quantity: 1,
-              price: finalPrice,
-              title: auction.title
-            }],
+            shipping_address: {},
+            billing_address: {},
             notes: `Auction win for ${auction.title}`
           })
           .select()
           .single()
+
+        if (!orderError && order) {
+          // Create order item
+          await supabaseClient
+            .from('order_items')
+            .insert({
+              order_id: order.id,
+              product_id: auction.product_id,
+              quantity: 1,
+              unit_price: finalPrice
+            })
+        }
 
         if (orderError) {
           console.error('Error creating order:', orderError)

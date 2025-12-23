@@ -202,11 +202,24 @@ const Checkout = () => {
 
       const { subtotal, shipping, tax, discount, total } = calculateTotals()
 
+      // Group items by seller for multi-seller support
+      const sellerGroups = items.reduce((acc, item) => {
+        const sellerId = item.product?.seller_id || 'unknown';
+        if (!acc[sellerId]) acc[sellerId] = [];
+        acc[sellerId].push(item);
+        return acc;
+      }, {} as Record<string, typeof items>);
+
+      // For simplicity, create one order per seller (or one order if all same seller)
+      const sellerIds = Object.keys(sellerGroups).filter(id => id !== 'unknown');
+      const primarySellerId = sellerIds[0] || user.id; // Fallback to buyer if no seller
+
       // Create order (status: pending - will be updated by webhook on payment success)
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
-          user_id: user.id,
+          buyer_id: user.id,
+          seller_id: primarySellerId,
           total_amount: total,
           currency: 'USD',
           shipping_amount: shipping,

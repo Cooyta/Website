@@ -64,7 +64,6 @@ export function usePersonalizedFeed(options: UsePersonalizedFeedOptions = {}) {
             p_user_id: user.id,
             p_limit: limit,
             p_offset: currentOffset,
-            p_feed_type: feedType,
           })
 
           if (rpcError) {
@@ -74,7 +73,39 @@ export function usePersonalizedFeed(options: UsePersonalizedFeedOptions = {}) {
             return
           }
 
-          const fetchedPosts = (data || []) as FeedPost[]
+          // Map RPC results to FeedPost format
+          const fetchedPosts: FeedPost[] = (data || []).map((item: {
+            post_id: string
+            score: number
+            user_id: string
+            content: string | null
+            images: string[]
+            type: string
+            created_at: string
+            username: string
+            display_name: string | null
+            avatar_url: string | null
+            likes_count: number
+            comments_count: number
+          }) => ({
+            post_id: item.post_id,
+            user_id: item.user_id,
+            content: item.content,
+            images: item.images || [],
+            videos: [],
+            type: item.type || 'post',
+            visibility: 'public',
+            product_id: null,
+            created_at: item.created_at,
+            engagement_score: item.score || 0,
+            is_following: false,
+            author_username: item.username || 'unknown',
+            author_display_name: item.display_name || null,
+            author_avatar_url: item.avatar_url || null,
+            likes_count: Number(item.likes_count) || 0,
+            comments_count: Number(item.comments_count) || 0,
+            rank_score: item.score || 0,
+          }))
 
           if (reset) {
             setPosts(fetchedPosts)

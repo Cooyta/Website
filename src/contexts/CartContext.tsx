@@ -14,6 +14,15 @@ interface CartItem {
   created_at: string | null;
   updated_at: string | null;
   variant_id: string | null;
+  // Extended product info
+  product?: {
+    id: string;
+    title: string;
+    price: number;
+    seller_id: string;
+    images: string[];
+    stock_quantity: number;
+  };
 }
 
 interface CartContextType {
@@ -48,11 +57,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from("cart_items")
-      .select("*")
+      .select(`
+        *,
+        product:products (
+          id,
+          title,
+          price,
+          seller_id,
+          images,
+          stock_quantity
+        )
+      `)
       .eq("cart_id", profile.id);
 
     if (!error && data) {
-      setItems(data as CartItem[]);
+      // Update unit_price from product if not set
+      const itemsWithPrice = data.map(item => ({
+        ...item,
+        unit_price: item.unit_price || item.product?.price || 0
+      })) as CartItem[];
+      setItems(itemsWithPrice);
     }
 
     setLoading(false);

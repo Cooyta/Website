@@ -29,7 +29,7 @@ const Home = () => {
     content: post.content || '',
     description: '',
     image_urls: post.images || [],
-    video_url: post.video_url,
+    video_url: post.videos?.[0] || undefined,
     price: null,
     sale_type: null,
     auction_end_date: null,
@@ -47,7 +47,7 @@ const Home = () => {
     comments_count: post.comments_count || 0,
     shares_count: 0,
     created_at: post.created_at,
-    taggedProducts: (post as unknown).taggedProducts || [],
+    taggedProducts: [] as { id: string; title: string }[],
   }));
 
   return (
