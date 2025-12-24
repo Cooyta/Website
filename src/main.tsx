@@ -3,6 +3,10 @@
 import "./index.css";
 
 import { StrictMode, Suspense } from "react";
+import { setupGlobalErrorHandling, LoadingFallback } from "@/components/ErrorBoundary";
+
+// Initialize global error handling immediately
+setupGlobalErrorHandling();
 
 // Register service worker for PWA - DISABLED for stability
 // if ('serviceWorker' in navigator) {
@@ -86,11 +90,7 @@ root.render(
                              <ViewedItemsProvider>
                                <SubscriptionProvider>
                                   <SidebarProvider>
-                                    <Suspense fallback={
-                                      <div className="flex items-center justify-center min-h-screen">
-                                        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-                                      </div>
-                                    }>
+                                    <Suspense fallback={<LoadingFallback />}>
                                       <RouterProvider router={router} />
                                     </Suspense>
                                   </SidebarProvider>

@@ -155,7 +155,7 @@ CREATE TRIGGER entity_tags_usage_count
     EXECUTE FUNCTION update_tag_usage_count();
 
 -- Function to get full category path as breadcrumb
-CREATE OR REPLACE FUNCTION get_category_breadcrumb(category_id uuid)
+CREATE OR REPLACE FUNCTION get_category_breadcrumb(p_category_id uuid)
 RETURNS TABLE (
     id uuid,
     name text,
@@ -167,7 +167,7 @@ BEGIN
     WITH RECURSIVE category_path AS (
         SELECT c.id, c.name, c.slug, c.level, c.parent_id
         FROM categories c
-        WHERE c.id = category_id
+        WHERE c.id = p_category_id
         
         UNION ALL
         
@@ -179,10 +179,10 @@ BEGIN
     FROM category_path cp
     ORDER BY cp.level;
 END;
-$$ LANGUAGE sql STABLE;
+$$ LANGUAGE plpgsql STABLE;
 
 -- Function to get all descendants of a category
-CREATE OR REPLACE FUNCTION get_category_descendants(root_category_id uuid)
+CREATE OR REPLACE FUNCTION get_category_descendants(p_root_category_id uuid)
 RETURNS TABLE (
     id uuid,
     name text,
@@ -195,7 +195,7 @@ BEGIN
     WITH RECURSIVE descendants AS (
         SELECT c.id, c.name, c.slug, c.level, c.path
         FROM categories c
-        WHERE c.id = root_category_id
+        WHERE c.id = p_root_category_id
         
         UNION ALL
         
@@ -205,10 +205,10 @@ BEGIN
     )
     SELECT d.id, d.name, d.slug, d.level, d.path
     FROM descendants d
-    WHERE d.id != root_category_id
+    WHERE d.id != p_root_category_id
     ORDER BY d.path;
 END;
-$$ LANGUAGE sql STABLE;
+$$ LANGUAGE plpgsql STABLE;
 
 -- Enable RLS
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
