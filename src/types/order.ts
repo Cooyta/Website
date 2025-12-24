@@ -10,11 +10,27 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
-  user_id: string;
+  buyer_id?: string;
+  seller_id?: string;
+  user_id: string; // Alias for buyer_id for backwards compatibility
 
   status: string;
   total_amount: number;
   currency?: string;
+  shipping_amount?: number;
+  tax_amount?: number;
+  discount_amount?: number;
+
+  shipping_address?: Record<string, unknown>;
+  billing_address?: Record<string, unknown>;
+  payment_method?: string;
+  payment_intent_id?: string;
+  
+  type?: 'product' | 'service' | 'auction';
+  notes?: string;
+  carrier?: string;
+  shipped_at?: string;
+  delivered_at?: string;
 
   order_items: OrderItem[];
 
@@ -25,6 +41,7 @@ export interface Order {
   estimated_delivery?: string;
 
   shipments?: Shipment[];
+  payments?: Payment[];
 }
 
 export interface OrderFilters {

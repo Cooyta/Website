@@ -47,13 +47,26 @@ export interface BaseProduct {
   average_rating?: number
 
   trending_score?: number
-  type?: 'physical' | 'digital' | 'service' | 'auction'
+  type?: 'physical' | 'digital' | 'service'
   condition?: 'new' | 'used' | 'refurbished' | 'handmade'
   status?: 'draft' | 'active' | 'paused' | 'archived'
 
   discount?: number
 
-  // Auction fields
+  // Auction fields (from joined auctions table)
+  auction?: {
+    id: string
+    starting_price: number
+    current_price: number
+    min_increment: number
+    start_time: string
+    end_time: string
+    status: 'upcoming' | 'active' | 'ended' | 'cancelled'
+    winner_id?: string
+    final_price?: number
+    reserve_price?: number
+  }
+  // Legacy auction fields for backward compatibility
   auction_end?: string
   auctionEndDate?: string
   starting_bid?: number
@@ -63,9 +76,13 @@ export interface BaseProduct {
   // Dimensions
   dimensions?: ProductDimensions
 
-  // Seller object
+  // Seller object (from joined profiles table)
   seller?: ProductSeller
   sellerUsername?: string
+  profiles?: ProductSeller // Supabase join format
+
+  created_at?: string
+  updated_at?: string
 }
 
 export type Product = BaseProduct

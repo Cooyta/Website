@@ -131,7 +131,7 @@ export function usePersonalizedFeed(options: UsePersonalizedFeedOptions = {}) {
   )
 
   const fetchBasicPosts = async (reset: boolean, currentOffset: number) => {
-    let query = supabase
+    const query = supabase
       .from('posts')
       .select(
         `

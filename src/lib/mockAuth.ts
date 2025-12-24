@@ -185,8 +185,7 @@ export const supabase = {
   },
 
   // RPC ------------------------------------------------
-  rpc: (fn: string, params?: unknown) => {
-    console.log('Mock RPC call:', fn, params);
+  rpc: (_fn: string, _params?: unknown) => {
     return { data: null, error: null };
   },
 

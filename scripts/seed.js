@@ -1,149 +1,141 @@
 // scripts/seed.js
-import dotenv from "dotenv";
-import { readFileSync } from "fs";
-import { dirname, join } from "path";
-import { fileURLToPath } from "url";
+import dotenv from 'dotenv'
+import { readFileSync } from 'fs'
+import { dirname, join } from 'path'
+import { fileURLToPath } from 'url'
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
 // ================================
 // LOAD ENV
 // ================================
 try {
-  dotenv.config({ path: ".env" });
+  dotenv.config({ path: '.env' })
 } catch {
   try {
-    dotenv.config({ path: join(__dirname, "..", ".env") });
+    dotenv.config({ path: join(__dirname, '..', '.env') })
   } catch {
     try {
-      const envContent = readFileSync(join(__dirname, "..", ".env"), "utf8");
-      envContent.split("\n").forEach((line) => {
-        const [key, ...valueParts] = line.split("=");
-        if (!key || valueParts.length === 0) return;
-        const value = valueParts.join("=").trim();
-        if (value) process.env[key.trim()] = value.replace(/^["']|["']$/g, "");
-      });
+      const envContent = readFileSync(join(__dirname, '..', '.env'), 'utf8')
+      envContent.split('\n').forEach((line) => {
+        const [key, ...valueParts] = line.split('=')
+        if (!key || valueParts.length === 0) return
+        const value = valueParts.join('=').trim()
+        if (value) process.env[key.trim()] = value.replace(/^["']|["']$/g, '')
+      })
     } catch (e) {
-      console.error("❌ Could not load .env:", e.message);
+      console.error('Could not load .env:', e.message)
     }
   }
 }
 
-import { createClient } from "@supabase/supabase-js";
-import { faker } from "@faker-js/faker";
+import { createClient } from '@supabase/supabase-js'
+import { faker } from '@faker-js/faker'
 
 // ================================
-// DEBUG ENV
+// VALIDATE ENV
 // ================================
-console.log("DEBUG: Loaded ENV variables:");
-console.log("SUPABASE_URL =", process.env.SUPABASE_URL);
-console.log(
-  "SUPABASE_SERVICE_ROLE prefix =",
-  process.env.SUPABASE_SERVICE_ROLE
-    ? process.env.SUPABASE_SERVICE_ROLE.slice(0, 15) + "..."
-    : "MISSING"
-);
-
 if (!process.env.SUPABASE_URL) {
-  console.error("❌ Missing SUPABASE_URL");
-  process.exit(1);
+  console.error('Missing SUPABASE_URL')
+  process.exit(1)
 }
 if (!process.env.SUPABASE_SERVICE_ROLE) {
-  console.error("❌ Missing SUPABASE_SERVICE_ROLE");
-  process.exit(1);
+  console.error('Missing SUPABASE_SERVICE_ROLE')
+  process.exit(1)
 }
 
 // ================================
-// INIT
+// INIT SUPABASE CLIENT
 // ================================
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE,
   { auth: { persistSession: false } }
-);
+)
 
-const TABLE_PROFILES = "profiles";
-const TABLE_PRODUCTS = "products";
-const TABLE_POSTS = "posts";
-const TABLE_CATEGORIES = "categories";
+// ================================
+// CONSTANTS
+// ================================
+const TABLE_PROFILES = 'profiles'
+const TABLE_PRODUCTS = 'products'
+const TABLE_POSTS = 'posts'
+const TABLE_CATEGORIES = 'categories'
 
 const USER_TYPES = [
-  { type: "personal", weight: 0.1 },
-  { type: "artisan", weight: 0.2 },
-  { type: "factory", weight: 0.1 },
-  { type: "supermarket", weight: 0.1 },
-  { type: "distributor", weight: 0.1 },
-  { type: "reseller", weight: 0.1 },
-  { type: "service_provider", weight: 0.2 },
-  { type: "brand", weight: 0.1 },
-];
+  { type: 'buyer', weight: 0.4 },
+  { type: 'seller', weight: 0.5 },
+  { type: 'admin', weight: 0.1 },
+]
 
-const SEGMENTS = [
-  "tech_electronics",
-  "fashion",
-  "home_garden",
-  "beauty_health",
-  "books_media",
-  "toys_hobbies",
-  "food_groceries",
-  "automotive_industrial",
-  "arts_crafts",
-  "services_digital",
-];
+const PRODUCT_TYPES = ['physical', 'digital', 'service']
+const PRODUCT_CONDITIONS = ['new', 'used', 'refurbished', 'handmade']
+const POST_TYPES = ['post', 'review', 'promotion', 'announcement']
 
+// ================================
+// HELPER FUNCTIONS
+// ================================
 function pickUserType() {
-  const r = Math.random();
-  let acc = 0;
+  const r = Math.random()
+  let acc = 0
   for (const t of USER_TYPES) {
-    acc += t.weight;
-    if (r <= acc) return t.type;
+    acc += t.weight
+    if (r <= acc) return t.type
   }
-  return "personal";
-}
-
-function pickSegment() {
-  return faker.helpers.arrayElement(SEGMENTS);
+  return 'buyer'
 }
 
 function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
 // ================================
-// CREATE PROFILE + PRODUCTS
+// FETCH CATEGORIES
 // ================================
-async function createProfileWithProducts() {
-  const userType = pickUserType();
-  const segment = pickSegment();
+async function fetchCategories() {
+  const { data, error } = await supabase
+    .from(TABLE_CATEGORIES)
+    .select('path, level')
+    .eq('is_active', true)
+    .gte('level', 2)
+  
+  if (error) {
+    console.error('Failed to fetch categories:', error.message)
+    return []
+  }
+  
+  return data || []
+}
 
+// ================================
+// CREATE PROFILE WITH PRODUCTS
+// ================================
+async function createProfileWithProducts(categories) {
+  const userType = pickUserType()
   const username = faker.internet
     .username()
     .toLowerCase()
-    .replace(/[^a-z0-9_]/g, "");
-  const email = `${username}@demo.com`;
+    .replace(/[^a-z0-9_]/g, '')
+  const email = `${username}@demo.com`
+  const displayName = faker.person.fullName()
+  const bio = faker.lorem.sentences(2)
 
-  const displayName = faker.person.fullName();
-  const bio = faker.lorem.sentences(2);
-  const avatarUrl = faker.image.avatar();
-
-  // CREATE AUTH USER
-  const password = faker.internet.password({ length: 12 });
-  const { data: authData, error: authError } =
-    await supabase.auth.admin.createUser({
-      email,
-      password,
-      user_metadata: { username, display_name: displayName },
-    });
+  // Create auth user
+  const password = faker.internet.password({ length: 12 })
+  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+    email,
+    password,
+    user_metadata: { username, display_name: displayName },
+  })
 
   if (authError) {
-    console.error(`❌ Auth user error (${username}):`, authError.message);
-    return null;
+    console.error(`Auth user error (${username}):`, authError.message)
+    return null
   }
 
-  const profileId = authData.user.id;
+  const profileId = authData.user.id
 
-  // CREATE PROFILE ROW
+  // Create profile row
   const { error: profileErr } = await supabase.from(TABLE_PROFILES).insert({
     id: profileId,
     username,
@@ -151,222 +143,155 @@ async function createProfileWithProducts() {
     bio,
     avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
     user_type: userType,
-    segment,
-  });
+    role: userType === 'admin' ? 'admin' : 'user',
+  })
 
   if (profileErr) {
-    console.error(`❌ Profile error (${username}):`, profileErr.message);
-    return null;
+    console.error(`Profile error (${username}):`, profileErr.message)
+    return null
   }
 
-  console.log(`\n✅ Created profile: ${username} (${userType}, ${segment})`);
-  console.log(`   📧 Email: ${email} / Password: ${password}`);
-
-  // CREATE PRODUCTS (1–5)
-  const productsToCreate = randomInt(1, 5);
-
-  for (let i = 0; i < productsToCreate; i++) {
-    const title = faker.commerce.productName();
-    const description = faker.commerce.productDescription();
-    const price = Number(faker.commerce.price({ min: 10, max: 500 }));
-    const type = faker.helpers.arrayElement([
-      "product",
-      "service",
-      "auction",
-      "custom_order",
-    ]);
-
-    const stockQuantity =
-      type === "service" ? 0 : randomInt(1, 100);
-
-    const isAvailable = faker.datatype.boolean();
-
-    const { error: productError } = await supabase
-      .from(TABLE_PRODUCTS)
-      .insert({
-        user_id: profileId,
+  // Create products for sellers
+  if (userType === 'seller' && categories.length > 0) {
+    const productsToCreate = randomInt(2, 8)
+    
+    for (let i = 0; i < productsToCreate; i++) {
+      const category = faker.helpers.arrayElement(categories)
+      const productType = faker.helpers.arrayElement(PRODUCT_TYPES)
+      const condition = faker.helpers.arrayElement(PRODUCT_CONDITIONS)
+      
+      const { error: productError } = await supabase.from(TABLE_PRODUCTS).insert({
         seller_id: profileId,
-        title,
-        description,
-        price,
-        currency: "USD",
-        type,
+        title: faker.commerce.productName(),
+        description: faker.commerce.productDescription(),
+        price: Number(faker.commerce.price({ min: 10, max: 500 })),
+        currency: 'USD',
+        type: productType,
+        condition: condition,
+        category_path: category.path,
         images: [faker.image.url()],
-        stock_quantity:
-          stockQuantity === null ? null : stockQuantity,
-        is_available: isAvailable,
-         category: segment,
-      });
+        stock_quantity: productType === 'service' ? 0 : randomInt(1, 100),
+        is_available: true,
+        status: 'active',
+        tags: faker.helpers.arrayElements(['trending', 'new', 'sale', 'featured'], randomInt(0, 2)),
+      })
 
-    if (productError) {
-      console.error(
-        `❌ Product error for ${username}:`,
-        productError.message
-      );
+      if (productError) {
+        console.error(`Product error for ${username}:`, productError.message)
+      }
     }
   }
 
-  console.log(`   → Created ${productsToCreate} products for ${username}`);
-
-  // CREATE POSTS (2–5)
-  const postsToCreate = randomInt(2, 5);
+  // Create posts
+  const postsToCreate = randomInt(1, 4)
   for (let i = 0; i < postsToCreate; i++) {
-    const type = faker.helpers.arrayElement([
-      "text",
-      "product_promo",
-      "service_promo",
-      "blog",
-      "skill_showcase",
-    ]);
-
-    // Random language for top 5: English, Mandarin, Spanish, Hindi, Arabic
-    const languages = ['en', 'zh_CN', 'es', 'hi', 'ar'];
-    const lang = faker.helpers.arrayElement(languages);
-    faker.locale = lang;
-
-    let content;
-    if (type === 'product_promo') {
-      content = `${faker.commerce.productName()} - ${faker.commerce.productDescription()} for $${faker.commerce.price()}`;
-    } else {
-      content = faker.company.buzzPhrase();
-    }
-
-    // Reset to English
-    faker.locale = 'en';
-
-    const { error: postError } = await supabase
-      .from(TABLE_POSTS)
-      .insert({
-         user_id: profileId,
-        content,
-        images: Array.from({length: randomInt(1,3)}, () => faker.image.url()),
-        type,
-        visibility: "public",
-      });
+    const postType = faker.helpers.arrayElement(POST_TYPES)
+    
+    const { error: postError } = await supabase.from(TABLE_POSTS).insert({
+      user_id: profileId,
+      content: faker.lorem.paragraph(),
+      images: Array.from({ length: randomInt(0, 3) }, () => faker.image.url()),
+      type: postType,
+      visibility: 'public',
+    })
 
     if (postError) {
-      console.error(
-        `❌ Post error for ${username}:`,
-        postError.message
-      );
+      console.error(`Post error for ${username}:`, postError.message)
     }
   }
 
-  console.log(`   → Created ${postsToCreate} posts for ${username}`);
-
-  return profileId;
+  return profileId
 }
 
 // ================================
-// INTERACTIONS
+// ADD INTERACTIONS
 // ================================
 async function addInteractions(profileIds) {
-  console.log("\n🔗 Adding interactions...");
-
-  // Follows
+  // Follows - use correct column name: following_id
   for (const id of profileIds) {
-    const followCount = randomInt(5, 15);
+    const followCount = randomInt(3, 10)
     const others = profileIds
       .filter((x) => x !== id)
       .sort(() => 0.5 - Math.random())
-      .slice(0, followCount);
+      .slice(0, followCount)
 
     for (const target of others) {
-      await supabase.from("follows").insert({
+      await supabase.from('follows').upsert({
         follower_id: id,
-        followed_id: target,
-      });
+        following_id: target, // Fixed: was 'followed_id'
+      }, { onConflict: 'follower_id,following_id' })
     }
   }
 
-  console.log("   → Added follows");
-
   // Fetch posts
-  const { data: posts } = await supabase
-    .from(TABLE_POSTS)
-    .select("id, user_id");
-
-  if (!posts) return;
+  const { data: posts } = await supabase.from(TABLE_POSTS).select('id, user_id')
+  if (!posts) return
 
   // Likes
   for (const post of posts) {
-    const likeCount = randomInt(0, 10);
+    const likeCount = randomInt(0, 8)
     const likers = profileIds
       .filter((id) => id !== post.user_id)
       .sort(() => 0.5 - Math.random())
-      .slice(0, likeCount);
+      .slice(0, likeCount)
 
     for (const liker of likers) {
-      await supabase.from("post_likes").insert({
+      await supabase.from('post_likes').upsert({
         post_id: post.id,
         user_id: liker,
-      });
+      }, { onConflict: 'post_id,user_id' })
     }
   }
-
-  console.log("   → Added likes");
 
   // Comments
   for (const post of posts) {
-    const commentCount = randomInt(0, 5);
+    const commentCount = randomInt(0, 3)
     for (let i = 0; i < commentCount; i++) {
       const commenter = faker.helpers.arrayElement(
         profileIds.filter((id) => id !== post.user_id)
-      );
-      await supabase.from("post_comments").insert({
-        post_id: post.id,
-        user_id: commenter,
-        content: faker.lorem.sentences(1),
-      });
+      )
+      if (commenter) {
+        await supabase.from('post_comments').insert({
+          post_id: post.id,
+          user_id: commenter,
+          content: faker.lorem.sentences(1),
+        })
+      }
     }
   }
-
-  console.log("   → Added comments");
 }
 
 // ================================
 // MAIN
 // ================================
 async function main() {
-  console.log("🚀 Starting seeding...");
+  const totalProfiles = 50
+  const created = []
 
-  const totalProfiles = 100;
-  const created = [];
+  // Fetch existing categories
+  const categories = await fetchCategories()
+  
+  if (categories.length === 0) {
+    console.error('No categories found. Please run category seed first.')
+    process.exit(1)
+  }
 
   for (let i = 0; i < totalProfiles; i++) {
-    const id = await createProfileWithProducts();
-    if (id) created.push(id);
+    const id = await createProfileWithProducts(categories)
+    if (id) created.push(id)
+    
+    if ((i + 1) % 10 === 0) {
+      console.info(`Progress: ${i + 1}/${totalProfiles} profiles created`)
+    }
   }
 
-  console.log(`\n✅ Created ${created.length} profiles`);
+  await addInteractions(created)
 
-  // Insert categories
-  const categories = [
-    { name: "Electronics" },
-    { name: "Clothing" },
-    { name: "Home & Garden" },
-    { name: "Books" },
-    { name: "Sports" },
-    { name: "Toys" },
-    { name: "Automotive" },
-    { name: "Art & Crafts" },
-  ];
-
-  for (const cat of categories) {
-    await supabase.from(TABLE_CATEGORIES).upsert(cat, {
-      onConflict: "name",
-    });
-  }
-
-  console.log(`\n✅ Inserted ${categories.length} categories`);
-
-  await addInteractions(created);
-
-  console.log("\n🎉 DONE — Seeding completed successfully!");
-  process.exit(0);
+  console.info(`Seeding completed: ${created.length} profiles created`)
+  process.exit(0)
 }
 
 main().catch((err) => {
-  console.error("❌ Seed crashed:", err);
-  process.exit(1);
-});
+  console.error('Seed failed:', err)
+  process.exit(1)
+})
