@@ -20,11 +20,13 @@ const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 
 // User pages
 const Profile = lazy(() => import("./pages/Profile"));
-const UserAccount = lazy(() => import("./pages/Profile")); // Alias for backward compatibility
+const UserProfile = lazy(() => import("./pages/UserProfile"));
 const SellerProfile = lazy(() => import("./pages/SellerProfile"));
 const Seller = lazy(() => import("./pages/Seller"));
 const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
 const SellerOrderManagement = lazy(() => import("./pages/SellerOrderManagement"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Notifications = lazy(() => import("./pages/Notifications"));
 
 // Social pages
 const PostDetail = lazy(() => import("./pages/PostDetail"));
@@ -65,6 +67,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // Information pages
 const AboutUs = lazy(() => import("./pages/AboutUs"));
+const Contact = lazy(() => import("./pages/Contact"));
 const HelpAndSupportCenter = lazy(() => import("./pages/HelpAndSupportCenter"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
@@ -79,6 +82,15 @@ const BrandPagesAndManufacturerHub = lazy(() => import("./pages/BrandPagesAndMan
 const OnsiteCurrencyAndRewards = lazy(() => import("./pages/OnsiteCurrencyAndRewards"));
 const CommunityForum = lazy(() => import("./pages/CommunityForum"));
 const Blog = lazy(() => import("./pages/Blog"));
+
+// Legal & Policy pages
+const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
+const SellerPolicy = lazy(() => import("./pages/SellerPolicy"));
+const BuyerProtection = lazy(() => import("./pages/BuyerProtection"));
+const CommunityGuidelines = lazy(() => import("./pages/CommunityGuidelines"));
+const Security = lazy(() => import("./pages/Security"));
+const GDPR = lazy(() => import("./pages/GDPR"));
+const DMCA = lazy(() => import("./pages/DMCA"));
 
 // Dispute resolution
 const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
@@ -175,7 +187,23 @@ export const router = createBrowserRouter([
     path: "/account",
     element: (
       <Layout>
-        <UserAccount />
+        <Profile />
+      </Layout>
+    ),
+  },
+  {
+    path: "/settings",
+    element: (
+      <Layout>
+        <Settings />
+      </Layout>
+    ),
+  },
+  {
+    path: "/notifications",
+    element: (
+      <Layout>
+        <Notifications />
       </Layout>
     ),
   },
@@ -440,6 +468,14 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/contact",
+    element: (
+      <Layout>
+        <Contact />
+      </Layout>
+    ),
+  },
+  {
     path: "/help",
     element: (
       <Layout>
@@ -552,12 +588,81 @@ export const router = createBrowserRouter([
     ),
   },
 
+  // Legal & Policy pages
+  {
+    path: "/cookies",
+    element: (
+      <Layout>
+        <CookiePolicy />
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller-policy",
+    element: (
+      <Layout>
+        <SellerPolicy />
+      </Layout>
+    ),
+  },
+  {
+    path: "/buyer-protection",
+    element: (
+      <Layout>
+        <BuyerProtection />
+      </Layout>
+    ),
+  },
+  {
+    path: "/community-guidelines",
+    element: (
+      <Layout>
+        <CommunityGuidelines />
+      </Layout>
+    ),
+  },
+  {
+    path: "/security",
+    element: (
+      <Layout>
+        <Security />
+      </Layout>
+    ),
+  },
+  {
+    path: "/gdpr",
+    element: (
+      <Layout>
+        <GDPR />
+      </Layout>
+    ),
+  },
+  {
+    path: "/dmca",
+    element: (
+      <Layout>
+        <DMCA />
+      </Layout>
+    ),
+  },
+
   // Dispute resolution
   {
     path: "/disputes",
     element: (
       <Layout>
         <DisputeResolution />
+      </Layout>
+    ),
+  },
+
+  // Vanity URL for user profiles (must be last to avoid conflicts)
+  // This catches /:username routes like /cooyta
+  {
+    path: "/:username",
+    element: (
+      <Layout>
+        <UserProfile />
       </Layout>
     ),
   },

@@ -32,8 +32,9 @@ export const MobileNavigation = () => {
     { title: 'Sell', url: '/seller', icon: ShoppingCart },
     { title: 'Wishlist', url: '/wishlist', icon: MessageCircle },
     { title: 'Orders', url: '/orders', icon: User },
+    { title: 'Notifications', url: '/notifications', icon: MessageCircle },
     { title: 'Community', url: '/forum', icon: MessageCircle },
-    { title: 'Settings', url: '/profile', icon: User },
+    { title: 'Settings', url: '/settings', icon: User },
   ];
 
   return (

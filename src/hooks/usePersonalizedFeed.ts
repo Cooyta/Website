@@ -127,6 +127,7 @@ export function usePersonalizedFeed(options: UsePersonalizedFeedOptions = {}) {
         setLoadingMore(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [user, feedType, limit, offset, enabled]
   )
 
@@ -205,6 +206,7 @@ export function usePersonalizedFeed(options: UsePersonalizedFeedOptions = {}) {
   // Initial load and reload when feedType changes
   useEffect(() => {
     fetchPosts(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedType, user?.id])
 
   // Subscribe to real-time updates for new posts

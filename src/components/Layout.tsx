@@ -1,15 +1,15 @@
-import { ReactNode } from 'react';
-import { Suspense } from 'react';
-import { LoadingSpinner } from './LoadingSpinner';
-import { RightSidebar } from './RightSidebar';
-import { Header } from './Header';
-import { LeftSidebar } from './LeftSidebar';
-import { MobileNavigation } from './MobileNavigation';
-import { Toaster } from '@/components/ui/toaster';
-import { Toaster as Sonner } from '@/components/ui/sonner';
+import { ReactNode } from 'react'
+import { Suspense } from 'react'
+import { LoadingSpinner } from './LoadingSpinner'
+import { RightSidebar } from './RightSidebar'
+import { Header } from './Header'
+import { LeftSidebar } from './LeftSidebar'
+import { MobileNavigation } from './MobileNavigation'
+import { Toaster } from '@/components/ui/toaster'
+import { Toaster as Sonner } from '@/components/ui/sonner'
 
 export const Layout = ({ children }: { children: ReactNode }) => (
-  <div className="w-screen h-screen bg-background grid grid-cols-[280px_1fr_320px] grid-rows-[64px_1fr] overflow-hidden">
+  <div className="min-h-screen bg-background flex flex-col">
     {/* Skip to main content link for accessibility */}
     <a
       href="#main-content"
@@ -18,37 +18,42 @@ export const Layout = ({ children }: { children: ReactNode }) => (
       Skip to main content
     </a>
 
-    {/* Header spans full width */}
-    <header className="col-span-3 row-span-1">
+    {/* Header - Fixed at top */}
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <Header />
     </header>
 
-    {/* Left Sidebar - Fixed 280px width */}
-    <aside className="col-span-1 row-span-1 row-start-2 overflow-hidden">
-      <LeftSidebar />
-    </aside>
+    {/* Main content area with sidebars */}
+    <div className="flex-1 flex">
+      {/* Left Sidebar - Hidden on mobile, visible on lg+ */}
+      <aside className="hidden lg:block w-64 xl:w-72 shrink-0 border-r overflow-y-auto sticky top-16 h-[calc(100vh-4rem)]">
+        <LeftSidebar />
+      </aside>
 
-    {/* Main Content - Flexible width with proper constraints */}
-    <main
-      id="main-content"
-      className="col-span-1 row-span-1 row-start-2 p-6 overflow-auto min-h-0"
-      role="main"
-      aria-label="Main content"
-    >
-      <div className="max-w-4xl mx-auto min-h-full">
-        <Suspense fallback={<LoadingSpinner />}>
-          {children}
-        </Suspense>
-      </div>
-    </main>
+      {/* Main Content - Full width on mobile, constrained on desktop */}
+      <main
+        id="main-content"
+        className="flex-1 min-w-0 overflow-y-auto"
+        role="main"
+        aria-label="Main content"
+      >
+        <div className="container mx-auto px-4 py-6 max-w-4xl">
+          <Suspense fallback={<LoadingSpinner />}>
+            {children}
+          </Suspense>
+        </div>
+      </main>
 
-    {/* Right Sidebar - Fixed 320px width */}
-    <aside className="col-span-1 row-span-1 row-start-2 overflow-hidden">
-      <RightSidebar />
-    </aside>
+      {/* Right Sidebar - Hidden on mobile/tablet, visible on xl+ */}
+      <aside className="hidden xl:block w-80 shrink-0 border-l overflow-y-auto sticky top-16 h-[calc(100vh-4rem)]">
+        <RightSidebar />
+      </aside>
+    </div>
 
+    {/* Mobile Navigation - Fixed at bottom, visible only on mobile */}
     <MobileNavigation />
+    
     <Toaster />
     <Sonner />
   </div>
-);
+)
