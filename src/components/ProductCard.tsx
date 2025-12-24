@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, ShoppingCart, Package, TrendingUp, Plus, Minus, Heart, Eye, ThumbsUp, MessageSquare, Gavel } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -207,7 +207,7 @@ const BidModal = ({
   </Dialog>
 );
 
-export const ProductCard = ({
+const ProductCardComponent = ({
   id, title, price, image, rating = 0, reviews = 0, type, inStock = true,
   seller, sellerId, category, discount, qtySold, saleType = 'selling', auctionEndDate, auction,
   variant = 'default', showQuickActions = true, priority = 'low'
@@ -756,3 +756,21 @@ export const ProductCard = ({
     </>
   );
 };
+
+// Memoized ProductCard - only re-renders when props change
+export const ProductCard = memo(ProductCardComponent, (prevProps, nextProps) => {
+  // Custom comparison for performance
+  // Only re-render if these key props change
+  return (
+    prevProps.id === nextProps.id &&
+    prevProps.price === nextProps.price &&
+    prevProps.title === nextProps.title &&
+    prevProps.image === nextProps.image &&
+    prevProps.inStock === nextProps.inStock &&
+    prevProps.discount === nextProps.discount &&
+    prevProps.rating === nextProps.rating &&
+    prevProps.variant === nextProps.variant &&
+    prevProps.auction?.current_price === nextProps.auction?.current_price &&
+    prevProps.auction?.status === nextProps.auction?.status
+  );
+});
