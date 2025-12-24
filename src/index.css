@@ -1,3 +1,6 @@
+/* Mobile-first responsive styles - must be imported before Tailwind */
+@import './styles/mobile.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
