@@ -14,6 +14,7 @@ const Search = lazy(() => import("./pages/Search"));
 const CategoriesPage = lazy(() => import("./pages/CategoriesPage"));
 const SubCategoriesPage = lazy(() => import("./pages/SubCategoriesPage"));
 const CategoryProductsPage = lazy(() => import("./pages/CategoryProductsPage"));
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
 
 // Product pages
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
@@ -168,6 +169,50 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <CategoryProductsPage />
+      </Layout>
+    ),
+  },
+
+  // New category browsing routes
+  {
+    path: "/products",
+    element: (
+      <Layout>
+        <CategoryPage entityType="product" />
+      </Layout>
+    ),
+  },
+  {
+    path: "/products/:category",
+    element: (
+      <Layout>
+        <CategoryPage entityType="product" />
+      </Layout>
+    ),
+  },
+  {
+    path: "/products/:category/*",
+    element: (
+      <Layout>
+        <CategoryPage entityType="product" />
+      </Layout>
+    ),
+  },
+
+  // Content browsing routes
+  {
+    path: "/content",
+    element: (
+      <Layout>
+        <CategoryPage entityType="content" />
+      </Layout>
+    ),
+  },
+  {
+    path: "/content/:category",
+    element: (
+      <Layout>
+        <CategoryPage entityType="content" />
       </Layout>
     ),
   },
