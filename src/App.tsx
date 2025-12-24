@@ -104,6 +104,10 @@ const DMCA = lazy(() => import("./pages/DMCA"));
 // Dispute resolution
 const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
 
+// Create pages
+const CreatePost = lazy(() => import("./pages/CreatePost"));
+const CreateProduct = lazy(() => import("./pages/CreateProduct"));
+
 // Seller sub-pages
 const NewProduct = lazy(() => import("./pages/seller/NewProduct"));
 const EditProduct = lazy(() => import("./pages/seller/EditProduct"));
@@ -753,6 +757,24 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <DisputeResolution />
+      </Layout>
+    ),
+  },
+
+  // Create pages (must be before catch-all username route)
+  {
+    path: "/create-post",
+    element: (
+      <Layout>
+        <CreatePost />
+      </Layout>
+    ),
+  },
+  {
+    path: "/create-product",
+    element: (
+      <Layout>
+        <CreateProduct />
       </Layout>
     ),
   },

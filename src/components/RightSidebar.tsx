@@ -1,491 +1,294 @@
 // src/components/RightSidebar.tsx
+// Activity-only sidebar (chat moved to floating popup)
 
-import { Link } from "react-router-dom";
-import { useUser } from "@/contexts/UserContext";
-import { useNotifications } from "@/contexts/NotificationsContext";
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Search, Plus, ChevronDown } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/integrations/supabase/client'
+import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import {
   MessageSquare,
   Heart,
   AtSign,
   UserPlus,
   Share,
-  Clock,
-  Users,
-  MessageCircle,
-  Send
-} from 'lucide-react';
+  ShoppingBag,
+  Gavel,
+  Star,
+  ChevronDown,
+  Bell,
+  TrendingUp
+} from 'lucide-react'
 
 interface Activity {
-  id: string;
-  type: string;
-  message: string;
-  time: string;
-  icon: React.ComponentType<{ className?: string }>;
+  id: string
+  type: string
+  message: string
+  time: string
+  icon: React.ComponentType<{ className?: string }>
 }
 
-interface Chat {
-  id: string;
-  name: string;
-  message: string;
-  time: string;
-  online?: boolean;
-  unread?: number;
+type ActivityTimeframe = '24h' | '7d' | '30d'
+
+const formatRelativeTime = (date: Date): string => {
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  const mins = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins}m ago`
+  if (hours < 24) return `${hours}h ago`
+  if (days < 7) return `${days}d ago`
+  return date.toLocaleDateString()
 }
 
-interface SearchResult {
-  id: string;
-  username: string | null;
-  display_name: string | null;
-  avatar_url?: string | null;
+const timeframeLabels: Record<ActivityTimeframe, string> = {
+  '24h': 'Last 24 hours',
+  '7d': 'Last 7 days',
+  '30d': 'Last 30 days'
 }
 
-interface ConversationParticipant {
-  user_id: string;
-  profiles: {
-    username: string | null;
-    display_name: string | null;
-  } | null;
-}
-
-export function RightSidebar() {
-  const { profile } = useUser();
-  const { notifications } = useNotifications();
-  const { user } = useAuth();
-  const [activityTimeframe, setActivityTimeframe] = useState<'24h' | '7d' | '30d'>('24h');
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [recentChats, setRecentChats] = useState<Chat[]>([]);
-  const [loadingActivities, setLoadingActivities] = useState(false);
-  const [loadingChats, setLoadingChats] = useState(false);
-  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
-  const [chatSearchQuery, setChatSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
-
-  // Fetch user activities from notifications
-  useEffect(() => {
-    const fetchActivities = async () => {
-      if (!user?.id) return;
-
-      setLoadingActivities(true);
-      try {
-        // Get recent notifications and convert to activities
-        const { data: recentNotifications } = await supabase
-          .from('notifications')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(10);
-
-        if (recentNotifications && recentNotifications.length > 0) {
-          const activityData = recentNotifications.map(notification => {
-            let icon = MessageSquare;
-            let message = notification.title || notification.description || 'New notification';
-
-            // Map notification types to icons and messages
-            switch (notification.type) {
-              case 'like':
-                icon = Heart;
-                message = 'Your post received a like';
-                break;
-              case 'comment':
-                icon = MessageSquare;
-                message = 'Someone commented on your post';
-                break;
-              case 'follow':
-                icon = UserPlus;
-                message = 'You have a new follower';
-                break;
-              case 'mention':
-                icon = AtSign;
-                message = 'You were mentioned in a post';
-                break;
-              case 'share':
-                icon = Share;
-                message = 'Your post was shared';
-                break;
-            }
-
-            return {
-              id: notification.id,
-              type: notification.type,
-              message,
-              time: notification.created_at ? new Date(notification.created_at).toLocaleDateString() : 'Unknown',
-              icon,
-            } as Activity;
-          });
-
-          setActivities(activityData);
-        } else {
-          setActivities([]);
-        }
-      } catch (error) {
-        console.error('Error fetching activities:', error);
-        setActivities([]);
-      } finally {
-        setLoadingActivities(false);
-      }
-    };
-
-    fetchActivities();
-  }, [user?.id]);
-
-  // Fetch recent chats from conversations
-  useEffect(() => {
-    const fetchRecentChats = async () => {
-      if (!user?.id) return;
-
-      setLoadingChats(true);
-      try {
-        // Get recent conversations
-        const { data: conversations } = await supabase
-          .from('conversations')
-          .select(`
-            id,
-            participants:conversation_participants(
-              user_id,
-              profiles(username, display_name)
-            ),
-            last_message:messages(
-              content,
-              created_at,
-              sender_id
-            )
-          `)
-          .or(`participant1.eq.${user.id},participant2.eq.${user.id}`)
-          .order('updated_at', { ascending: false })
-          .limit(5);
-
-        if (conversations && conversations.length > 0) {
-          const chatData = conversations.map(conversation => {
-            const otherParticipant = (conversation.participants as ConversationParticipant[])?.find((p) => p.user_id !== user.id);
-            const lastMessage = conversation.last_message?.[0];
-
-            return {
-              id: conversation.id,
-              name: otherParticipant?.profiles?.display_name || otherParticipant?.profiles?.username || 'Unknown User',
-              message: lastMessage?.content || 'No messages yet',
-              time: lastMessage?.created_at ? new Date(lastMessage.created_at).toLocaleDateString() : 'Never',
-              online: false, // TODO: Implement online status
-              unread: 0, // TODO: Implement unread count
-            };
-          });
-
-          setRecentChats(chatData);
-        } else {
-          setRecentChats([]);
-        }
-      } catch (error) {
-        console.error('Error fetching chats:', error);
-        setRecentChats([]);
-      } finally {
-        setLoadingChats(false);
-      }
-    };
-
-    fetchRecentChats();
-  }, [user?.id]);
-
-  // Search for users to start new conversations
-  const searchUsers = async (query: string) => {
-    if (!query.trim() || !user?.id) return;
-
-    setSearching(true);
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, username, display_name, avatar_url')
-        .neq('id', user.id) // Exclude current user
-        .or(`username.ilike.%${query}%,display_name.ilike.%${query}%`)
-        .limit(10);
-
-      if (error) throw error;
-      setSearchResults(data || []);
-    } catch (error) {
-      console.error('Error searching users:', error);
-      setSearchResults([]);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleSearchChange = (query: string) => {
-    setChatSearchQuery(query);
-    if (query.trim().length > 0) {
-      searchUsers(query);
-    } else {
-      setSearchResults([]);
-    }
-  };
-
-  const startNewConversation = async (otherUserId: string) => {
-    if (!user?.id) return;
-
-    try {
-      // Check if conversation already exists between these two users
-      const { data: existingParticipants } = await supabase
-        .from('conversation_participants')
-        .select('conversation_id')
-        .in('user_id', [user.id, otherUserId]);
-
-      // Group by conversation and check for pairs
-      const conversationCounts: { [key: string]: number } = {};
-      existingParticipants?.forEach(participant => {
-        conversationCounts[participant.conversation_id] = (conversationCounts[participant.conversation_id] || 0) + 1;
-      });
-
-      // Find conversation with exactly 2 participants (both users)
-      const existingConversationId = Object.keys(conversationCounts).find(
-        convId => conversationCounts[convId] === 2
-      );
-
-      if (existingConversationId) {
-        // Conversation exists, navigate to it
-        // TODO: Navigate to conversation
-      } else {
-        // Create new conversation
-        const { data: newConversation, error: convError } = await supabase
-          .from('conversations')
-          .insert({ is_group: false })
-          .select()
-          .single();
-
-        if (convError) throw convError;
-
-        // Add participants
-        const { error: partError } = await supabase
-          .from('conversation_participants')
-          .insert([
-            { conversation_id: newConversation.id, user_id: user.id },
-            { conversation_id: newConversation.id, user_id: otherUserId }
-          ]);
-
-        if (partError) throw partError;
-
-        // TODO: Navigate to new conversation
-      }
-
-      setShowNewChatDialog(false);
-      setChatSearchQuery("");
-      setSearchResults([]);
-    } catch (error) {
-      console.error('Error starting conversation:', error);
-    }
-  };
-
+// Logged out view component
+function LoggedOutView() {
   return (
-    <div className="hidden lg:block h-full border-l bg-background flex flex-col">
-      <div className="flex flex-col h-full">
-
-        {/* Top Panel (Activity Stream) - Fixed height with scrollbar */}
-        <div className="h-[calc(50vh-32px)] p-4 border-b flex flex-col overflow-hidden">
-          <Tabs defaultValue="activity" className="flex flex-col h-full">
-              <TabsList className="grid w-full grid-cols-1 mb-2 flex-shrink-0">
-                <div className="flex items-center justify-between w-full px-3">
-                  <TabsTrigger value="activity" className="flex-1 text-left data-[state=active]:bg-transparent data-[state=active]:shadow-none">
-                    Activity
-                  </TabsTrigger>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                        <ChevronDown className="h-3 w-3" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {(['24h', '7d', '30d'] as const).map((timeframe) => (
-                        <DropdownMenuItem
-                          key={timeframe}
-                          onClick={() => setActivityTimeframe(timeframe)}
-                          className={activityTimeframe === timeframe ? "bg-accent" : ""}
-                        >
-                          {timeframe}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </TabsList>
-
-              <TabsContent value="activity" className="flex-1 overflow-hidden flex flex-col">
-              {/* Activity Stream with custom scrollbar - takes remaining space */}
-              <div className="custom-scrollbar overflow-y-auto flex-1 space-y-3">
-                {loadingActivities ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <Clock className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Loading activities...</p>
-                  </div>
-                ) : activities.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No recent activities</p>
-                  </div>
-                ) : (
-                  activities.map((activity: Activity) => {
-                    const Icon = activity.icon;
-                    return (
-                      <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors">
-                        <div className="p-1.5 rounded-full bg-primary/10">
-                          <Icon className="h-3 w-3 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm">{activity.message}</p>
-                          <p className="text-xs text-muted-foreground">{activity.time}</p>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Bottom Panel (Chat Interface) - Chat segment from tabs to New Chat button */}
-        <div className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 min-h-0 flex flex-col p-4 pb-0">
-            <Tabs defaultValue="recent" className="flex flex-col min-h-0 flex-1">
-              <TabsList className="grid w-full grid-cols-3 mb-2 flex-shrink-0">
-                <TabsTrigger value="recent" className="text-xs">Recent</TabsTrigger>
-                <TabsTrigger value="online" className="text-xs">Online</TabsTrigger>
-                <TabsTrigger value="groups" className="text-xs">Groups</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="recent" className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
-                {loadingChats ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Loading chats...</p>
-                  </div>
-                ) : recentChats.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-4">
-                    <MessageCircle className="h-6 w-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No recent conversations</p>
-                  </div>
-                ) : (
-                  recentChats.map((chat: Chat) => (
-                    <div key={chat.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
-                      <div className="relative">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src="" />
-                          <AvatarFallback>{chat.name[0]}</AvatarFallback>
-                        </Avatar>
-                        {chat.online && (
-                          <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-green-500 rounded-full border-2 border-background" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{chat.name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{chat.message}</p>
-                      </div>
-                      <div className="flex flex-col items-end gap-1">
-                        <p className="text-xs text-muted-foreground">{chat.time}</p>
-                        {chat.unread && chat.unread > 0 && (
-                          <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center text-xs">
-                            {chat.unread}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </TabsContent>
-
-              <TabsContent value="online" className="flex-1 overflow-y-auto custom-scrollbar pr-1">
-                <div className="text-center text-muted-foreground py-8">
-                  <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">There are no friends online at this point</p>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="groups" className="flex-1 overflow-y-auto custom-scrollbar pr-1">
-                <div className="text-center text-muted-foreground py-8">
-                  <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">There are no group chats at this point</p>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-
-           {/* New Chat Button */}
-           <div className="p-4 pt-2">
-             <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
-               <DialogTrigger asChild>
-                 <Button variant="ghost" size="sm" className="w-full text-xs justify-start">
-                   <Plus className="h-4 w-4 mr-2" />
-                   New Chat
-                 </Button>
-               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Start New Conversation</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="relative">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search for friends or users..."
-                      value={chatSearchQuery}
-                      onChange={(e) => handleSearchChange(e.target.value)}
-                      className="pl-8"
-                    />
-                  </div>
-
-                  <div className="max-h-60 overflow-y-auto space-y-2">
-                    {searching ? (
-                      <div className="text-center text-muted-foreground py-4">
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
-                        <p className="text-sm">Searching...</p>
-                      </div>
-                    ) : searchResults.length === 0 && chatSearchQuery.trim() ? (
-                      <div className="text-center text-muted-foreground py-4">
-                        <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">No users found</p>
-                      </div>
-                    ) : searchResults.length === 0 ? (
-                      <div className="text-center text-muted-foreground py-4">
-                        <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">Start typing to search for users</p>
-                      </div>
-                    ) : (
-                      searchResults.map((user) => (
-                        <div
-                          key={user.id}
-                          className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent cursor-pointer"
-                          onClick={() => startNewConversation(user.id)}
-                        >
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={user.avatar_url || undefined} />
-                            <AvatarFallback>{user.display_name?.[0] || user.username?.[0]}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium truncate">
-                              {user.display_name || user.username}
-                            </p>
-                            {user.username && user.display_name && (
-                              <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
-                            )}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-               </DialogContent>
-            </Dialog>
-          </div>
+    <div className="h-full flex flex-col p-4">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-semibold text-lg flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-primary" />
+          Trending
+        </h3>
+      </div>
+      <div className="flex-1 flex items-center justify-center text-muted-foreground">
+        <div className="text-center px-4">
+          <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <p className="text-sm mb-2">Sign in to see your activity</p>
+          <p className="text-xs opacity-70">Track your notifications, sales, and interactions</p>
         </div>
       </div>
     </div>
-  );
+  )
+}
+
+// Logged in view component
+function LoggedInView({ userId }: { userId: string }) {
+  const [timeframe, setTimeframe] = useState<ActivityTimeframe>('24h')
+  const [activities, setActivities] = useState<Activity[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const fetchActivities = useCallback(async () => {
+    setLoading(true)
+    try {
+      // Calculate date range based on timeframe
+      const startDate = new Date()
+      
+      switch (timeframe) {
+        case '24h':
+          startDate.setHours(startDate.getHours() - 24)
+          break
+        case '7d':
+          startDate.setDate(startDate.getDate() - 7)
+          break
+        case '30d':
+          startDate.setDate(startDate.getDate() - 30)
+          break
+      }
+
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', userId)
+        .gte('created_at', startDate.toISOString())
+        .order('created_at', { ascending: false })
+        .limit(20)
+
+      if (error) throw error
+
+      if (data && data.length > 0) {
+        const activityData = data.map(notification => {
+          let icon = Bell
+          let message = notification.title || notification.description || 'New notification'
+
+          switch (notification.type) {
+            case 'like':
+              icon = Heart
+              message = notification.title || 'Someone liked your content'
+              break
+            case 'comment':
+              icon = MessageSquare
+              message = notification.title || 'New comment on your post'
+              break
+            case 'follow':
+              icon = UserPlus
+              message = notification.title || 'You have a new follower'
+              break
+            case 'mention':
+              icon = AtSign
+              message = notification.title || 'You were mentioned'
+              break
+            case 'share':
+              icon = Share
+              message = notification.title || 'Your content was shared'
+              break
+            case 'order':
+            case 'purchase':
+              icon = ShoppingBag
+              message = notification.title || 'New order received'
+              break
+            case 'auction':
+            case 'bid':
+              icon = Gavel
+              message = notification.title || 'New bid on your auction'
+              break
+            case 'review':
+              icon = Star
+              message = notification.title || 'You received a review'
+              break
+          }
+
+          return {
+            id: notification.id,
+            type: notification.type || 'notification',
+            message,
+            time: formatRelativeTime(new Date(notification.created_at)),
+            icon
+          } as Activity
+        })
+
+        setActivities(activityData)
+      } else {
+        setActivities([])
+      }
+    } catch {
+      setActivities([])
+    } finally {
+      setLoading(false)
+    }
+  }, [userId, timeframe])
+
+  useEffect(() => {
+    fetchActivities()
+  }, [fetchActivities])
+
+  return (
+    <div className="h-full flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b">
+        <h3 className="font-semibold text-lg flex items-center gap-2">
+          <Bell className="h-5 w-5 text-primary" />
+          Activity
+        </h3>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
+              {timeframe}
+              <ChevronDown className="h-3 w-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {(['24h', '7d', '30d'] as ActivityTimeframe[]).map((tf) => (
+              <DropdownMenuItem
+                key={tf}
+                onClick={() => setTimeframe(tf)}
+                className={timeframe === tf ? 'bg-accent' : ''}
+              >
+                {timeframeLabels[tf]}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {/* Activity List */}
+      <ScrollArea className="flex-1 p-4">
+        {loading ? (
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex items-start gap-3">
+                <Skeleton className="h-8 w-8 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : activities.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
+            <Bell className="h-10 w-10 mb-3 opacity-30" />
+            <p className="text-sm font-medium">No activity yet</p>
+            <p className="text-xs text-center mt-1 opacity-70">
+              {timeframe === '24h' 
+                ? 'Nothing in the last 24 hours' 
+                : `No activity in the last ${timeframe}`}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {activities.map((activity) => {
+              const Icon = activity.icon
+              return (
+                <div
+                  key={activity.id}
+                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
+                >
+                  <div className="p-2 rounded-full bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm leading-snug">{activity.message}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </ScrollArea>
+
+      {/* Quick Stats */}
+      {activities.length > 0 && (
+        <div className="p-4 border-t bg-muted/30">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div>
+              <p className="text-lg font-bold text-primary">
+                {activities.filter(a => a.type === 'like').length}
+              </p>
+              <p className="text-xs text-muted-foreground">Likes</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-primary">
+                {activities.filter(a => a.type === 'comment').length}
+              </p>
+              <p className="text-xs text-muted-foreground">Comments</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-primary">
+                {activities.filter(a => a.type === 'follow').length}
+              </p>
+              <p className="text-xs text-muted-foreground">Follows</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function RightSidebar() {
+  const { user } = useAuth()
+
+  if (!user) {
+    return <LoggedOutView />
+  }
+
+  return <LoggedInView userId={user.id} />
 }

@@ -5,6 +5,7 @@ import { RightSidebar } from './RightSidebar'
 import { Header } from './Header'
 import { LeftSidebar } from './LeftSidebar'
 import { MobileNavigation } from './MobileNavigation'
+import { FloatingChat } from './FloatingChat'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 
@@ -24,20 +25,20 @@ export const Layout = ({ children }: { children: ReactNode }) => (
     </header>
 
     {/* Main content area with sidebars */}
-    <div className="flex-1 flex">
+    <div className="flex-1 flex min-h-0">
       {/* Left Sidebar - Hidden on mobile, visible on lg+ */}
-      <aside className="hidden lg:block w-64 xl:w-72 shrink-0 border-r overflow-y-auto sticky top-16 h-[calc(100vh-4rem)]">
+      <aside className="hidden lg:flex lg:flex-col w-64 xl:w-72 shrink-0 border-r sticky top-16 h-[calc(100vh-4rem)] overflow-hidden">
         <LeftSidebar />
       </aside>
 
-      {/* Main Content - Full width on mobile, constrained on desktop */}
+      {/* Main Content - Full width on mobile, fills available space on desktop */}
       <main
         id="main-content"
         className="flex-1 min-w-0 overflow-y-auto"
         role="main"
         aria-label="Main content"
       >
-        <div className="container mx-auto px-4 py-6 max-w-7xl">
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
           <Suspense fallback={<LoadingSpinner />}>
             {children}
           </Suspense>
@@ -45,13 +46,16 @@ export const Layout = ({ children }: { children: ReactNode }) => (
       </main>
 
       {/* Right Sidebar - Hidden on mobile/tablet, visible on xl+ */}
-      <aside className="hidden xl:block w-80 shrink-0 border-l overflow-y-auto sticky top-16 h-[calc(100vh-4rem)]">
+      <aside className="hidden xl:flex xl:flex-col w-80 shrink-0 border-l sticky top-16 h-[calc(100vh-4rem)] overflow-hidden">
         <RightSidebar />
       </aside>
     </div>
 
     {/* Mobile Navigation - Fixed at bottom, visible only on mobile */}
     <MobileNavigation />
+
+    {/* Floating Chat Popup */}
+    <FloatingChat />
     
     <Toaster />
     <Sonner />

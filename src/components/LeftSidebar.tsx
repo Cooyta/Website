@@ -1,21 +1,37 @@
 // src/components/LeftSidebar.tsx
+// Main navigation sidebar with conditional rendering for auth state
 
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUser } from "@/contexts/UserContext";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, MessageSquare, Users, TrendingUp, Store, Package, Heart, ShoppingCart, User } from 'lucide-react';
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { 
+  Plus, 
+  MessageSquare, 
+  Users, 
+  TrendingUp, 
+  Store, 
+  Package, 
+  Heart, 
+  ShoppingCart, 
+  User,
+  Compass,
+  Home,
+  Bell,
+  Settings,
+  HelpCircle,
+  LogIn
+} from 'lucide-react';
 
 export function LeftSidebar() {
   const { user } = useAuth();
   const { profile } = useUser();
   const location = useLocation();
-  const isMobile = useIsMobile();
 
-  // Mock personalized categories - in production, this would come from user behavior analysis
+  // Personalized categories (only for logged-in users)
   const personalizedCategories = [
     { name: "Art & Crafts", path: "art-crafts", icon: "🎨" },
     { name: "Electronics", path: "electronics", icon: "📱" },
@@ -23,75 +39,124 @@ export function LeftSidebar() {
     { name: "Fashion", path: "fashion", icon: "👕" },
   ];
 
-  const navItems = [
-    { to: "/feed", label: "Feed", icon: MessageSquare },
-    { to: "/explore", label: "Explore", icon: TrendingUp },
+  // Main navigation items (always visible)
+  const publicNavItems = [
+    { to: "/", label: "Home", icon: Home },
+    { to: "/explore", label: "Explore", icon: Compass },
     { to: "/categories", label: "Categories", icon: Store },
+  ];
+
+  // Auth-only navigation items
+  const authNavItems = [
+    { to: "/feed", label: "Feed", icon: TrendingUp },
     { to: "/wishlist", label: "Wishlist", icon: Heart },
     { to: "/cart", label: "Cart", icon: ShoppingCart },
+    { to: "/messages", label: "Messages", icon: MessageSquare },
+    { to: "/notifications", label: "Notifications", icon: Bell },
     { to: "/services", label: "Services", icon: Package },
     { to: "/groups", label: "Groups", icon: Users },
   ];
 
-  const navContent = (
-    <div className="flex flex-col h-full flex-1">
-      {/* Personalized Categories - Top */}
-      {user && (
-        <Card className="mb-4">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm">Your Categories</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="space-y-2">
-              {personalizedCategories.map((category) => (
-                <Link
-                  key={category.path}
-                  to={`/categories/${category.path}`}
-                  className="flex items-center gap-2 text-sm hover:text-primary transition-colors"
-                >
-                  <span>{category.icon}</span>
-                  <span className="truncate">{category.name}</span>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+  // Bottom navigation items
+  const bottomItems = user 
+    ? [
+        { to: "/settings", label: "Settings", icon: Settings },
+        { to: "/help", label: "Help", icon: HelpCircle },
+      ]
+    : [
+        { to: "/help", label: "Help", icon: HelpCircle },
+        { to: "/about", label: "About", icon: Store },
+      ];
 
-      {/* Main Navigation */}
-      <nav className="flex flex-col gap-1 mb-4">
-        {navItems.map(({ to, label, icon: Icon }) => (
-          <Button
-            key={to}
-            asChild
-            variant={location.pathname === to ? "default" : "ghost"}
-            className="justify-start h-auto py-2 px-3"
-          >
-            <Link to={to}>
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
-            </Link>
-          </Button>
-        ))}
+  const NavButton = ({ to, label, icon: Icon }: { to: string; label: string; icon: React.ComponentType<{ className?: string }> }) => (
+    <Button
+      asChild
+      variant={location.pathname === to ? "default" : "ghost"}
+      className="w-full justify-start h-10"
+    >
+      <Link to={to}>
+        <Icon className="h-4 w-4 mr-3" />
+        <span>{label}</span>
+      </Link>
+    </Button>
+  );
 
+  return (
+    <div className="h-full flex flex-col bg-background">
+      <ScrollArea className="flex-1 px-3 py-4">
+        {/* Personalized Categories - Only for logged-in users */}
         {user && (
-          <Button
-            asChild
-            variant={location.pathname === '/account' ? "default" : "ghost"}
-            className="justify-start h-auto py-2 px-3"
-          >
-            <Link to="/account">
-              <div className="h-4 w-4 rounded-full bg-muted flex items-center justify-center text-xs">
-                {profile?.full_name?.[0] || profile?.username?.[0] || "U"}
-              </div>
-              <span>Account</span>
-            </Link>
-          </Button>
+          <>
+            <Card className="mb-4 border-none shadow-none bg-muted/50">
+              <CardHeader className="pb-2 px-3 pt-3">
+                <CardTitle className="text-sm font-medium">Your Categories</CardTitle>
+              </CardHeader>
+              <CardContent className="px-3 pb-3 pt-0">
+                <div className="space-y-1">
+                  {personalizedCategories.map((category) => (
+                    <Link
+                      key={category.path}
+                      to={`/categories/${category.path}`}
+                      className="flex items-center gap-2 text-sm py-1.5 px-2 rounded-md hover:bg-background transition-colors"
+                    >
+                      <span>{category.icon}</span>
+                      <span className="truncate">{category.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            <Separator className="mb-4" />
+          </>
         )}
-      </nav>
+
+        {/* Main Navigation */}
+        <nav className="space-y-1">
+          {publicNavItems.map((item) => (
+            <NavButton key={item.to} {...item} />
+          ))}
+
+          {/* Auth-only items */}
+          {user && (
+            <>
+              <Separator className="my-3" />
+              {authNavItems.map((item) => (
+                <NavButton key={item.to} {...item} />
+              ))}
+            </>
+          )}
+
+          {/* Account button for logged-in users */}
+          {user && (
+            <>
+              <Separator className="my-3" />
+              <Button
+                asChild
+                variant={location.pathname === '/account' || location.pathname === '/profile' ? "default" : "ghost"}
+                className="w-full justify-start h-10"
+              >
+                <Link to="/profile">
+                  <div className="h-5 w-5 mr-3 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium">
+                    {profile?.display_name?.[0] || profile?.username?.[0] || "U"}
+                  </div>
+                  <span>Account</span>
+                </Link>
+              </Button>
+            </>
+          )}
+        </nav>
+
+        {/* Bottom items */}
+        <div className="mt-auto pt-4">
+          <Separator className="mb-4" />
+          {bottomItems.map((item) => (
+            <NavButton key={item.to} {...item} />
+          ))}
+        </div>
+      </ScrollArea>
 
       {/* Quick Actions - Bottom */}
-      <div className="mt-auto space-y-2">
+      <div className="p-3 border-t space-y-2">
         {user ? (
           <>
             <Button asChild variant="outline" size="sm" className="w-full justify-start">
@@ -100,7 +165,7 @@ export function LeftSidebar() {
                 Create Post
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="w-full justify-start">
+            <Button asChild size="sm" className="w-full justify-start">
               <Link to="/create-product">
                 <Package className="h-4 w-4 mr-2" />
                 List Product
@@ -108,32 +173,19 @@ export function LeftSidebar() {
             </Button>
           </>
         ) : (
-          <Button asChild variant="default" size="sm" className="w-full">
-            <Link to="/login">Sign In</Link>
-          </Button>
+          <div className="text-center space-y-2">
+            <p className="text-xs text-muted-foreground">
+              Sign in for the full experience
+            </p>
+            <Button asChild size="sm" className="w-full">
+              <Link to="/login">
+                <LogIn className="h-4 w-4 mr-2" />
+                Sign In
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
-    </div>
-  );
-
-  if (isMobile) {
-    return (
-      <Sheet>
-        <SheetTrigger asChild>
-          {/* The trigger is in Header */}
-        </SheetTrigger>
-        <SheetContent side="left" className="w-72 p-0">
-          <div className="p-4 h-full">
-            {navContent}
-          </div>
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
-  return (
-    <div className="h-full bg-background border-r p-4 flex flex-col custom-scrollbar">
-      {navContent}
     </div>
   );
 }
