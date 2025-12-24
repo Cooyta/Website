@@ -69,12 +69,8 @@ export function usePWAInstall() {
     setDeferredPrompt(null);
     setIsInstallable(false);
 
-    // Optionally, send analytics event
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt');
-    } else {
-      console.log('User dismissed the install prompt');
-    }
+    // Analytics: Track PWA install prompt outcome
+    // outcome === 'accepted' means user installed, 'dismissed' means they declined
   };
 
   return { isInstallable, installPWA };

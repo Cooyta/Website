@@ -19,6 +19,7 @@ import { TwoFactorSetup } from '@/components/TwoFactorSetup'
 import { use2FA } from '@/hooks/use2FA'
 import { supabase } from '@/integrations/supabase/client'
 import { toast } from 'sonner'
+import { SEO } from '@/components/SEO'
 import type { UserProfile, UserPost, UserProduct } from '@/types/profile'
 
 interface OrderItem {
@@ -281,6 +282,11 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        title={profile?.display_name || profile?.username || 'Profile'}
+        description={profile?.bio || `View ${profile?.display_name || profile?.username}'s profile`}
+        image={profile?.avatar_url}
+      />
       <div className="container mx-auto px-4 py-6 max-w-5xl">
         {/* Profile Header */}
         <Card className="p-8 mb-6 border-0 shadow-sm">

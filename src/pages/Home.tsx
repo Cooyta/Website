@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { SEO } from '@/components/SEO';
 
 const Home = () => {
   const { user, loading: authLoading } = useAuth();
@@ -52,6 +53,10 @@ const Home = () => {
 
   return (
     <div className="max-w-4xl mx-auto" role="main" aria-label="Home page">
+      <SEO 
+        title="Home" 
+        description="Discover unique products, connect with sellers, and explore your personalized feed on our social commerce platform."
+      />
       <StoriesBar onStoryClick={setSelectedStoryUser} />
       {selectedStoryUser && (
         <StoryViewer

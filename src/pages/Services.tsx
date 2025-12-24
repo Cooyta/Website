@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Search, Plus, Clock, DollarSign } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { SEO } from '@/components/SEO';
 
 interface Service {
   id: string;
@@ -121,6 +122,10 @@ const Services = () => {
 
   return (
     <div className="container mx-auto p-4">
+      <SEO 
+        title="Services Marketplace"
+        description="Find and hire professional services from verified providers. Browse our curated marketplace of skilled freelancers and service providers."
+      />
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Search className="h-8 w-8 text-primary" />

@@ -27,11 +27,9 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log('usePosts: fetching posts with limit', limit, 'currentUserId', currentUserId);
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        console.log('usePosts: executing query');
 
         // Fetch posts with likes, comments, follow status, and product tags
         let query = supabase
@@ -57,7 +55,6 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
         query = query.limit(limit);
 
         const { data, error } = await query;
-        console.log('usePosts: query result', { data: data?.length, error });
 
         if (error) throw error;
 

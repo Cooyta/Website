@@ -252,7 +252,6 @@ export function RightSidebar() {
 
       if (existingConversationId) {
         // Conversation exists, navigate to it
-        console.log('Conversation already exists:', existingConversationId);
         // TODO: Navigate to conversation
       } else {
         // Create new conversation
@@ -274,7 +273,6 @@ export function RightSidebar() {
 
         if (partError) throw partError;
 
-        console.log('New conversation created:', newConversation.id);
         // TODO: Navigate to new conversation
       }
 

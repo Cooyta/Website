@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Gavel, Clock, TrendingUp, History } from 'lucide-react';
+import { SEO } from '@/components/SEO';
 
 interface AuctionProduct {
   id: string;
@@ -238,6 +239,10 @@ const Auctions = () => {
 
   return (
     <div className="container mx-auto p-4">
+      <SEO 
+        title="Live Auctions" 
+        description="Bid on unique items in real-time auctions. Find deals on exclusive products from verified sellers."
+      />
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Gavel className="h-8 w-8 text-primary" />

@@ -11,22 +11,14 @@ const AuthCallback = () => {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        console.log('AuthCallback: Starting OAuth callback handling')
-        console.log('Current URL:', window.location.href)
-        console.log('Hash:', window.location.hash)
-        console.log('Search:', window.location.search)
-
         // Check if there are OAuth tokens in the URL hash (typical for OAuth providers)
         const hashParams = new URLSearchParams(window.location.hash.substring(1))
         const accessToken = hashParams.get('access_token')
         const refreshToken = hashParams.get('refresh_token')
         const errorParam = hashParams.get('error')
 
-        console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken, error: errorParam })
-
         // Handle OAuth error
         if (errorParam) {
-          console.error('OAuth error:', errorParam)
           toast.error('Authentication failed: ' + errorParam)
           navigate('/login')
           return
@@ -34,15 +26,12 @@ const AuthCallback = () => {
 
         // Handle empty hash (user might be coming from a direct navigation or error state)
         if (window.location.hash === '#' || window.location.hash === '') {
-          console.log('Empty hash detected, checking for existing session...')
           const { data: { session } } = await supabase.auth.getSession()
           if (session) {
-            console.log('Existing session found, redirecting to home')
             await refreshProfile()
             navigate('/')
             return
           } else {
-            console.log('No existing session, redirecting to login')
             toast.error('Authentication required')
             navigate('/login')
             return
@@ -57,7 +46,6 @@ const AuthCallback = () => {
           })
 
           if (error) {
-            console.error('Session establishment error:', error)
             toast.error('Authentication failed')
             navigate('/login')
             return
@@ -111,8 +99,7 @@ const AuthCallback = () => {
             clearTimeout(timeout)
           }
         }
-      } catch (err) {
-        console.error('Unexpected error:', err)
+      } catch {
         toast.error('An unexpected error occurred')
         navigate('/login')
       }

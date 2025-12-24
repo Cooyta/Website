@@ -48,12 +48,20 @@ const Messages = lazy(() => import("./pages/Messages"));
 
 // Service pages
 const Services = lazy(() => import("./pages/Services"));
+const ServiceDetail = lazy(() => import("./pages/ServiceDetail"));
 const ServiceRequests = lazy(() => import("./pages/ServiceRequests"));
+
+// Auction pages
+const AuctionDetail = lazy(() => import("./pages/AuctionDetail"));
 
 // Admin pages
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminAuth = lazy(() => import("./pages/AdminAuth"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminContent = lazy(() => import("./pages/admin/Content"));
+const AdminPayments = lazy(() => import("./pages/admin/Payments"));
+const AdminReports = lazy(() => import("./pages/admin/Reports"));
 const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
 
 // Pricing page
@@ -298,6 +306,14 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/auctions/:auctionId",
+    element: (
+      <Layout>
+        <AuctionDetail />
+      </Layout>
+    ),
+  },
+  {
     path: "/events",
     element: (
       <Layout>
@@ -376,6 +392,14 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/services/:serviceId",
+    element: (
+      <Layout>
+        <ServiceDetail />
+      </Layout>
+    ),
+  },
+  {
     path: "/service-requests",
     element: (
       <Layout>
@@ -416,6 +440,38 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <AnalyticsDashboard />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/users",
+    element: (
+      <Layout>
+        <AdminUsers />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/content",
+    element: (
+      <Layout>
+        <AdminContent />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/payments",
+    element: (
+      <Layout>
+        <AdminPayments />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/reports",
+    element: (
+      <Layout>
+        <AdminReports />
       </Layout>
     ),
   },

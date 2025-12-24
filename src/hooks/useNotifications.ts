@@ -55,7 +55,6 @@ export const useNotifications = () => {
 
   const showNotification = useCallback((title: string, options?: NotificationOptions) => {
     if (permission !== 'granted') {
-      console.log('Notification permission not granted');
       return;
     }
 
@@ -197,7 +196,6 @@ export const useNotifications = () => {
 
   const showBrowserNotification = (title: string, options?: NotificationOptions) => {
     if (permission !== 'granted') {
-      console.log('Notification permission not granted');
       return;
     }
 
