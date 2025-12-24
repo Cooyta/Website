@@ -1,18 +1,26 @@
 // Comprehensive Category and Entity Seeder
-// Run with: node src/scripts/seed-categories.js
+// Run with: node --env-file=.env src/scripts/seed-categories.js
 
 import { createClient } from '@supabase/supabase-js'
 import { faker } from '@faker-js/faker'
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321'
-const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+// Load from environment
+const supabaseUrl = process.env.VITE_SUPABASE_URL
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
 
-if (!supabaseKey) {
-  console.error('Missing Supabase key')
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Missing Supabase URL or key.')
+  console.error('Set VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env')
+  console.error('')
+  console.error('Example .env:')
+  console.error('VITE_SUPABASE_URL=http://127.0.0.1:54321')
+  console.error('SUPABASE_SERVICE_ROLE_KEY=your-service-role-key')
   process.exit(1)
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey)
+
+console.log('Connected to:', supabaseUrl)
 
 // ===============================
 // CATEGORY MAPPINGS
@@ -75,7 +83,6 @@ const TAG_SUGGESTIONS = {
   content: ['tutorial', 'review', 'unboxing', 'comparison', 'first-look'],
 }
 
-// Common tags to add randomly
 const COMMON_TAGS = [
   'bestseller', 'new-arrival', 'sale', 'free-shipping', 'handmade',
   'eco-friendly', 'premium', 'budget-friendly', 'customizable', 'gift-ready'
@@ -211,28 +218,39 @@ function generateServiceDescription(title) {
 // ===============================
 
 async function getOrCreateUsers(count = 10) {
-  // Get existing profiles
-  const { data: existing } = await supabase
+  console.log('Fetching existing users...')
+  const { data: existing, error } = await supabase
     .from('profiles')
     .select('id')
     .limit(count)
 
-  if (existing && existing.length >= count) {
+  if (error) {
+    console.error('Error fetching users:', error.message)
+    return []
+  }
+
+  if (existing && existing.length >= 1) {
+    console.log(`Found ${existing.length} users`)
     return existing.map(p => p.id)
   }
 
-  console.log('Not enough users found. Please create users first via the app.')
-  return existing?.map(p => p.id) || []
+  console.log('No users found. Please create users first via the app.')
+  return []
 }
 
 async function seedProducts(userIds) {
+  if (userIds.length === 0) {
+    console.log('Skipping products - no users available')
+    return 0
+  }
+  
   console.log('Seeding products...')
   
   const products = []
   
   for (const [categoryPath, templates] of Object.entries(PRODUCT_TEMPLATES)) {
     for (const template of templates) {
-      for (let i = 0; i < getRandomInt(3, 6); i++) {
+      for (let i = 0; i < getRandomInt(2, 4); i++) {
         const sellerId = faker.helpers.arrayElement(userIds)
         const price = getRandomPrice(template.price)
         
@@ -259,22 +277,27 @@ async function seedProducts(userIds) {
 
   const { error } = await supabase.from('products').insert(products)
   if (error) {
-    console.error('Error seeding products:', error)
-  } else {
-    console.log(`Seeded ${products.length} products`)
+    console.error('Error seeding products:', error.message)
+    return 0
   }
   
+  console.log(`✓ Seeded ${products.length} products`)
   return products.length
 }
 
 async function seedServices(userIds) {
+  if (userIds.length === 0) {
+    console.log('Skipping services - no users available')
+    return 0
+  }
+  
   console.log('Seeding services...')
   
   const services = []
   
   for (const [categoryPath, templates] of Object.entries(SERVICE_TEMPLATES)) {
     for (const template of templates) {
-      for (let i = 0; i < getRandomInt(2, 4); i++) {
+      for (let i = 0; i < getRandomInt(2, 3); i++) {
         const sellerId = faker.helpers.arrayElement(userIds)
         
         services.push({
@@ -297,7 +320,6 @@ async function seedServices(userIds) {
             'Timeline expectations',
           ],
           images: [faker.image.urlLoremFlickr({ category: 'business' })],
-          tags: getRandomTags('services'),
           status: 'active',
         })
       }
@@ -306,21 +328,26 @@ async function seedServices(userIds) {
 
   const { error } = await supabase.from('services').insert(services)
   if (error) {
-    console.error('Error seeding services:', error)
-  } else {
-    console.log(`Seeded ${services.length} services`)
+    console.error('Error seeding services:', error.message)
+    return 0
   }
   
+  console.log(`✓ Seeded ${services.length} services`)
   return services.length
 }
 
 async function seedPosts(userIds) {
+  if (userIds.length === 0) {
+    console.log('Skipping posts - no users available')
+    return 0
+  }
+  
   console.log('Seeding content posts...')
   
   const posts = []
   
   for (const category of CONTENT_CATEGORIES) {
-    for (let i = 0; i < getRandomInt(5, 10); i++) {
+    for (let i = 0; i < getRandomInt(3, 6); i++) {
       const userId = faker.helpers.arrayElement(userIds)
       
       posts.push({
@@ -329,7 +356,6 @@ async function seedPosts(userIds) {
         images: [faker.image.urlLoremFlickr({ category: 'technology' })],
         type: faker.helpers.arrayElement(['post', 'review', 'promotion']),
         visibility: 'public',
-        category_path: category.path,
         tags: getRandomTags('content'),
       })
     }
@@ -337,11 +363,11 @@ async function seedPosts(userIds) {
 
   const { error } = await supabase.from('posts').insert(posts)
   if (error) {
-    console.error('Error seeding posts:', error)
-  } else {
-    console.log(`Seeded ${posts.length} posts`)
+    console.error('Error seeding posts:', error.message)
+    return 0
   }
   
+  console.log(`✓ Seeded ${posts.length} posts`)
   return posts.length
 }
 
@@ -349,18 +375,18 @@ async function seedAuctions(userIds) {
   console.log('Seeding auctions...')
   
   // First get some products to auction
-  const { data: products } = await supabase
+  const { data: products, error: fetchError } = await supabase
     .from('products')
     .select('id, seller_id, price')
     .eq('status', 'active')
     .limit(20)
 
-  if (!products || products.length === 0) {
+  if (fetchError || !products || products.length === 0) {
     console.log('No products found for auctions')
     return 0
   }
 
-  const auctions = products.slice(0, 10).map(product => {
+  const auctions = products.slice(0, 8).map(product => {
     const startTime = faker.date.soon({ days: 1 })
     const endTime = new Date(startTime.getTime() + getRandomInt(3, 7) * 24 * 60 * 60 * 1000)
     
@@ -379,11 +405,11 @@ async function seedAuctions(userIds) {
 
   const { error } = await supabase.from('auctions').insert(auctions)
   if (error) {
-    console.error('Error seeding auctions:', error)
-  } else {
-    console.log(`Seeded ${auctions.length} auctions`)
+    console.error('Error seeding auctions:', error.message)
+    return 0
   }
   
+  console.log(`✓ Seeded ${auctions.length} auctions`)
   return auctions.length
 }
 
@@ -392,17 +418,22 @@ async function seedAuctions(userIds) {
 // ===============================
 
 async function main() {
-  console.log('Starting comprehensive seed...\n')
+  console.log('')
+  console.log('========================================')
+  console.log('Starting comprehensive seed...')
+  console.log('========================================')
+  console.log('')
   
   // Get users
   const userIds = await getOrCreateUsers(10)
   
   if (userIds.length === 0) {
-    console.error('No users found. Please create users first.')
+    console.log('')
+    console.log('⚠️  No users found.')
+    console.log('Please create at least one user account via the app first.')
+    console.log('')
     return
   }
-  
-  console.log(`Found ${userIds.length} users\n`)
 
   // Seed all entities
   const productCount = await seedProducts(userIds)
@@ -410,14 +441,19 @@ async function main() {
   const postCount = await seedPosts(userIds)
   const auctionCount = await seedAuctions(userIds)
 
-  console.log('\n================')
-  console.log('Seed Complete!')
-  console.log('================')
+  console.log('')
+  console.log('========================================')
+  console.log('✓ Seed Complete!')
+  console.log('========================================')
   console.log(`Products: ${productCount}`)
   console.log(`Services: ${serviceCount}`)
-  console.log(`Posts: ${postCount}`)
+  console.log(`Posts:    ${postCount}`)
   console.log(`Auctions: ${auctionCount}`)
+  console.log('')
 }
 
-main().catch(console.error)
+main().catch(err => {
+  console.error('Seed failed:', err.message)
+  process.exit(1)
+})
 
