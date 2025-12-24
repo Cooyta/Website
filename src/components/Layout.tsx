@@ -37,7 +37,7 @@ export const Layout = ({ children }: { children: ReactNode }) => (
         role="main"
         aria-label="Main content"
       >
-        <div className="container mx-auto px-4 py-6 max-w-4xl">
+        <div className="container mx-auto px-4 py-6 max-w-7xl">
           <Suspense fallback={<LoadingSpinner />}>
             {children}
           </Suspense>

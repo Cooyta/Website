@@ -52,7 +52,7 @@ const Home = () => {
   }));
 
   return (
-    <div className="max-w-4xl mx-auto" role="main" aria-label="Home page">
+    <div className="w-full" role="main" aria-label="Home page">
       <SEO 
         title="Home" 
         description="Discover unique products, connect with sellers, and explore your personalized feed on our social commerce platform."
