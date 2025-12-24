@@ -418,10 +418,10 @@ export function Header() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link to={`/${profile?.username || 'profile'}`}>My Profile</Link>
+                    <Link to={profile?.username ? `/${profile.username}` : '/profile'}>My Profile</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link to="/profile">Edit Profile</Link>
+                    <Link to="/profile">Account Settings</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/settings">Settings</Link>

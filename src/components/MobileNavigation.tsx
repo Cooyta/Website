@@ -6,14 +6,19 @@ import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/contexts/UserContext';
 import { useResolution } from '@/contexts/ResolutionContext';
 
 export const MobileNavigation = () => {
   const location = useLocation();
   const { totalItems } = useCart();
   const { user } = useAuth();
+  const { profile } = useUser();
   const { isMobile } = useResolution();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  // Determine profile URL - use username if available
+  const profileUrl = profile?.username ? `/${profile.username}` : '/profile';
 
   // Only show on mobile
   if (!isMobile) return null;
@@ -27,7 +32,7 @@ export const MobileNavigation = () => {
     ...(user 
       ? [{ title: 'Messages', url: '/messages', icon: MessageCircle }]
       : []),
-    { title: user ? 'Profile' : 'Login', url: user ? '/profile' : '/login', icon: User },
+    { title: user ? 'Profile' : 'Login', url: user ? profileUrl : '/login', icon: User },
   ];
 
   // Menu items for logged-in users
