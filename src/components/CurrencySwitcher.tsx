@@ -1,84 +1,150 @@
-import React, { useState, useMemo } from 'react'
+// src/components/CurrencySwitcher.tsx
+// Currency selector with type-to-scroll and highlight functionality
+
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useCurrency, currencies, type Currency } from '@/contexts/CurrencyContext'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { DollarSign, Search } from 'lucide-react'
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator 
+} from '@/components/ui/dropdown-menu'
+import { DollarSign, Check } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export function CurrencySwitcher() {
   const { currency, setCurrency } = useCurrency()
-  const [searchQuery, setSearchQuery] = useState("")
-
-  const handleCurrencyChange = (newCurrency: Currency) => {
-    setCurrency(newCurrency.code)
-    setSearchQuery("") // Clear search when selecting
-  }
-
-  const filteredCurrencies = useMemo(() => {
-    if (!searchQuery.trim()) return currencies
-    return currencies.filter(curr =>
-      curr.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      curr.code.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-  }, [searchQuery])
+  const [open, setOpen] = useState(false)
+  const [typeBuffer, setTypeBuffer] = useState('')
+  const [highlightedIndex, setHighlightedIndex] = useState(-1)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([])
 
   const currentCurrency = currencies.find(c => c.code === currency)
 
+  const handleCurrencyChange = (newCurrency: Currency) => {
+    setCurrency(newCurrency.code)
+    setOpen(false)
+  }
+
+  // Type-to-scroll functionality
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (!open) return
+    
+    // Only handle letter/number keys
+    if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+      const newBuffer = typeBuffer + e.key.toUpperCase()
+      setTypeBuffer(newBuffer)
+      
+      // Find matching currency
+      const matchIndex = currencies.findIndex(c => 
+        c.code.toUpperCase().startsWith(newBuffer) ||
+        c.name.toUpperCase().startsWith(newBuffer)
+      )
+      
+      if (matchIndex !== -1) {
+        setHighlightedIndex(matchIndex)
+        // Scroll into view
+        itemRefs.current[matchIndex]?.scrollIntoView({ 
+          block: 'nearest', 
+          behavior: 'smooth' 
+        })
+      }
+      
+      // Reset buffer after 1 second
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+      timeoutRef.current = setTimeout(() => {
+        setTypeBuffer('')
+        setHighlightedIndex(-1)
+      }, 1000)
+    }
+  }, [open, typeBuffer])
+
+  useEffect(() => {
+    if (open) {
+      window.addEventListener('keydown', handleKeyDown)
+      return () => window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, handleKeyDown])
+
+  // Reset on close
+  useEffect(() => {
+    if (!open) {
+      setTypeBuffer('')
+      setHighlightedIndex(-1)
+    }
+  }, [open])
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <DollarSign className="h-4 w-4" />
-          <span className="hidden sm:inline">{currentCurrency?.symbol} {currentCurrency?.code}</span>
-          <span className="sm:hidden">{currentCurrency?.symbol}</span>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="gap-2 h-9"
+          aria-label={`Currency: ${currentCurrency?.code}`}
+        >
+          <span className="text-lg">{currentCurrency?.symbol}</span>
+          <span className="hidden sm:inline font-medium">{currentCurrency?.code}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel>Select Currency</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="flex items-center justify-between">
+          <span>Select Currency</span>
+          {typeBuffer && (
+            <span className="text-xs bg-muted px-2 py-0.5 rounded font-mono">
+              {typeBuffer}
+            </span>
+          )}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
-
-        {/* Search Input */}
-        <div className="px-2 py-1.5">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search currencies..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-8"
-              autoFocus
-            />
-          </div>
+        
+        {/* Type hint */}
+        <div className="px-2 py-1 text-xs text-muted-foreground">
+          Type to search...
         </div>
-
-        <DropdownMenuSeparator />
 
         {/* Currency List */}
         <div className="max-h-64 overflow-y-auto">
-          {filteredCurrencies.length === 0 ? (
-            <div className="px-2 py-4 text-center text-sm text-muted-foreground">
-              No currencies found
-            </div>
-          ) : (
-            filteredCurrencies.map((curr) => (
-              <DropdownMenuItem
-                key={curr.code}
-                onClick={() => handleCurrencyChange(curr)}
-                className={`cursor-pointer ${currency === curr.code ? 'bg-accent' : ''}`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{curr.symbol}</span>
-                    <span className="font-mono text-sm">{curr.code}</span>
-                  </div>
-                  <span className="text-sm text-muted-foreground truncate max-w-48">
-                    {curr.name}
-                  </span>
-                </div>
-              </DropdownMenuItem>
-            ))
-          )}
+          {currencies.map((curr, index) => (
+            <DropdownMenuItem
+              key={curr.code}
+              ref={(el) => { itemRefs.current[index] = el }}
+              onClick={() => handleCurrencyChange(curr)}
+              className={cn(
+                "cursor-pointer flex items-center justify-between",
+                currency === curr.code && "bg-accent",
+                highlightedIndex === index && "ring-2 ring-primary ring-inset"
+              )}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-lg w-6 text-center">{curr.symbol}</span>
+                <span className="font-mono text-sm font-medium">{curr.code}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground truncate max-w-24">
+                  {curr.name}
+                </span>
+                {currency === curr.code && (
+                  <Check className="h-4 w-4 text-primary" />
+                )}
+              </div>
+            </DropdownMenuItem>
+          ))}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

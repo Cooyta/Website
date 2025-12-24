@@ -100,6 +100,12 @@ const CommunityGuidelines = lazy(() => import("./pages/CommunityGuidelines"));
 const Security = lazy(() => import("./pages/Security"));
 const GDPR = lazy(() => import("./pages/GDPR"));
 const DMCA = lazy(() => import("./pages/DMCA"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const Advertise = lazy(() => import("./pages/Advertise"));
+const Copyright = lazy(() => import("./pages/Copyright"));
+
+// Admin Category Management
+const AdminCategories = lazy(() => import("./pages/admin/Categories"));
 
 // Dispute resolution
 const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
@@ -524,6 +530,14 @@ export const router = createBrowserRouter([
       </Layout>
     ),
   },
+  {
+    path: "/admin/categories",
+    element: (
+      <Layout>
+        <AdminCategories />
+      </Layout>
+    ),
+  },
 
   // Auth pages
   {
@@ -747,6 +761,30 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <DMCA />
+      </Layout>
+    ),
+  },
+  {
+    path: "/how-it-works",
+    element: (
+      <Layout>
+        <HowItWorks />
+      </Layout>
+    ),
+  },
+  {
+    path: "/advertise",
+    element: (
+      <Layout>
+        <Advertise />
+      </Layout>
+    ),
+  },
+  {
+    path: "/copyright",
+    element: (
+      <Layout>
+        <Copyright />
       </Layout>
     ),
   },

@@ -1,14 +1,32 @@
 // src/components/Header.tsx
+// Enterprise header with search, notifications, and user menu
 
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { useUser } from "@/contexts/UserContext";
-import { useTheme } from "@/contexts/ThemeContext";
-import { useState } from "react";
-import { Search, ShoppingCart, User, Sun, Moon, Monitor, ChevronDown, Mic, Image as ImageIcon, Type } from 'lucide-react';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Link, useNavigate } from "react-router-dom"
+import { useAuth } from "@/contexts/AuthContext"
+import { useUser } from "@/contexts/UserContext"
+import { useTheme } from "@/contexts/ThemeContext"
+import { useCart } from "@/contexts/CartContext"
+import { useNotifications } from "@/contexts/NotificationsContext"
+import { useState, useEffect, useRef } from "react"
+import { 
+  Search, 
+  ShoppingCart, 
+  User, 
+  Sun, 
+  Moon, 
+  Monitor, 
+  Mic, 
+  Camera,
+  Bell,
+  X,
+  Check,
+  Clock
+} from 'lucide-react'
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,239 +34,304 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { CurrencySwitcher } from "@/components/CurrencySwitcher";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Badge } from "@/components/ui/badge";
-import { useCart } from "@/contexts/CartContext";
-
-type SearchType = 'text' | 'image' | 'voice';
-
-interface CartItem {
-  quantity: number;
-  [key: string]: unknown;
-}
+} from "@/components/ui/dropdown-menu"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { CurrencySwitcher } from "@/components/CurrencySwitcher"
+import { LanguageSwitcher } from "@/components/LanguageSwitcher"
+import { cn } from "@/lib/utils"
 
 export function Header() {
-  const { user, signOut } = useAuth();
-  const { profile, loading: profileLoading } = useUser();
-  const { theme, setTheme } = useTheme();
-  const { items: cartItems } = useCart();
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchType, setSearchType] = useState<SearchType>('text');
+  const { user, signOut } = useAuth()
+  const { profile } = useUser()
+  const { theme, setTheme } = useTheme()
+  const { items: cartItems } = useCart()
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
+  const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState("")
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const cartItemCount = cartItems?.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0) || 0;
-
-  const getThemeIcon = () => {
-    switch (theme) {
-      case "light": return <Sun className="h-4 w-4" />;
-      case "dark": return <Moon className="h-4 w-4" />;
-      default: return <Monitor className="h-4 w-4" />;
-    }
-  };
-
-  const getSearchTypeIcon = () => {
-    switch (searchType) {
-      case 'text': return <Type className="h-4 w-4" />;
-      case 'image': return <ImageIcon className="h-4 w-4" />;
-      case 'voice': return <Mic className="h-4 w-4" />;
-    }
-  };
+  const cartItemCount = cartItems?.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0) || 0
 
   const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery)}&type=${searchType}`);
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`)
+      setSearchQuery("")
+      searchInputRef.current?.blur()
     }
-  };
+  }
+
+  const handleVoiceSearch = () => {
+    // TODO: Implement voice search
+    alert("Voice search coming soon!")
+  }
+
+  const handleImageSearch = () => {
+    // TODO: Implement image search
+    alert("Image search coming soon!")
+  }
+
+  const formatTimeAgo = (date: string) => {
+    const now = new Date()
+    const then = new Date(date)
+    const diff = now.getTime() - then.getTime()
+    const mins = Math.floor(diff / 60000)
+    const hours = Math.floor(diff / 3600000)
+    const days = Math.floor(diff / 86400000)
+
+    if (mins < 1) return 'Just now'
+    if (mins < 60) return `${mins}m ago`
+    if (hours < 24) return `${hours}h ago`
+    if (days < 7) return `${days}d ago`
+    return then.toLocaleDateString()
+  }
 
   return (
     <header
-      className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+      className="h-14 sm:h-16 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
       role="banner"
       aria-label="Site header"
     >
-      <div className="flex items-center justify-between h-full px-6">
+      <div className="flex items-center justify-between h-full px-4 sm:px-6 gap-2 sm:gap-4">
 
-        {/* FAR LEFT - BOR Logo */}
-        <div className="flex items-center">
+        {/* LEFT - Logo */}
+        <div className="flex items-center shrink-0">
           <Link
             to="/"
-            className="font-bold text-2xl hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm px-1"
+            className="font-bold text-xl sm:text-2xl hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             aria-label="BOR homepage"
           >
             BOR
           </Link>
         </div>
 
-        {/* CENTER - Enhanced Search with Type Selector */}
-        <div className="flex-1 max-w-2xl mx-8">
+        {/* CENTER - Search Bar (Redesigned) */}
+        <div className="flex-1 max-w-xl lg:max-w-2xl">
           <form
             onSubmit={handleSearch}
-            className="flex"
+            className="relative"
             role="search"
             aria-label="Site search"
           >
-            {/* Search Type Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-r-none border-r-0 px-3 h-10"
-                  aria-label={`Current search type: ${searchType}. Click to change search type`}
-                  aria-haspopup="menu"
-                  aria-expanded="false"
-                >
-                  {getSearchTypeIcon()}
-                  <ChevronDown className="ml-1 h-3 w-3" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" role="menu" aria-label="Search type options">
-                <DropdownMenuLabel>Search Type</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setSearchType('text')}
-                  role="menuitem"
-                  aria-selected={searchType === 'text'}
-                >
-                  <Type className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Text Search
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setSearchType('image')}
-                  role="menuitem"
-                  aria-selected={searchType === 'image'}
-                >
-                  <ImageIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Image Search
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setSearchType('voice')}
-                  role="menuitem"
-                  aria-selected={searchType === 'voice'}
-                >
-                  <Mic className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Voice Search
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Search Input */}
-            <div className="relative flex-1">
+            {/* Search Input with animated border on focus */}
+            <div className={cn(
+              "relative flex items-center rounded-full border-2 transition-all duration-300",
+              isSearchFocused 
+                ? "border-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.1)]" 
+                : "border-input hover:border-muted-foreground/50"
+            )}>
               <Search
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                className="absolute left-4 h-4 w-4 text-muted-foreground pointer-events-none"
                 aria-hidden="true"
               />
               <Input
+                ref={searchInputRef}
                 type="text"
-                placeholder={`Search by ${searchType}...`}
+                placeholder="Search products, sellers, and more..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 rounded-l-none h-10"
-                aria-label={`Search input for ${searchType} search`}
-                aria-describedby="search-help"
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => setIsSearchFocused(false)}
+                className="h-10 pl-11 pr-24 rounded-full border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                aria-label="Search"
               />
-              <span id="search-help" className="sr-only">
-                Press Enter to search or use the dropdown to change search type
-              </span>
+              
+              {/* Right side icons */}
+              <div className="absolute right-2 flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+                  onClick={handleVoiceSearch}
+                  aria-label="Voice search"
+                >
+                  <Mic className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+                  onClick={handleImageSearch}
+                  aria-label="Image search"
+                >
+                  <Camera className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </form>
         </div>
 
-        {/* RIGHT SIDE - Cart + Currency + Theme + Language + User/Auth (far right) */}
-        <nav className="flex items-center gap-2" role="navigation" aria-label="User actions">
+        {/* RIGHT - Actions */}
+        <nav className="flex items-center gap-1 sm:gap-2 shrink-0" role="navigation" aria-label="User actions">
           {/* Cart */}
           <Button
             variant="ghost"
-            size="sm"
+            size="icon"
             asChild
-            className="relative"
-            aria-label={`Shopping cart${cartItemCount > 0 ? ` with ${cartItemCount} items` : ', empty'}`}
+            className="relative h-9 w-9"
+            aria-label={`Cart${cartItemCount > 0 ? ` (${cartItemCount} items)` : ''}`}
           >
             <Link to="/cart">
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+              <ShoppingCart className="h-5 w-5" aria-hidden="true" />
               {cartItemCount > 0 && (
                 <Badge
                   variant="destructive"
-                  className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
-                  aria-label={`${cartItemCount} items in cart`}
+                  className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
                 >
-                  {cartItemCount}
+                  {cartItemCount > 9 ? '9+' : cartItemCount}
                 </Badge>
               )}
             </Link>
           </Button>
 
-          {/* Enhanced Currency Switcher */}
-          <CurrencySwitcher />
+          {/* Currency Switcher - Hidden on mobile */}
+          <div className="hidden sm:block">
+            <CurrencySwitcher />
+          </div>
 
-          {/* Theme Switcher */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-9 px-0"
-                aria-label={`Current theme: ${theme}. Click to change theme`}
-                aria-haspopup="menu"
-                aria-expanded="false"
-              >
-                {getThemeIcon()}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" role="menu" aria-label="Theme options">
-              <DropdownMenuLabel>Theme</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => setTheme("light")}
-                role="menuitem"
-                aria-selected={theme === "light"}
-              >
-                <Sun className="mr-2 h-4 w-4" aria-hidden="true" />
-                Light
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => setTheme("dark")}
-                role="menuitem"
-                aria-selected={theme === "dark"}
-              >
-                <Moon className="mr-2 h-4 w-4" aria-hidden="true" />
-                Dark
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => setTheme("system")}
-                role="menuitem"
-                aria-selected={theme === "system"}
-              >
-                <Monitor className="mr-2 h-4 w-4" aria-hidden="true" />
-                System
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Theme Switcher - Hidden on mobile */}
+          <div className="hidden md:block">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9">
+                  {theme === 'light' && <Sun className="h-5 w-5" />}
+                  {theme === 'dark' && <Moon className="h-5 w-5" />}
+                  {theme === 'system' && <Monitor className="h-5 w-5" />}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setTheme("light")}>
+                  <Sun className="mr-2 h-4 w-4" /> Light
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("dark")}>
+                  <Moon className="mr-2 h-4 w-4" /> Dark
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("system")}>
+                  <Monitor className="mr-2 h-4 w-4" /> System
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
-          {/* Language Switcher */}
-          <LanguageSwitcher />
+          {/* Language Switcher - Hidden on mobile */}
+          <div className="hidden lg:block">
+            <LanguageSwitcher />
+          </div>
 
-          {/* User Authentication / Avatar (FAR RIGHT) */}
+          {/* Notifications - Only for logged-in users */}
+          {user && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="relative h-9 w-9"
+                  aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <Badge
+                      variant="destructive"
+                      className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                    >
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </Badge>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <div className="flex items-center justify-between p-3 border-b">
+                  <h4 className="font-semibold">Notifications</h4>
+                  {unreadCount > 0 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-7 text-xs"
+                      onClick={() => markAllAsRead()}
+                    >
+                      <Check className="h-3 w-3 mr-1" />
+                      Mark all read
+                    </Button>
+                  )}
+                </div>
+                <ScrollArea className="h-80">
+                  {notifications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
+                      <Bell className="h-8 w-8 mb-2 opacity-30" />
+                      <p className="text-sm">No notifications</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y">
+                      {notifications.slice(0, 10).map((notification) => (
+                        <div
+                          key={notification.id}
+                          className={cn(
+                            "p-3 hover:bg-muted/50 cursor-pointer transition-colors",
+                            !notification.read_at && "bg-primary/5"
+                          )}
+                          onClick={() => {
+                            if (!notification.read_at) {
+                              markAsRead(notification.id)
+                            }
+                            if (notification.link) {
+                              navigate(notification.link)
+                            }
+                          }}
+                        >
+                          <p className="text-sm font-medium line-clamp-1">
+                            {notification.title}
+                          </p>
+                          {notification.description && (
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                              {notification.description}
+                            </p>
+                          )}
+                          <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {formatTimeAgo(notification.created_at)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </ScrollArea>
+                <div className="p-2 border-t">
+                  <Button variant="ghost" size="sm" className="w-full" asChild>
+                    <Link to="/notifications">View all notifications</Link>
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
+
+          {/* User Menu / Login */}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-9 w-9 rounded-full ml-2">
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
                   <Avatar className="h-9 w-9">
-                    <AvatarImage src={profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || undefined} alt={profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || "User"} />
+                    <AvatarImage 
+                      src={profile?.avatar_url || user.user_metadata?.avatar_url} 
+                      alt={profile?.display_name || user.email || 'User'} 
+                    />
                     <AvatarFallback>
-                      {(profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || profile?.username || "U")[0]}
+                      {(profile?.display_name || profile?.username || user.email)?.[0]?.toUpperCase() || 'U'}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuContent className="w-56" align="end">
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">
-                      {profileLoading ? 'Loading...' : (profile?.full_name || profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || profile?.username || "User")}
+                      {profile?.display_name || profile?.username || 'User'}
                     </p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user.email}
@@ -257,13 +340,10 @@ export function Header() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/profile">Profile</Link>
+                  <Link to={`/${profile?.username || 'profile'}`}>My Profile</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/settings">Settings</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/notifications">Notifications</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/orders">My Orders</Link>
@@ -273,20 +353,21 @@ export function Header() {
                   <Link to="/seller/dashboard">Seller Dashboard</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={signOut}>
+                <DropdownMenuItem onClick={signOut} className="text-destructive">
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link to="/login" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 ml-2">
-              <User className="h-4 w-4" />
-              Login
-            </Link>
+            <Button asChild variant="default" size="sm" className="h-9">
+              <Link to="/login">
+                <User className="h-4 w-4 mr-2" />
+                Sign In
+              </Link>
+            </Button>
           )}
-
         </nav>
       </div>
     </header>
-  );
+  )
 }
