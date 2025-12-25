@@ -158,8 +158,9 @@ export default defineConfig({
       '@tanstack/react-query',
       '@supabase/supabase-js',
     ],
-    // Exclude recharts from optimization to prevent circular dependency issues
-    exclude: ['recharts'],
+    // Allow Vite to optimize `recharts` so chunk init order is correct
+    // (removing the previous exclusion that caused the charts chunk error)
+    exclude: [],
   },
   // Performance: enable esbuild for dependencies
   esbuild: {
