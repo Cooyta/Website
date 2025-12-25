@@ -203,4 +203,16 @@ All colors MUST be HSL.
     padding-left: 0 !important;
     padding-right: 0 !important;
   }
+
+  /* Also override Tailwind max-width utility classes inside main content when
+     the layout signals expansion. This prevents pages that use explicit
+     `max-w-*` utilities from being narrowly centered between sidebars. */
+  #main-content[data-expand='true'] [class*="max-w-"] {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
 }

@@ -67,8 +67,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.error("[Auth] Session error:", sessionError.message);
             setError(sessionError.message);
           } else {
-            setSession(currentSession);
-            setUser(currentSession?.user ?? null);
+              setSession(currentSession);
+              setUser(currentSession?.user ?? null);
+              // Ensure a profiles row exists for this user (create-on-signin safety)
+              (async () => {
+                try {
+                  const u = currentSession?.user;
+                  if (u && isSupabaseConfigured) {
+                    const profileUpsert = {
+                      id: u.id,
+                      email: u.email || null,
+                      username: (u.user_metadata && (u.user_metadata as any).username) || (u.user_metadata && (u.user_metadata as any).preferred_username) || null,
+                      display_name: (u.user_metadata && (u.user_metadata as any).name) || null,
+                      avatar_url: (u.user_metadata && (u.user_metadata as any).picture) || null,
+                    };
+
+                    // Use upsert to create row if missing, do nothing if exists
+                    await supabase.from('profiles').upsert(profileUpsert, { onConflict: 'id' });
+                  }
+                } catch (e) {
+                  console.warn('[Auth] profile upsert failed', e);
+                }
+              })();
             setError(null);
           }
           setLoading(false);
@@ -95,6 +115,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(newSession);
           setUser(newSession?.user ?? null);
           setError(null);
+
+          // On auth state changes, ensure profile exists for newly-signed-in user
+          (async () => {
+            try {
+              const u = newSession?.user;
+              if (u) {
+                const profileUpsert = {
+                  id: u.id,
+                  email: u.email || null,
+                  username: (u.user_metadata && (u.user_metadata as any).username) || (u.user_metadata && (u.user_metadata as any).preferred_username) || null,
+                  display_name: (u.user_metadata && (u.user_metadata as any).name) || null,
+                  avatar_url: (u.user_metadata && (u.user_metadata as any).picture) || null,
+                };
+                await supabase.from('profiles').upsert(profileUpsert, { onConflict: 'id' });
+              }
+            } catch (e) {
+              console.warn('[Auth] profile upsert failed on auth state change', e);
+            }
+          })();
         }
       });
       subscription = data.subscription;

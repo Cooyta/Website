@@ -59,6 +59,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         {/* Main Content Area */}
         <main
           id="main-content"
+          data-expand={showLeftSidebar || showRightSidebar}
           className={cn(
             "flex-1 min-w-0 overflow-y-auto overflow-x-hidden",
             // Add bottom padding on mobile for bottom nav
@@ -75,7 +76,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
             - Ultra-wide: respects max-width for readability
           */}
           <div className={cn(
-            "w-full mx-auto",
+            "w-full mx-0",
             // Responsive padding
             "px-3 sm:px-4 md:px-6 lg:px-8",
             // Responsive vertical padding
