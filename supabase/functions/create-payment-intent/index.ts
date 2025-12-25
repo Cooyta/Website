@@ -3,11 +3,18 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import Stripe from 'https://esm.sh/stripe@14.21.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
+
+// Initialize Stripe outside handler to avoid cold start penalty
+const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')
+const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY, {
+  apiVersion: '2023-10-16',
+}) : null
 
 interface PaymentIntentRequest {
   amount: number
@@ -23,9 +30,8 @@ serve(async (req) => {
   }
 
   try {
-    // Initialize Stripe
-    const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')
-    if (!STRIPE_SECRET_KEY) {
+    // Verify Stripe is configured
+    if (!stripe) {
       throw new Error('STRIPE_SECRET_KEY environment variable is not set')
     }
 
@@ -56,12 +62,6 @@ serve(async (req) => {
     if (!amount || amount <= 0) {
       throw new Error('Invalid amount')
     }
-
-    // Import Stripe dynamically
-    const Stripe = (await import('https://esm.sh/stripe@14.21.0')).default
-    const stripe = new Stripe(STRIPE_SECRET_KEY, {
-      apiVersion: '2023-10-16',
-    })
 
     // Create payment intent
     const paymentIntent = await stripe.paymentIntents.create({
