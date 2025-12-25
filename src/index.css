@@ -190,4 +190,17 @@ All colors MUST be HSL.
     background: hsl(var(--muted));
     border-radius: var(--radius);
   }
+
+  /* Ensure layout-full pages use the full available width
+     Override Tailwind's `.container` when inside our main content
+     so pages that use `container mx-auto` become full-width inside
+     the application layout (prevents large empty gutters). */
+  #main-content .container {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
 }
