@@ -198,89 +198,243 @@ ALTER TABLE typing_indicators ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_reports ENABLE ROW LEVEL SECURITY;
 
 -- User reports: users can create, admins can manage
-CREATE POLICY "Users can create reports" ON user_reports
-  FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = reporter_id);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users can create reports' AND p.polrelid = 'public.user_reports'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users can create reports" ON user_reports
+      FOR INSERT TO authenticated
+      WITH CHECK (auth.uid() = reporter_id);
+    $policy$;
+  END IF;
+END
+$$;
 
-CREATE POLICY "Users can view own reports" ON user_reports
-  FOR SELECT TO authenticated
-  USING (auth.uid() = reporter_id OR EXISTS (
-    SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users can view own reports' AND p.polrelid = 'public.user_reports'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users can view own reports" ON user_reports
+      FOR SELECT TO authenticated
+      USING (auth.uid() = reporter_id OR EXISTS (
+        SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Flagged content: admins only
-CREATE POLICY "Admins manage flagged content" ON flagged_content
-  FOR ALL TO authenticated
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Admins manage flagged content' AND p.polrelid = 'public.flagged_content'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Admins manage flagged content" ON flagged_content
+      FOR ALL TO authenticated
+      USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Moderation history: user can see own, admins can see all
-CREATE POLICY "Users view own moderation history" ON user_moderation_history
-  FOR SELECT TO authenticated
-  USING (auth.uid() = user_id OR EXISTS (
-    SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users view own moderation history' AND p.polrelid = 'public.user_moderation_history'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users view own moderation history" ON user_moderation_history
+      FOR SELECT TO authenticated
+      USING (auth.uid() = user_id OR EXISTS (
+        SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
-CREATE POLICY "Admins create moderation history" ON user_moderation_history
-  FOR INSERT TO authenticated
-  WITH CHECK (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Admins create moderation history' AND p.polrelid = 'public.user_moderation_history'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Admins create moderation history" ON user_moderation_history
+      FOR INSERT TO authenticated
+      WITH CHECK (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- User strikes: user can see own
-CREATE POLICY "Users view own strikes" ON user_strikes
-  FOR SELECT TO authenticated
-  USING (auth.uid() = user_id);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users view own strikes' AND p.polrelid = 'public.user_strikes'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users view own strikes" ON user_strikes
+      FOR SELECT TO authenticated
+      USING (auth.uid() = user_id);
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Appeals: users manage own
-CREATE POLICY "Users manage own appeals" ON moderation_appeals
-  FOR ALL TO authenticated
-  USING (auth.uid() = user_id OR EXISTS (
-    SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users manage own appeals' AND p.polrelid = 'public.moderation_appeals'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users manage own appeals" ON moderation_appeals
+      FOR ALL TO authenticated
+      USING (auth.uid() = user_id OR EXISTS (
+        SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Blocked keywords: admins only
-CREATE POLICY "Admins manage blocked keywords" ON blocked_keywords
-  FOR ALL TO authenticated
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Admins manage blocked keywords' AND p.polrelid = 'public.blocked_keywords'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Admins manage blocked keywords" ON blocked_keywords
+      FOR ALL TO authenticated
+      USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Audit log: admins only
-CREATE POLICY "Admins view audit log" ON moderation_audit_log
-  FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Admins view audit log' AND p.polrelid = 'public.moderation_audit_log'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Admins view audit log" ON moderation_audit_log
+      FOR SELECT TO authenticated
+      USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Message attachments: conversation participants
-CREATE POLICY "Participants view attachments" ON message_attachments
-  FOR SELECT TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM messages m
-    JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id
-    WHERE m.id = message_attachments.message_id AND cp.user_id = auth.uid()
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Participants view attachments' AND p.polrelid = 'public.message_attachments'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Participants view attachments" ON message_attachments
+      FOR SELECT TO authenticated
+      USING (EXISTS (
+        SELECT 1 FROM messages m
+        JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id
+        WHERE m.id = message_attachments.message_id AND cp.user_id = auth.uid()
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
-CREATE POLICY "Participants create attachments" ON message_attachments
-  FOR INSERT TO authenticated
-  WITH CHECK (EXISTS (
-    SELECT 1 FROM messages m WHERE m.id = message_id AND m.sender_id = auth.uid()
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Participants create attachments' AND p.polrelid = 'public.message_attachments'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Participants create attachments" ON message_attachments
+      FOR INSERT TO authenticated
+      WITH CHECK (EXISTS (
+        SELECT 1 FROM messages m WHERE m.id = message_id AND m.sender_id = auth.uid()
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Message reactions: conversation participants
-CREATE POLICY "Participants manage reactions" ON message_reactions
-  FOR ALL TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM messages m
-    JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id
-    WHERE m.id = message_reactions.message_id AND cp.user_id = auth.uid()
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Participants manage reactions' AND p.polrelid = 'public.message_reactions'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Participants manage reactions" ON message_reactions
+      FOR ALL TO authenticated
+      USING (EXISTS (
+        SELECT 1 FROM messages m
+        JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id
+        WHERE m.id = message_reactions.message_id AND cp.user_id = auth.uid()
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Typing indicators: participants
-CREATE POLICY "Participants manage typing" ON typing_indicators
-  FOR ALL TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM conversation_participants WHERE conversation_id = typing_indicators.conversation_id AND user_id = auth.uid()
-  ));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Participants manage typing' AND p.polrelid = 'public.typing_indicators'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Participants manage typing" ON typing_indicators
+      FOR ALL TO authenticated
+      USING (EXISTS (
+        SELECT 1 FROM conversation_participants WHERE conversation_id = typing_indicators.conversation_id AND user_id = auth.uid()
+      ));
+    $policy$;
+  END IF;
+END
+$$;
 
 -- Message reports: users can create
-CREATE POLICY "Users create message reports" ON message_reports
-  FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = reporter_id);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policy p
+    WHERE p.polname = 'Users create message reports' AND p.polrelid = 'public.message_reports'::regclass
+  ) THEN
+    EXECUTE $policy$
+    CREATE POLICY "Users create message reports" ON message_reports
+      FOR INSERT TO authenticated
+      WITH CHECK (auth.uid() = reporter_id);
+    $policy$;
+  END IF;
+END
+$$;
 
 -- ============================================================================
 -- FUNCTIONS
