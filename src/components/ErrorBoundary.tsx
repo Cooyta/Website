@@ -288,34 +288,112 @@ export function setupGlobalErrorHandling() {
   })
 }
 
-// Suspense fallback component
-export const LoadingFallback = () => (
-  <div style={{
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh',
-    backgroundColor: '#0a0a0a',
-    color: '#fafafa',
-  }}>
+// Suspense fallback component with timeout detection
+export const LoadingFallback = () => {
+  const [showTimeout, setShowTimeout] = React.useState(false)
+  const [elapsed, setElapsed] = React.useState(0)
+
+  React.useEffect(() => {
+    const startTime = Date.now()
+    
+    // Update elapsed time every second
+    const interval = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startTime) / 1000))
+    }, 1000)
+
+    // Show timeout message after 8 seconds
+    const timeout = setTimeout(() => {
+      setShowTimeout(true)
+    }, 8000)
+
+    return () => {
+      clearInterval(interval)
+      clearTimeout(timeout)
+    }
+  }, [])
+
+  return (
     <div style={{
-      width: '3rem',
-      height: '3rem',
-      border: '3px solid #262626',
-      borderTopColor: '#3b82f6',
-      borderRadius: '50%',
-      animation: 'spin 1s linear infinite',
-    }} />
-    <p style={{ marginTop: '1rem', color: '#a3a3a3', fontSize: '0.875rem' }}>
-      Loading...
-    </p>
-    <style>{`
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-    `}</style>
-  </div>
-)
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: '100vh',
+      backgroundColor: '#0a0a0a',
+      color: '#fafafa',
+      padding: '1rem',
+    }}>
+      <div style={{
+        width: '3rem',
+        height: '3rem',
+        border: '3px solid #262626',
+        borderTopColor: '#3b82f6',
+        borderRadius: '50%',
+        animation: 'spin 1s linear infinite',
+      }} />
+      <p style={{ marginTop: '1rem', color: '#a3a3a3', fontSize: '0.875rem' }}>
+        Loading...
+      </p>
+      
+      {showTimeout && (
+        <div style={{
+          marginTop: '1.5rem',
+          padding: '1rem',
+          backgroundColor: '#1c1c1c',
+          borderRadius: '0.5rem',
+          border: '1px solid #404040',
+          maxWidth: '20rem',
+          textAlign: 'center',
+        }}>
+          <p style={{ 
+            color: '#fbbf24', 
+            fontSize: '0.875rem',
+            marginBottom: '0.5rem',
+            fontWeight: 500,
+          }}>
+            Loading is taking longer than expected
+          </p>
+          <p style={{ 
+            color: '#a3a3a3', 
+            fontSize: '0.75rem',
+            marginBottom: '1rem',
+          }}>
+            There might be a connection issue. Please try refreshing the page.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              padding: '0.5rem 1rem',
+              backgroundColor: '#3b82f6',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '0.375rem',
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              cursor: 'pointer',
+            }}
+          >
+            Reload Page
+          </button>
+          {elapsed > 0 && (
+            <p style={{ 
+              color: '#525252', 
+              fontSize: '0.625rem',
+              marginTop: '0.75rem',
+            }}>
+              Elapsed: {elapsed}s
+            </p>
+          )}
+        </div>
+      )}
+      
+      <style>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+    </div>
+  )
+}
 
 export default ErrorBoundary

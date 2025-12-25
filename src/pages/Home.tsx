@@ -26,7 +26,7 @@ import {
 } from 'lucide-react'
 
 const Home = () => {
-  const { user, loading: authLoading } = useAuth()
+  const { user, loading: authLoading, error: authError } = useAuth()
   const { posts: rawPosts, loading: postsLoading, error: postsError } = usePosts(undefined, 20, user?.id)
   const { items: trendingProducts, loading: trendingLoading } = useTrendingContent('products', 6)
   const { 
@@ -39,8 +39,27 @@ const Home = () => {
   } = usePlatformStats()
   const [selectedStoryUser, setSelectedStoryUser] = useState<string | null>(null)
 
+  // Show minimal UI while auth is loading, but with a timeout fallback
   if (authLoading) {
-    return <LoadingSpinner />
+    return (
+      <div className="w-full flex flex-col items-center justify-center py-20">
+        <LoadingSpinner size="lg" />
+        <p className="mt-4 text-muted-foreground text-sm">Loading your experience...</p>
+      </div>
+    )
+  }
+
+  // Show error state if auth failed
+  if (authError) {
+    return (
+      <div className="w-full flex flex-col items-center justify-center py-20">
+        <p className="text-destructive mb-4">Unable to connect. Please check your connection.</p>
+        <Button onClick={() => window.location.reload()}>
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Retry
+        </Button>
+      </div>
+    )
   }
 
   const posts = rawPosts.map(post => ({

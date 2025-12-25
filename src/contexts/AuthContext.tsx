@@ -2,14 +2,15 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { rateLimiter } from "@/lib/rateLimit";
-import { useAccountLockout } from "@/hooks/useAccountLockout";
 
 interface AuthContextType {
   session: Session | null;
   user: User | null;
   loading: boolean;
+  error: string | null;
+  isConfigured: boolean;
   signIn: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
   signUp: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
   signInWithGoogle: () => Promise<{ error: unknown } | null>;
@@ -23,41 +24,86 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Timeout for auth initialization
+const AUTH_INIT_TIMEOUT = 10000; // 10 seconds
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
 
   useEffect(() => {
     let ignore = false;
+    let timeoutId: NodeJS.Timeout;
 
     const init = async () => {
-      const {
-        data: { session: currentSession },
-      } = await supabase.auth.getSession();
-
-      if (!ignore) {
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
+      // If Supabase is not configured, fail fast
+      if (!isSupabaseConfigured) {
+        console.warn("[Auth] Supabase not configured, skipping auth initialization");
+        setError("Backend not configured");
         setLoading(false);
+        return;
+      }
+
+      // Set a timeout to prevent infinite loading
+      timeoutId = setTimeout(() => {
+        if (!ignore && loading) {
+          console.warn("[Auth] Auth initialization timed out");
+          setError("Connection timeout - please refresh the page");
+          setLoading(false);
+        }
+      }, AUTH_INIT_TIMEOUT);
+
+      try {
+        const {
+          data: { session: currentSession },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (!ignore) {
+          if (sessionError) {
+            console.error("[Auth] Session error:", sessionError.message);
+            setError(sessionError.message);
+          } else {
+            setSession(currentSession);
+            setUser(currentSession?.user ?? null);
+            setError(null);
+          }
+          setLoading(false);
+          clearTimeout(timeoutId);
+        }
+      } catch (err) {
+        if (!ignore) {
+          console.error("[Auth] Init error:", err);
+          setError(err instanceof Error ? err.message : "Authentication failed");
+          setLoading(false);
+          clearTimeout(timeoutId);
+        }
       }
     };
 
     init();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (!ignore) {
-        setSession(newSession);
-        setUser(newSession?.user ?? null);
-      }
-    });
+    // Only set up auth state listener if Supabase is configured
+    let subscription: { unsubscribe: () => void } | null = null;
+    
+    if (isSupabaseConfigured) {
+      const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+        if (!ignore) {
+          setSession(newSession);
+          setUser(newSession?.user ?? null);
+          setError(null);
+        }
+      });
+      subscription = data.subscription;
+    }
 
     return () => {
       ignore = true;
-      subscription.unsubscribe();
+      clearTimeout(timeoutId);
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -158,6 +204,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         user,
         loading,
+        error,
+        isConfigured: isSupabaseConfigured,
         signIn,
         signUp,
         signInWithGoogle,

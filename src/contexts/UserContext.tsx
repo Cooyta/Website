@@ -1,7 +1,7 @@
 // src/contexts/UserContext.tsx
 
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 
 interface UserProfile {
@@ -22,6 +22,7 @@ interface UserProfile {
 interface UserContextType {
   profile: UserProfile | null;
   loading: boolean;
+  error: string | null;
   refreshProfile: () => Promise<void>;
   currentUser: unknown; // Alias for user from auth
   isFollowing: (userId: string) => boolean;
@@ -34,6 +35,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
 
   const loadProfile = useCallback(async () => {
@@ -43,31 +45,50 @@ export function UserProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    setLoading(true);
-
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
-
-    if (!error) {
-      setProfile(data as UserProfile);
+    if (!isSupabaseConfigured) {
+      setError("Backend not configured");
+      setLoading(false);
+      return;
     }
 
-    setLoading(false);
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: fetchError } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (fetchError) {
+        console.error("[UserContext] Profile fetch error:", fetchError.message);
+        setError(fetchError.message);
+      } else {
+        setProfile(data as UserProfile);
+      }
+    } catch (err) {
+      console.error("[UserContext] Unexpected error:", err);
+      setError(err instanceof Error ? err.message : "Failed to load profile");
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   const loadFollowing = useCallback(async () => {
-    if (!user) return;
+    if (!user || !isSupabaseConfigured) return;
 
-    const { data, error } = await supabase
-      .from("follows")
-      .select("following_id")
-      .eq("follower_id", user.id);
+    try {
+      const { data, error: fetchError } = await supabase
+        .from("follows")
+        .select("following_id")
+        .eq("follower_id", user.id);
 
-    if (!error && data) {
-      setFollowing(new Set(data.map(f => f.following_id)));
+      if (!fetchError && data) {
+        setFollowing(new Set(data.map(f => f.following_id)));
+      }
+    } catch (err) {
+      console.error("[UserContext] Failed to load following:", err);
     }
   }, [user]);
 
@@ -117,6 +138,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       value={{
         profile,
         loading,
+        error,
         refreshProfile: loadProfile,
         currentUser: user,
         isFollowing,
