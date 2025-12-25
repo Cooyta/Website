@@ -509,6 +509,10 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get moderation queue
+-- If function exists with a different return type, drop it first to avoid
+-- "cannot change return type of existing function" errors during migrations.
+DROP FUNCTION IF EXISTS get_moderation_queue(TEXT, TEXT, INTEGER, INTEGER);
+
 CREATE OR REPLACE FUNCTION get_moderation_queue(
   p_status TEXT DEFAULT 'pending',
   p_content_type TEXT DEFAULT NULL,
@@ -655,6 +659,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get conversations for user (formatted for UI)
+DROP FUNCTION IF EXISTS get_conversations_for_user(UUID);
 CREATE OR REPLACE FUNCTION get_conversations_for_user(p_user_id UUID)
 RETURNS TABLE (
   conversation_id UUID,
@@ -686,6 +691,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Cleanup expired typing indicators (run via cron)
+DROP FUNCTION IF EXISTS cleanup_typing_indicators();
 CREATE OR REPLACE FUNCTION cleanup_typing_indicators()
 RETURNS INTEGER AS $$
 DECLARE
