@@ -27,9 +27,24 @@ CREATE TABLE IF NOT EXISTS user_interactions (
 );
 
 -- Partition by time for efficient cleanup
-CREATE INDEX IF NOT EXISTS idx_user_interactions_user_time ON user_interactions(user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_user_interactions_target ON user_interactions(target_type, target_id);
-CREATE INDEX IF NOT EXISTS idx_user_interactions_type ON user_interactions(interaction_type);
+-- Create user_interactions indexes only if the required columns exist (avoid failures on schema drift)
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user_interactions' AND column_name = 'user_id') THEN
+        EXECUTE 'CREATE INDEX IF NOT EXISTS idx_user_interactions_user_time ON user_interactions(user_id, created_at DESC)';
+    END IF;
+
+    IF (
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user_interactions' AND column_name = 'target_type')
+        AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user_interactions' AND column_name = 'target_id')
+    ) THEN
+        EXECUTE 'CREATE INDEX IF NOT EXISTS idx_user_interactions_target ON user_interactions(target_type, target_id)';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user_interactions' AND column_name = 'interaction_type') THEN
+        EXECUTE 'CREATE INDEX IF NOT EXISTS idx_user_interactions_type ON user_interactions(interaction_type)';
+    END IF;
+END $$;
 
 -- Cleanup old interactions (keep 90 days)
 CREATE OR REPLACE FUNCTION cleanup_old_interactions()
@@ -147,6 +162,7 @@ $$ LANGUAGE plpgsql;
 -- ============================================================================
 
 -- Get personalized recommendations for logged-in user
+DROP FUNCTION IF EXISTS get_personalized_recommendations(uuid, integer);
 CREATE OR REPLACE FUNCTION get_personalized_recommendations(
     p_user_id uuid,
     p_limit integer DEFAULT 20
@@ -177,6 +193,7 @@ BEGIN
     AND created_at > now() - INTERVAL '7 days';
     
     RETURN QUERY
+    (
     -- Products from viewed categories
     SELECT DISTINCT ON (p.id)
         p.id AS product_id,
@@ -189,9 +206,9 @@ BEGIN
     AND (v_viewed_products IS NULL OR NOT p.id = ANY(v_viewed_products))
     ORDER BY p.id, p.views DESC NULLS LAST
     LIMIT p_limit / 2
-    
+    )
     UNION ALL
-    
+    (
     -- Similar to products user liked
     SELECT DISTINCT ON (ps.similar_product_id)
         ps.similar_product_id AS product_id,
@@ -206,7 +223,8 @@ BEGIN
     AND ui.created_at > now() - INTERVAL '30 days'
     AND p.status = 'active'
     ORDER BY ps.similar_product_id, ps.similarity_score DESC
-    LIMIT p_limit / 2;
+    LIMIT p_limit / 2
+    );
 END;
 $$ LANGUAGE plpgsql STABLE;
 
