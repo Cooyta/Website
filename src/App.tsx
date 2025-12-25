@@ -63,6 +63,8 @@ const AdminUsers = lazy(() => import("./pages/admin/Users"));
 const AdminContent = lazy(() => import("./pages/admin/Content"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments"));
 const AdminReports = lazy(() => import("./pages/admin/Reports"));
+const AdminModeration = lazy(() => import("./pages/admin/Moderation"));
+const AdminAnalytics = lazy(() => import("./pages/admin/Analytics"));
 const AnalyticsDashboard = lazy(() => import("./pages/AnalyticsDashboard"));
 
 // Pricing page
@@ -109,6 +111,9 @@ const AdminCategories = lazy(() => import("./pages/admin/Categories"));
 
 // Dispute resolution
 const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
+
+// Appeals
+const Appeals = lazy(() => import("./pages/Appeals"));
 
 // Create pages
 const CreatePost = lazy(() => import("./pages/CreatePost"));
@@ -538,6 +543,22 @@ export const router = createBrowserRouter([
       </Layout>
     ),
   },
+  {
+    path: "/admin/moderation",
+    element: (
+      <Layout>
+        <AdminModeration />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/analytics-dashboard",
+    element: (
+      <Layout>
+        <AdminAnalytics />
+      </Layout>
+    ),
+  },
 
   // Auth pages
   {
@@ -795,6 +816,16 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <DisputeResolution />
+      </Layout>
+    ),
+  },
+
+  // Appeals
+  {
+    path: "/appeals",
+    element: (
+      <Layout>
+        <Appeals />
       </Layout>
     ),
   },
