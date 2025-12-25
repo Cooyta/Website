@@ -1,160 +1,322 @@
-import { useState, useEffect } from 'react'
-import { useAuth } from '@/contexts/AuthContext'
-import { useNotifications } from '@/hooks/useNotifications'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+// src/pages/Notifications.tsx
+// Full notifications page with filtering and infinite scroll
+
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { Link, Navigate } from 'react-router-dom'
 import { 
-  Bell, Heart, MessageCircle, ShoppingBag, DollarSign, 
-  Star, Users, Settings, Check, Trash2
+  Bell, 
+  Check, 
+  CheckCheck, 
+  Trash2, 
+  Settings, 
+  Filter,
+  Loader2,
+  RefreshCw,
+  ArrowLeft
 } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
-import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
+import {
+  useNotificationsInfinite,
+  useNotificationCounts,
+  useMarkAsRead,
+  useDeleteNotification,
+  useNotificationClick,
+  getNotificationIcon,
+  formatNotificationTime,
+  Notification,
+} from '@/hooks/useNotifications'
+import { useAuth } from '@/contexts/AuthContext'
 
-const notificationIcons: Record<string, React.ReactNode> = {
-  like: <Heart className="h-4 w-4 text-red-500" />,
-  comment: <MessageCircle className="h-4 w-4 text-blue-500" />,
-  follow: <Users className="h-4 w-4 text-green-500" />,
-  order_update: <ShoppingBag className="h-4 w-4 text-orange-500" />,
-  auction_bid: <DollarSign className="h-4 w-4 text-yellow-500" />,
-  auction_won: <Star className="h-4 w-4 text-yellow-500" />,
-  message: <MessageCircle className="h-4 w-4 text-purple-500" />,
-  review: <Star className="h-4 w-4 text-amber-500" />,
-  promotion: <DollarSign className="h-4 w-4 text-green-500" />,
-  system: <Bell className="h-4 w-4 text-gray-500" />,
-}
+type CategoryFilter = 'all' | 'purchase' | 'bid' | 'follow' | 'mention' | 'system' | 'moderation'
 
-const Notifications = () => {
+export default function Notifications() {
   const { user } = useAuth()
-  const { notifications, loading, markAsRead, markAllAsRead, deleteNotification } = useNotifications()
-  const [filter, setFilter] = useState<string>('all')
+  const [category, setCategory] = useState<CategoryFilter>('all')
+  const [unreadOnly, setUnreadOnly] = useState(false)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
 
-  const filteredNotifications = notifications.filter(n => {
-    if (filter === 'all') return true
-    if (filter === 'unread') return !n.read
-    return n.type === filter
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useNotificationsInfinite({
+    category: category === 'all' ? undefined : category,
+    unreadOnly,
   })
 
-  if (!user) {
-    return (
-      <div className="text-center py-12">
-        <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <p className="text-muted-foreground">Please sign in to view notifications.</p>
-      </div>
+  const { data: counts } = useNotificationCounts()
+  const { mutate: markAsRead } = useMarkAsRead()
+  const { mutate: deleteNotification } = useDeleteNotification()
+  const handleClick = useNotificationClick()
+
+  // Infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage()
+        }
+      },
+      { threshold: 0.1 }
     )
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  const notifications = data?.pages.flatMap(page => page.data) || []
+
+  const handleMarkCategoryRead = () => {
+    if (category === 'all') {
+      markAsRead({ all: true })
+    } else {
+      markAsRead({ category })
+    }
+  }
+
+  const handleNotificationClick = (notification: Notification) => {
+    handleClick(notification)
+  }
+
+  const handleDelete = useCallback((e: React.MouseEvent, notificationId: string) => {
+    e.stopPropagation()
+    deleteNotification(notificationId)
+  }, [deleteNotification])
+
+  // Redirect if not logged in
+  if (!user) {
+    return <Navigate to="/login" replace />
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Notifications</h1>
-          <p className="text-muted-foreground">
-            {unreadCount > 0 ? `You have ${unreadCount} unread notifications` : 'All caught up!'}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={markAllAsRead} disabled={unreadCount === 0}>
-            <Check className="h-4 w-4 mr-2" />
-            Mark all read
+    <div className="container mx-auto p-4 md:p-6 max-w-4xl">
+      {/* Header */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" asChild>
+            <Link to="/">
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
           </Button>
-          <Link to="/settings">
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
-          </Link>
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Bell className="h-6 w-6" />
+              Notifications
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {counts?.total || 0} unread
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setUnreadOnly(!unreadOnly)}
+          >
+            <Filter className="h-4 w-4 mr-2" />
+            {unreadOnly ? 'Show All' : 'Unread Only'}
+          </Button>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleMarkCategoryRead}
+          >
+            <CheckCheck className="h-4 w-4 mr-2" />
+            Mark All Read
+          </Button>
+
+          <Button variant="outline" size="icon" onClick={() => refetch()}>
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+
+          <Button variant="outline" size="icon" asChild>
+            <Link to="/settings/notifications">
+              <Settings className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </div>
 
-      <Tabs value={filter} onValueChange={setFilter}>
+      {/* Category Tabs */}
+      <Tabs value={category} onValueChange={(v) => setCategory(v as CategoryFilter)} className="mb-6">
         <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="unread">
-            Unread
-            {unreadCount > 0 && (
-              <Badge variant="secondary" className="ml-1">{unreadCount}</Badge>
-            )}
+          <TabsTrigger value="all" className="gap-1">
+            All
+            {counts?.total ? <Badge variant="secondary" className="ml-1">{counts.total}</Badge> : null}
           </TabsTrigger>
-          <TabsTrigger value="like">Likes</TabsTrigger>
-          <TabsTrigger value="comment">Comments</TabsTrigger>
-          <TabsTrigger value="follow">Follows</TabsTrigger>
-          <TabsTrigger value="order_update">Orders</TabsTrigger>
+          <TabsTrigger value="purchase" className="gap-1">
+            Purchases
+            {counts?.purchase ? <Badge variant="secondary" className="ml-1">{counts.purchase}</Badge> : null}
+          </TabsTrigger>
+          <TabsTrigger value="bid" className="gap-1">
+            Bids
+            {counts?.bid ? <Badge variant="secondary" className="ml-1">{counts.bid}</Badge> : null}
+          </TabsTrigger>
+          <TabsTrigger value="follow" className="gap-1">
+            Social
+            {counts?.follow ? <Badge variant="secondary" className="ml-1">{counts.follow}</Badge> : null}
+          </TabsTrigger>
+          <TabsTrigger value="mention" className="gap-1">
+            Mentions
+            {counts?.mention ? <Badge variant="secondary" className="ml-1">{counts.mention}</Badge> : null}
+          </TabsTrigger>
+          <TabsTrigger value="system" className="gap-1">
+            System
+            {counts?.system ? <Badge variant="secondary" className="ml-1">{counts.system}</Badge> : null}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
+      {/* Notifications List */}
       <Card>
         <CardContent className="p-0">
-          {loading ? (
-            <div className="p-8 text-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
-              <p className="mt-4 text-muted-foreground">Loading notifications...</p>
+          {isLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-          ) : filteredNotifications.length === 0 ? (
-            <div className="p-12 text-center">
-              <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
-                {filter === 'all' ? 'No notifications yet' : `No ${filter} notifications`}
+          ) : notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+              <Bell className="h-12 w-12 mb-3 opacity-50" />
+              <p className="text-lg font-medium">No notifications</p>
+              <p className="text-sm">
+                {unreadOnly ? 'All caught up!' : 'You don\'t have any notifications yet'}
               </p>
             </div>
           ) : (
-            <ScrollArea className="max-h-[600px]">
-              <div className="divide-y">
-                {filteredNotifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={`p-4 hover:bg-muted/50 transition-colors cursor-pointer ${
-                      !notification.read ? 'bg-primary/5' : ''
-                    }`}
-                    onClick={() => markAsRead(notification.id)}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                        {notificationIcons[notification.type] || <Bell className="h-4 w-4" />}
+            <div className="divide-y">
+              {notifications.map((notification) => (
+                <div
+                  key={notification.id}
+                  onClick={() => handleNotificationClick(notification)}
+                  className={cn(
+                    'flex items-start gap-4 p-4 cursor-pointer transition-colors hover:bg-muted/50 group',
+                    !notification.is_read && 'bg-primary/5'
+                  )}
+                >
+                  {/* Icon or Image */}
+                  <div className="flex-shrink-0 mt-1">
+                    {notification.image_url ? (
+                      <img
+                        src={notification.image_url}
+                        alt=""
+                        className="h-12 w-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center text-2xl">
+                        {getNotificationIcon(notification.category)}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="font-medium text-sm">{notification.title}</p>
-                            <p className="text-sm text-muted-foreground line-clamp-2">
-                              {notification.message}
-                            </p>
-                          </div>
-                          {!notification.read && (
-                            <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2"></div>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between mt-2">
-                          <span className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 px-2"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              deleteNotification(notification.id)
-                            }}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
+                    )}
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <p className={cn(
+                          'font-medium',
+                          !notification.is_read && 'text-foreground'
+                        )}>
+                          {notification.title}
+                        </p>
+                        {notification.priority === 'high' || notification.priority === 'urgent' ? (
+                          <Badge variant="destructive" className="text-xs">
+                            {notification.priority}
+                          </Badge>
+                        ) : null}
                       </div>
+                      
+                      {!notification.is_read && (
+                        <div className="h-2.5 w-2.5 rounded-full bg-primary flex-shrink-0 mt-2" />
+                      )}
+                    </div>
+                    
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {notification.message}
+                    </p>
+                    
+                    <div className="flex items-center gap-4 mt-2">
+                      <span className="text-xs text-muted-foreground">
+                        {formatNotificationTime(notification.created_at)}
+                      </span>
+                      
+                      {notification.grouped_count > 1 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{notification.grouped_count - 1} similar
+                        </Badge>
+                      )}
+
+                      {notification.action_url && (
+                        <span className="text-xs text-primary">
+                          View details →
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
+
+                  {/* Actions */}
+                  <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {!notification.is_read && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              markAsRead({ notificationIds: [notification.id] })
+                            }}
+                          >
+                            <Check className="h-4 w-4 mr-2" />
+                            Mark as read
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={(e) => handleDelete(e, notification.id)}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              ))}
+
+              {/* Load more trigger */}
+              <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
+                {isFetchingNextPage && (
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                )}
               </div>
-            </ScrollArea>
+            </div>
           )}
         </CardContent>
       </Card>
     </div>
   )
 }
-
-export default Notifications
-

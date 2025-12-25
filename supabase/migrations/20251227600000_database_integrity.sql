@@ -44,20 +44,18 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 -- ORPHAN RECORD CLEANUP
 -- ============================================================================
 
--- Function to find and optionally clean orphan records
+-- Function to find orphan records (simplified)
 CREATE OR REPLACE FUNCTION find_orphan_records()
 RETURNS TABLE (
     table_name text,
-    orphan_count bigint,
-    sample_ids text[]
+    orphan_count bigint
 ) AS $$
 BEGIN
     -- Find posts without valid users
     RETURN QUERY
     SELECT 
         'posts'::text,
-        COUNT(*)::bigint,
-        ARRAY_AGG(p.id::text) FILTER (WHERE p.id IS NOT NULL) LIMIT 5
+        COUNT(*)::bigint
     FROM posts p
     LEFT JOIN profiles pr ON p.user_id = pr.id
     WHERE p.user_id IS NOT NULL AND pr.id IS NULL;
@@ -66,8 +64,7 @@ BEGIN
     RETURN QUERY
     SELECT 
         'products'::text,
-        COUNT(*)::bigint,
-        ARRAY_AGG(p.id::text) FILTER (WHERE p.id IS NOT NULL) LIMIT 5
+        COUNT(*)::bigint
     FROM products p
     LEFT JOIN profiles pr ON p.seller_id = pr.id
     WHERE p.seller_id IS NOT NULL AND pr.id IS NULL;
@@ -76,8 +73,7 @@ BEGIN
     RETURN QUERY
     SELECT 
         'orders'::text,
-        COUNT(*)::bigint,
-        ARRAY_AGG(o.id::text) FILTER (WHERE o.id IS NOT NULL) LIMIT 5
+        COUNT(*)::bigint
     FROM orders o
     LEFT JOIN profiles pr ON o.buyer_id = pr.id
     WHERE o.buyer_id IS NOT NULL AND pr.id IS NULL;
@@ -86,8 +82,7 @@ BEGIN
     RETURN QUERY
     SELECT 
         'reviews'::text,
-        COUNT(*)::bigint,
-        ARRAY_AGG(r.id::text) FILTER (WHERE r.id IS NOT NULL) LIMIT 5
+        COUNT(*)::bigint
     FROM reviews r
     LEFT JOIN products p ON r.product_id = p.id
     WHERE r.product_id IS NOT NULL AND p.id IS NULL;
@@ -96,8 +91,7 @@ BEGIN
     RETURN QUERY
     SELECT 
         'messages'::text,
-        COUNT(*)::bigint,
-        ARRAY_AGG(m.id::text) FILTER (WHERE m.id IS NOT NULL) LIMIT 5
+        COUNT(*)::bigint
     FROM messages m
     LEFT JOIN conversations c ON m.conversation_id = c.id
     WHERE m.conversation_id IS NOT NULL AND c.id IS NULL;

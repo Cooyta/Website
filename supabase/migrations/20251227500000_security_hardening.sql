@@ -127,7 +127,7 @@ DROP POLICY IF EXISTS "Users can delete their own posts" ON posts;
 
 CREATE POLICY "Posts are viewable by everyone"
     ON posts FOR SELECT
-    USING (is_published = true OR user_id = auth.uid());
+    USING (visibility = 'public' OR user_id = auth.uid());
 
 CREATE POLICY "Users can insert their own posts"
     ON posts FOR INSERT
@@ -290,27 +290,31 @@ CREATE POLICY "Product owners can manage auctions"
     );
 
 -- ============================================================================
--- RLS POLICIES FOR BIDS
+-- RLS POLICIES FOR BIDS (if table exists)
 -- ============================================================================
 
-ALTER TABLE bids ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Bids are viewable by auction participants" ON bids;
-DROP POLICY IF EXISTS "Users can place their own bids" ON bids;
-
-CREATE POLICY "Bids are viewable by auction participants"
-    ON bids FOR SELECT
-    USING (
-        -- Anyone can see bids on active auctions
-        EXISTS (
-            SELECT 1 FROM auctions
-            WHERE auctions.id = bids.auction_id
-        )
-    );
-
-CREATE POLICY "Users can place their own bids"
-    ON bids FOR INSERT
-    WITH CHECK (bidder_id = auth.uid());
+DO $$ 
+BEGIN
+    IF EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'bids') THEN
+        ALTER TABLE bids ENABLE ROW LEVEL SECURITY;
+        
+        DROP POLICY IF EXISTS "Bids are viewable by auction participants" ON bids;
+        DROP POLICY IF EXISTS "Users can place their own bids" ON bids;
+        
+        CREATE POLICY "Bids are viewable by auction participants"
+            ON bids FOR SELECT
+            USING (
+                EXISTS (
+                    SELECT 1 FROM auctions
+                    WHERE auctions.id = bids.auction_id
+                )
+            );
+        
+        CREATE POLICY "Users can place their own bids"
+            ON bids FOR INSERT
+            WITH CHECK (bidder_id = auth.uid());
+    END IF;
+END $$;
 
 -- ============================================================================
 -- INTEGRITY CONSTRAINTS
@@ -332,9 +336,14 @@ ALTER TABLE follows ADD CONSTRAINT follows_no_self_follow CHECK (follower_id != 
 ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_rating_range;
 ALTER TABLE reviews ADD CONSTRAINT reviews_rating_range CHECK (rating >= 1 AND rating <= 5);
 
--- Prevent negative bid amounts
-ALTER TABLE bids DROP CONSTRAINT IF EXISTS bids_amount_positive;
-ALTER TABLE bids ADD CONSTRAINT bids_amount_positive CHECK (amount > 0);
+-- Prevent negative bid amounts (if bids table exists)
+DO $$ 
+BEGIN
+    IF EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'bids') THEN
+        ALTER TABLE bids DROP CONSTRAINT IF EXISTS bids_amount_positive;
+        ALTER TABLE bids ADD CONSTRAINT bids_amount_positive CHECK (amount > 0);
+    END IF;
+END $$;
 
 -- ============================================================================
 -- CASCADING DELETES (SAFE)
@@ -347,7 +356,7 @@ BEGIN
     -- Anonymize posts (keep content, remove author)
     UPDATE posts SET 
         user_id = NULL,
-        is_published = false
+        visibility = 'private'
     WHERE user_id = OLD.id;
     
     -- Delete personal data
