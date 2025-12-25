@@ -1,10 +1,21 @@
 import * as React from "react";
-// Import recharts components individually to avoid circular dependency issues
-// Dynamically import Recharts components at runtime to avoid
-// circular import / initialization order issues in the charts chunk.
-
-
 import { cn } from "@/lib/utils";
+
+// Type definitions for Recharts components (for TypeScript)
+type TooltipProps = {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string; name?: string; value?: number; color?: string; payload?: Record<string, unknown> }>;
+  label?: string;
+  labelFormatter?: (label: string, payload: unknown[]) => React.ReactNode;
+  labelClassName?: string;
+  formatter?: (value: unknown, name: string, item: unknown, index: number, payload: unknown) => React.ReactNode;
+  color?: string;
+};
+
+type LegendProps = {
+  payload?: Array<{ value: string; dataKey?: string; color?: string }>;
+  verticalAlign?: "top" | "bottom";
+};
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
@@ -129,7 +140,7 @@ const ChartTooltip = (props: any) => {
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof Tooltip> &
+  TooltipProps &
     React.ComponentProps<"div"> & {
       hideLabel?: boolean;
       hideIndicator?: boolean;
@@ -282,7 +293,7 @@ const ChartLegend = (props: any) => {
 const ChartLegendContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> &
-    Pick<React.ComponentProps<typeof Legend>, "payload" | "verticalAlign"> & {
+    LegendProps & {
       hideIcon?: boolean;
       nameKey?: string;
     }

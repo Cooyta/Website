@@ -12,15 +12,21 @@ interface ResolutionContextType {
 
 const ResolutionContext = createContext<ResolutionContextType | undefined>(undefined);
 
+// Safe default values for SSR
+const getInitialWidth = () => typeof window !== 'undefined' ? window.innerWidth : 1024;
+const getInitialHeight = () => typeof window !== 'undefined' ? window.innerHeight : 768;
+
 export function ResolutionProvider({ children }: { children: ReactNode }) {
-  const [width, setWidth] = useState(window.innerWidth);
-  const [height, setHeight] = useState(window.innerHeight);
+  const [width, setWidth] = useState(getInitialWidth);
+  const [height, setHeight] = useState(getInitialHeight);
 
   const isMobile = width <= 640;
   const isTablet = width > 640 && width <= 1024;
   const isDesktop = width > 1024;
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const handleResize = () => {
       setWidth(window.innerWidth);
       setHeight(window.innerHeight);
