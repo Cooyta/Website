@@ -1,10 +1,8 @@
 import * as React from "react";
 // Import recharts components individually to avoid circular dependency issues
-import {
-  ResponsiveContainer,
-  Tooltip,
-  Legend,
-} from "recharts";
+// Dynamically import Recharts components at runtime to avoid
+// circular import / initialization order issues in the charts chunk.
+
 
 import { cn } from "@/lib/utils";
 
@@ -55,8 +53,8 @@ const ChartContainer = React.forwardRef<
         )}
         {...props}
       >
-        <ChartStyle id={chartId} config={config} />
-        <ResponsiveContainer>{children}</ResponsiveContainer>
+          <ChartStyle id={chartId} config={config} />
+          <LazyResponsiveContainer>{children}</LazyResponsiveContainer>
       </div>
     </ChartContext.Provider>
   );
@@ -92,7 +90,42 @@ ${colorConfig
   );
 };
 
-const ChartTooltip = Tooltip;
+// Lazy wrappers for Recharts components to avoid top-level imports
+const LazyResponsiveContainer = (props: any) => {
+  const [Comp, setComp] = React.useState<any>(null);
+  React.useEffect(() => {
+    let mounted = true;
+    import('recharts').then((m) => {
+      if (mounted) setComp(() => m.ResponsiveContainer);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!Comp) {
+    // fallback container to render children until Recharts is loaded
+    return <div style={{ width: '100%', height: '100%' }}>{props.children}</div>;
+  }
+
+  return <Comp {...props}>{props.children}</Comp>;
+};
+
+const ChartTooltip = (props: any) => {
+  const [Comp, setComp] = React.useState<any>(null);
+  React.useEffect(() => {
+    let mounted = true;
+    import('recharts').then((m) => {
+      if (mounted) setComp(() => m.Tooltip);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!Comp) return null;
+  return <Comp {...props} />;
+};
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
@@ -230,7 +263,21 @@ const ChartTooltipContent = React.forwardRef<
 );
 ChartTooltipContent.displayName = "ChartTooltip";
 
-const ChartLegend = Legend;
+const ChartLegend = (props: any) => {
+  const [Comp, setComp] = React.useState<any>(null);
+  React.useEffect(() => {
+    let mounted = true;
+    import('recharts').then((m) => {
+      if (mounted) setComp(() => m.Legend);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!Comp) return null;
+  return <Comp {...props} />;
+};
 
 const ChartLegendContent = React.forwardRef<
   HTMLDivElement,
