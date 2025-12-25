@@ -157,17 +157,9 @@ export default defineConfig({
       'react-router-dom',
       '@tanstack/react-query',
       '@supabase/supabase-js',
-      'recharts',
-      'd3-shape',
-      'd3-scale',
-      'd3-path',
-      'd3-array',
-      'd3-interpolate',
-      'd3-color',
-      'd3-format',
-      'd3-time',
-      'd3-time-format',
     ],
+    // Exclude recharts from optimization to prevent circular dependency issues
+    exclude: ['recharts'],
   },
   // Performance: enable esbuild for dependencies
   esbuild: {
