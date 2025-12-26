@@ -49,10 +49,10 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       {/* Main content area with sidebars - takes remaining height */}
       <div className="flex-1 flex min-h-0 w-full">
         {/* Left Sidebar - Hidden on mobile/tablet, visible on lg+ */}
-        {/* SCROLLABLE - can scroll independently */}
+        {/* SCROLLABLE - can scroll independently, 20% width */}
         {showLeftSidebar && (
           <aside 
-            className="hidden lg:block w-60 shrink-0 border-r border-border overflow-y-auto overflow-x-hidden"
+            className="hidden lg:flex lg:flex-col w-[20%] min-w-[200px] max-w-[320px] shrink-0 border-r border-border overflow-y-auto overflow-x-hidden"
             role="complementary"
             aria-label="Main navigation"
           >
@@ -81,10 +81,10 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         </main>
 
         {/* Right Sidebar - Activity feed for logged-in users on xl+ screens */}
-        {/* NOT SCROLLABLE - content must fit within viewport height */}
+        {/* NOT SCROLLABLE - content must fit within viewport height, 20% width */}
         {showRightSidebar && (
           <aside 
-            className="hidden xl:flex xl:flex-col w-72 2xl:w-80 shrink-0 border-l border-border overflow-hidden"
+            className="hidden xl:flex xl:flex-col w-[20%] min-w-[200px] max-w-[320px] shrink-0 border-l border-border overflow-hidden"
             role="complementary"
             aria-label="Activity feed"
           >
