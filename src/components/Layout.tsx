@@ -24,9 +24,11 @@ interface LayoutProps {
 
 export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }: LayoutProps) => {
   const { user } = useAuth()
-  
+
   const showRightSidebar = !fullWidth && !hideRightSidebar && user
   const showLeftSidebar = !fullWidth
+  // Signal expansion for main content CSS override
+  const expandMainContent = !fullWidth
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-background flex flex-col overflow-x-hidden">
@@ -59,23 +61,19 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         {/* Main Content Area - FILLS ALL AVAILABLE SPACE */}
         <main
           id="main-content"
+          data-expand={expandMainContent ? 'true' : undefined}
           className={cn(
-            "flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden",
+            "flex-1 min-w-0 w-full h-full overflow-y-auto overflow-x-hidden",
             // Add bottom padding on mobile for bottom nav
             "pb-20 lg:pb-0"
           )}
           role="main"
           aria-label="Main content"
         >
-          {/* 
-            Content wrapper - NO MAX-WIDTH CONSTRAINTS
-            Pages control their own max-width if needed
-          */}
-          <div className="w-full h-full">
-            <Suspense fallback={<LoadingSpinner />}>
-              {children}
-            </Suspense>
-          </div>
+          {/* Content directly, no extra wrapper */}
+          <Suspense fallback={<LoadingSpinner />}>
+            {children}
+          </Suspense>
         </main>
 
         {/* Right Sidebar - Activity feed for logged-in users on xl+ screens */}
