@@ -182,7 +182,7 @@ function LoggedInView({ userId }: { userId: string }) {
     <div className="h-full flex flex-col p-4">
       <div className="flex flex-col rounded-xl border bg-card shadow-lg h-full relative">
         {/* Header + period dropdown */}
-        <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center justify-between p-4">
           <h3 className="font-semibold text-lg flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />
             Activity
@@ -257,7 +257,7 @@ function LoggedInView({ userId }: { userId: string }) {
 
         {/* Quick Stats */}
         {activities.length > 0 && (
-          <div className="p-4 border-t bg-muted/30">
+          <div className="p-4 bg-muted/30">
             <div className="grid grid-cols-3 gap-2 text-center">
               <div>
                 <p className="text-lg font-bold text-primary">
@@ -286,11 +286,12 @@ function LoggedInView({ userId }: { userId: string }) {
           <Button
             variant="primary"
             size="icon"
-            className="rounded-full shadow-lg h-12 w-12 flex items-center justify-center"
+            className="rounded-full shadow-xl h-16 w-16 flex items-center justify-center border-2 border-primary/60 bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all"
+            style={{ fontSize: '2rem' }}
             aria-label="Open chat"
             onClick={() => window.dispatchEvent(new CustomEvent('openFloatingChat'))}
           >
-            <MessageSquare className="h-6 w-6" />
+            <MessageSquare className="h-8 w-8" />
           </Button>
         </div>
       </div>

@@ -43,7 +43,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       </a>
 
       {/* Header - Fixed at top */}
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0">
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0">
         <Header />
       </header>
 
@@ -52,7 +52,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         {/* Left Sidebar - Hidden on mobile/tablet, visible on lg+ */}
         {showLeftSidebar && (
           <aside 
-            className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
+            className="hidden lg:flex lg:flex-col w-60 shrink-0 sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
             role="complementary"
             aria-label="Main navigation"
           >
@@ -81,7 +81,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         {/* Right Sidebar - Activity feed for logged-in users on xl+ screens */}
         {showRightSidebar && (
           <aside 
-            className="hidden xl:flex xl:flex-col w-72 2xl:w-80 shrink-0 border-l sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
+            className="hidden xl:flex xl:flex-col w-72 2xl:w-80 shrink-0 sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
             role="complementary"
             aria-label="Activity feed"
           >
