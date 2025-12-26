@@ -93,12 +93,8 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       {/* Mobile Navigation - Fixed at bottom on mobile/tablet */}
       <MobileNavigation />
 
-      {/* Floating Chat Popup - Only for logged-in users, hidden on mobile */}
-      <div style={{ position: 'fixed', bottom: '1.5rem', right: chatOffsetRight, zIndex: 50, pointerEvents: 'none' }}>
-        <div style={{ pointerEvents: 'auto' }}>
-          <FloatingChat />
-        </div>
-      </div>
+      {/* FloatingChat is now triggered from the right sidebar, not globally overlaid */}
+      <FloatingChat />
       
       {/* Toast notifications */}
       <Toaster />

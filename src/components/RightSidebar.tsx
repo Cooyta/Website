@@ -179,106 +179,121 @@ function LoggedInView({ userId }: { userId: string }) {
   }, [fetchActivities])
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b">
-        <h3 className="font-semibold text-lg flex items-center gap-2">
-          <Bell className="h-5 w-5 text-primary" />
-          Activity
-        </h3>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
-              {timeframe}
-              <ChevronDown className="h-3 w-3" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {(['24h', '7d', '30d'] as ActivityTimeframe[]).map((tf) => (
-              <DropdownMenuItem
-                key={tf}
-                onClick={() => setTimeframe(tf)}
-                className={timeframe === tf ? 'bg-accent' : ''}
-              >
-                {timeframeLabels[tf]}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {/* Activity List */}
-      <ScrollArea className="flex-1 p-4">
-        {loading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-3 w-20" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : activities.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-            <Bell className="h-10 w-10 mb-3 opacity-30" />
-            <p className="text-sm font-medium">No activity yet</p>
-            <p className="text-xs text-center mt-1 opacity-70">
-              {timeframe === '24h' 
-                ? 'Nothing in the last 24 hours' 
-                : `No activity in the last ${timeframe}`}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {activities.map((activity) => {
-              const Icon = activity.icon
-              return (
-                <div
-                  key={activity.id}
-                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
+    <div className="h-full flex flex-col p-4">
+      <div className="flex flex-col rounded-xl border bg-card shadow-lg h-full relative">
+        {/* Header + period dropdown */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <h3 className="font-semibold text-lg flex items-center gap-2">
+            <Bell className="h-5 w-5 text-primary" />
+            Activity
+          </h3>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
+                {timeframe}
+                <ChevronDown className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {(['24h', '7d', '30d'] as ActivityTimeframe[]).map((tf) => (
+                <DropdownMenuItem
+                  key={tf}
+                  onClick={() => setTimeframe(tf)}
+                  className={timeframe === tf ? 'bg-accent' : ''}
                 >
-                  <div className="p-2 rounded-full bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm leading-snug">{activity.message}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
+                  {timeframeLabels[tf]}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {/* Activity List */}
+        <ScrollArea className="flex-1 p-4">
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-3 w-20" />
                   </div>
                 </div>
-              )
-            })}
+              ))}
+            </div>
+          ) : activities.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
+              <Bell className="h-10 w-10 mb-3 opacity-30" />
+              <p className="text-sm font-medium">No activity yet</p>
+              <p className="text-xs text-center mt-1 opacity-70">
+                {timeframe === '24h' 
+                  ? 'Nothing in the last 24 hours' 
+                  : `No activity in the last ${timeframe}`}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {activities.map((activity) => {
+                const Icon = activity.icon
+                return (
+                  <div
+                    key={activity.id}
+                    className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
+                  >
+                    <div className="p-2 rounded-full bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm leading-snug">{activity.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </ScrollArea>
+
+        {/* Quick Stats */}
+        {activities.length > 0 && (
+          <div className="p-4 border-t bg-muted/30">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="text-lg font-bold text-primary">
+                  {activities.filter(a => a.type === 'like').length}
+                </p>
+                <p className="text-xs text-muted-foreground">Likes</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-primary">
+                  {activities.filter(a => a.type === 'comment').length}
+                </p>
+                <p className="text-xs text-muted-foreground">Comments</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-primary">
+                  {activities.filter(a => a.type === 'follow').length}
+                </p>
+                <p className="text-xs text-muted-foreground">Follows</p>
+              </div>
+            </div>
           </div>
         )}
-      </ScrollArea>
 
-      {/* Quick Stats */}
-      {activities.length > 0 && (
-        <div className="p-4 border-t bg-muted/30">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div>
-              <p className="text-lg font-bold text-primary">
-                {activities.filter(a => a.type === 'like').length}
-              </p>
-              <p className="text-xs text-muted-foreground">Likes</p>
-            </div>
-            <div>
-              <p className="text-lg font-bold text-primary">
-                {activities.filter(a => a.type === 'comment').length}
-              </p>
-              <p className="text-xs text-muted-foreground">Comments</p>
-            </div>
-            <div>
-              <p className="text-lg font-bold text-primary">
-                {activities.filter(a => a.type === 'follow').length}
-              </p>
-              <p className="text-xs text-muted-foreground">Follows</p>
-            </div>
-          </div>
+        {/* Chat Button - bottom right inside sidebar */}
+        <div className="absolute bottom-4 right-4">
+          <Button
+            variant="primary"
+            size="icon"
+            className="rounded-full shadow-lg h-12 w-12 flex items-center justify-center"
+            aria-label="Open chat"
+            onClick={() => window.dispatchEvent(new CustomEvent('openFloatingChat'))}
+          >
+            <MessageSquare className="h-6 w-6" />
+          </Button>
         </div>
-      )}
+      </div>
     </div>
   )
 }

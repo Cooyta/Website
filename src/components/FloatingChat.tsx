@@ -43,6 +43,12 @@ interface SearchResult {
 export function FloatingChat() {
   const { user } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
+    // Listen for openFloatingChat event from sidebar button
+    useEffect(() => {
+      const handler = () => setIsOpen(true)
+      window.addEventListener('openFloatingChat', handler)
+      return () => window.removeEventListener('openFloatingChat', handler)
+    }, [])
   const [isMinimized, setIsMinimized] = useState(false)
   const [activeTab, setActiveTab] = useState('recent')
   const [recentChats, setRecentChats] = useState<Chat[]>([])
@@ -202,28 +208,6 @@ export function FloatingChat() {
 
   return (
     <>
-      {/* Chat Toggle Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={cn(
-          'fixed bottom-20 md:bottom-6 right-4 z-50 p-3 rounded-full shadow-lg transition-all',
-          'bg-primary text-primary-foreground hover:bg-primary/90',
-          'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
-          isOpen && 'hidden'
-        )}
-        aria-label="Open chat"
-      >
-        <MessageCircle className="h-6 w-6" />
-        {unreadCount > 0 && (
-          <Badge 
-            variant="destructive" 
-            className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
-          >
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </Badge>
-        )}
-      </button>
-
       {/* Chat Popup Window */}
       {isOpen && (
         <div
