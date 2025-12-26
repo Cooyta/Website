@@ -1,11 +1,10 @@
 // src/components/LeftSidebar.tsx
 // Main navigation sidebar - enterprise version
+// SCROLLABLE - can scroll independently of main content
 
 import { Link, useLocation } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
-import { useUser } from "@/contexts/UserContext"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { 
@@ -41,7 +40,6 @@ interface NavItem {
 
 export function LeftSidebar() {
   const { user } = useAuth()
-  const { profile } = useUser()
   const location = useLocation()
 
   // Main navigation items
@@ -112,7 +110,8 @@ export function LeftSidebar() {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <ScrollArea className="flex-1 px-2 py-3">
+      {/* Scrollable navigation area */}
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">
         {/* Main Navigation */}
         <nav className="space-y-0.5">
           <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -174,10 +173,10 @@ export function LeftSidebar() {
               <NavButton key={item.to} item={item} />
             ))}
         </nav>
-      </ScrollArea>
+      </div>
 
-      {/* Quick Actions - Bottom */}
-      <div className="p-3 border-t space-y-2">
+      {/* Quick Actions - Fixed at bottom, does not scroll */}
+      <div className="shrink-0 p-3 border-t space-y-2 bg-background">
         {user ? (
           <>
             <Button asChild size="sm" className="w-full justify-start">

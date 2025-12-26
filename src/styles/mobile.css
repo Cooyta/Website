@@ -157,10 +157,7 @@ body {
     min-height: 3.5rem;
   }
 
-  /* Bottom navigation space */
-  main {
-    padding-bottom: 5rem !important;
-  }
+  /* Bottom navigation space - handled by layout component, not CSS */
 }
 
 /* ============================================================================ */

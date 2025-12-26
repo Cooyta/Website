@@ -1,5 +1,8 @@
 // src/components/Layout.tsx
 // Mobile-first responsive layout - FULL WIDTH content area
+// Left sidebar: scrollable, fixed width
+// Main content: scrollable, fills remaining space horizontally
+// Right sidebar: NOT scrollable, fits to viewport height
 
 import { ReactNode } from 'react'
 import { Suspense } from 'react'
@@ -27,13 +30,9 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
 
   const showRightSidebar = !fullWidth && !hideRightSidebar && user
   const showLeftSidebar = !fullWidth
-  // Signal expansion for main content CSS override
-  const expandMainContent = !fullWidth
-  // Detect if right sidebar is shown for chat offset
-  const chatOffsetRight = showRightSidebar ? '20rem' : '1rem'
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-background flex flex-col overflow-x-hidden">
+    <div className="h-screen h-[100dvh] w-screen bg-background flex flex-col overflow-hidden">
       {/* Skip to main content link for accessibility */}
       <a
         href="#main-content"
@@ -42,17 +41,18 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         Skip to main content
       </a>
 
-      {/* Header - Fixed at top */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0">
+      {/* Header - Fixed at top, fixed height */}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0 h-14 sm:h-16">
         <Header />
       </header>
 
-      {/* Main content area with sidebars */}
-      <div className="flex-1 flex min-h-0 w-full overflow-x-hidden">
+      {/* Main content area with sidebars - takes remaining height */}
+      <div className="flex-1 flex min-h-0 w-full">
         {/* Left Sidebar - Hidden on mobile/tablet, visible on lg+ */}
+        {/* SCROLLABLE - can scroll independently */}
         {showLeftSidebar && (
           <aside 
-            className="hidden lg:flex lg:flex-col w-60 shrink-0 sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
+            className="hidden lg:block w-60 shrink-0 border-r border-border overflow-y-auto overflow-x-hidden"
             role="complementary"
             aria-label="Main navigation"
           >
@@ -60,28 +60,31 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
           </aside>
         )}
 
-        {/* Main Content Area - FILLS ALL AVAILABLE SPACE */}
+        {/* Main Content Area - FILLS ALL AVAILABLE HORIZONTAL SPACE */}
+        {/* SCROLLABLE - can scroll independently */}
         <main
           id="main-content"
-          data-expand={expandMainContent ? 'true' : undefined}
           className={cn(
-            "flex-1 min-w-0 w-full h-full overflow-y-auto overflow-x-hidden",
+            "flex-1 min-w-0 overflow-y-auto overflow-x-hidden",
             // Add bottom padding on mobile for bottom nav
             "pb-20 lg:pb-0"
           )}
           role="main"
           aria-label="Main content"
         >
-          {/* Content directly, no extra wrapper */}
-          <Suspense fallback={<LoadingSpinner />}>
-            {children}
-          </Suspense>
+          {/* Full width content wrapper */}
+          <div className="w-full h-full">
+            <Suspense fallback={<LoadingSpinner />}>
+              {children}
+            </Suspense>
+          </div>
         </main>
 
         {/* Right Sidebar - Activity feed for logged-in users on xl+ screens */}
+        {/* NOT SCROLLABLE - content must fit within viewport height */}
         {showRightSidebar && (
           <aside 
-            className="hidden xl:flex xl:flex-col w-72 2xl:w-80 shrink-0 sticky top-14 sm:top-16 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden"
+            className="hidden xl:flex xl:flex-col w-72 2xl:w-80 shrink-0 border-l border-border overflow-hidden"
             role="complementary"
             aria-label="Activity feed"
           >

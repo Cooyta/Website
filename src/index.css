@@ -118,7 +118,7 @@ All colors MUST be HSL.
     @apply h-full w-full;
     margin: 0;
     padding: 0;
-    overflow-x: hidden; /* Prevent horizontal scrollbar */
+    overflow: hidden; /* Prevent any scroll on html/body - layout handles scroll */
   }
 
   body {
@@ -132,8 +132,8 @@ All colors MUST be HSL.
 
   /* Custom scrollbar styling */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -191,28 +191,8 @@ All colors MUST be HSL.
     border-radius: var(--radius);
   }
 
-  /* Ensure layout-full pages use the full available width
-     Override Tailwind's `.container` when inside our main content
-     so pages that use `container mx-auto` become full-width inside
-     the application layout (prevents large empty gutters). */
-  #main-content .container {
-    max-width: none !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-
-  /* Also override Tailwind max-width utility classes inside main content when
-     the layout signals expansion. This prevents pages that use explicit
-     `max-w-*` utilities from being narrowly centered between sidebars. */
-  #main-content[data-expand='true'] [class*="max-w-"] {
-    max-width: none !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+  /* Full width page content - pages should use w-full and let the layout control width */
+  #main-content > div {
+    width: 100%;
   }
 }
