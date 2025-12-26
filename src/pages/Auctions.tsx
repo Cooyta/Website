@@ -238,7 +238,7 @@ const Auctions = () => {
   };
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <SEO 
         title="Live Auctions" 
         description="Bid on unique items in real-time auctions. Find deals on exclusive products from verified sellers."

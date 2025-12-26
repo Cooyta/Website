@@ -24,7 +24,7 @@ export default function SubCategoriesPage() {
 
 
   if (categoryLoading || subsLoading) return (
-    <div className="max-w-7xl mx-auto p-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-center py-12">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
@@ -32,7 +32,7 @@ export default function SubCategoriesPage() {
   );
 
   if (categoryError) return (
-    <div className="max-w-7xl mx-auto p-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-center py-12">
         <h2 className="text-2xl font-semibold text-destructive mb-2">Error Loading Category</h2>
         <p className="text-muted-foreground">{categoryError.message}</p>
@@ -47,7 +47,7 @@ export default function SubCategoriesPage() {
   );
 
   if (subsError) return (
-    <div className="max-w-7xl mx-auto p-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-center py-12">
         <h2 className="text-2xl font-semibold text-destructive mb-2">Error Loading Subcategories</h2>
         <p className="text-muted-foreground">{subsError.message}</p>
@@ -57,7 +57,7 @@ export default function SubCategoriesPage() {
 
   if (!selectedCategory) {
     return (
-      <div className="max-w-7xl mx-auto p-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-12">
           <Grid3x3 className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-2xl font-semibold mb-2">Category Not Found</h2>
@@ -75,7 +75,7 @@ export default function SubCategoriesPage() {
 
   if (!subcategories || subcategories.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto p-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -103,7 +103,7 @@ export default function SubCategoriesPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-8 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/categories" className="hover:text-primary">Categories</Link>

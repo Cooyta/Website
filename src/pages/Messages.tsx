@@ -147,7 +147,7 @@ const Messages = () => {
 
   if (!user) {
     return (
-      <div className="container mx-auto p-4 max-w-6xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         <Card className="p-8 text-center">
           <MessageCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <h2 className="text-xl font-semibold mb-2">Sign in to message</h2>
@@ -158,7 +158,7 @@ const Messages = () => {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-7xl">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-[calc(100vh-12rem)]">
         {/* Conversations List */}
         <Card className="md:col-span-1 flex flex-col">

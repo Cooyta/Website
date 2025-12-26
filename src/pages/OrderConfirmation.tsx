@@ -106,7 +106,7 @@ const OrderConfirmation = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center">Loading order details...</div>
       </div>
     );
@@ -114,7 +114,7 @@ const OrderConfirmation = () => {
 
   if (!order) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <Card className="text-center p-8">
           <h1 className="text-2xl font-bold mb-4">Order Not Found</h1>
           <p className="text-muted-foreground mb-6">
@@ -132,7 +132,7 @@ const OrderConfirmation = () => {
   const total = subtotal + order.shipping_amount + order.tax_amount - order.discount_amount;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       {/* Success Header */}
       <div className="text-center mb-8">
         <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />

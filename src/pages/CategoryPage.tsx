@@ -172,7 +172,7 @@ const CategoryPage = ({ entityType }: CategoryPageProps) => {
     : `Discover amazing ${getEntityLabel().toLowerCase()} from our marketplace.`
 
   return (
-    <div className="container mx-auto px-4 py-6">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <SEO title={seoTitle} description={seoDescription} />
 
       {/* Breadcrumbs */}

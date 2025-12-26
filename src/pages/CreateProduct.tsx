@@ -28,7 +28,7 @@ const CreateProduct = () => {
   // Show loading state while checking auth
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <Skeleton className="h-10 w-48" />
         <Card>
           <CardHeader>
@@ -50,7 +50,7 @@ const CreateProduct = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <SEO 
         title="List a Product" 
         description="List your product on Bor and reach thousands of buyers."

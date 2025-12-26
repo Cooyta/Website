@@ -121,7 +121,7 @@ const Services = () => {
   ];
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <SEO 
         title="Services Marketplace"
         description="Find and hire professional services from verified providers. Browse our curated marketplace of skilled freelancers and service providers."

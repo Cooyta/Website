@@ -250,7 +250,7 @@ const Search = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         {/* Search Header */}
         <div className="mb-6">
           <form onSubmit={handleSearch} className="flex gap-4 mb-4">

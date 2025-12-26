@@ -73,15 +73,15 @@ const EditProduct = () => {
   }, [id]);
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8 text-center">Loading product...</div>;
+    return <div className="w-full px-4 sm:px-6 lg:px-8 py-8 text-center">Loading product...</div>;
   }
 
   if (error) {
-    return <div className="container mx-auto px-4 py-8 text-center text-red-500">{error}</div>;
+    return <div className="w-full px-4 sm:px-6 lg:px-8 py-8 text-center text-red-500">{error}</div>;
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       <h1 className="text-3xl font-bold mb-6">Edit Product</h1>
       <ProductForm product={product} />
     </div>

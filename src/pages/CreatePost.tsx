@@ -28,7 +28,7 @@ const CreatePost = () => {
   // Show loading state while checking auth
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <Skeleton className="h-10 w-48" />
         <Card>
           <CardHeader>
@@ -58,7 +58,7 @@ const CreatePost = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <SEO 
         title="Create Post" 
         description="Share your thoughts, photos, and stories with the community."

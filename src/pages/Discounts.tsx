@@ -92,7 +92,7 @@ const Discounts = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
             <Percent className="h-6 w-6 text-primary" />

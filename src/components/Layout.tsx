@@ -1,5 +1,5 @@
 // src/components/Layout.tsx
-// Mobile-first responsive layout with proper viewport handling
+// Mobile-first responsive layout - FULL WIDTH content area
 
 import { ReactNode } from 'react'
 import { Suspense } from 'react'
@@ -44,7 +44,7 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       </header>
 
       {/* Main content area with sidebars */}
-      <div className="flex-1 flex min-h-0 w-full max-w-[100vw] overflow-x-hidden">
+      <div className="flex-1 flex min-h-0 w-full overflow-x-hidden">
         {/* Left Sidebar - Hidden on mobile/tablet, visible on lg+ */}
         {showLeftSidebar && (
           <aside 
@@ -56,12 +56,11 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
           </aside>
         )}
 
-        {/* Main Content Area */}
+        {/* Main Content Area - FILLS ALL AVAILABLE SPACE */}
         <main
           id="main-content"
-          data-expand={showLeftSidebar || showRightSidebar}
           className={cn(
-            "flex-1 min-w-0 overflow-y-auto overflow-x-hidden",
+            "flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden",
             // Add bottom padding on mobile for bottom nav
             "pb-20 lg:pb-0"
           )}
@@ -69,30 +68,10 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
           aria-label="Main content"
         >
           {/* 
-            Responsive container with proper constraints:
-            - Mobile: full width with minimal padding
-            - Tablet: centered with reasonable max-width
-            - Desktop with sidebar: fills available space
-            - Ultra-wide: respects max-width for readability
+            Content wrapper - NO MAX-WIDTH CONSTRAINTS
+            Pages control their own max-width if needed
           */}
-          <div className={cn(
-            "w-full mx-0",
-            // Responsive padding
-            "px-3 sm:px-4 md:px-6 lg:px-8",
-            // Responsive vertical padding
-            "py-3 sm:py-4 md:py-6",
-            // Width constraints
-            fullWidth 
-              ? "max-w-none" 
-              : cn(
-                  // Mobile/tablet: nearly full width
-                  "max-w-full",
-                  // Desktop with right sidebar: constrained
-                  showRightSidebar ? "xl:max-w-none" : "xl:max-w-6xl",
-                  // Ultra-wide: always constrained for readability
-                  "2xl:max-w-7xl"
-                )
-          )}>
+          <div className="w-full h-full">
             <Suspense fallback={<LoadingSpinner />}>
               {children}
             </Suspense>

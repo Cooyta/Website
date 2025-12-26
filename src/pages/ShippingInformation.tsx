@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const ShippingInformation = () => {
   return (
-    <div className="container mx-auto p-4">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <Card>
         <CardHeader>
           <CardTitle>Shipping Information</CardTitle>

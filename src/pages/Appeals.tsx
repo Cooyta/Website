@@ -94,7 +94,7 @@ export default function AppealsPage() {
 
   if (!user) {
     return (
-      <div className="container mx-auto p-6 max-w-4xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         <Card className="text-center py-12">
           <CardContent>
             <Scale className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
@@ -107,7 +107,7 @@ export default function AppealsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>

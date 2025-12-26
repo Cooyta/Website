@@ -294,7 +294,7 @@ const Admin = () => {
   );
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-7xl">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <Shield className="h-8 w-8 text-primary" />

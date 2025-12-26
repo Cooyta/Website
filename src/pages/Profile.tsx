@@ -448,7 +448,7 @@ const Profile = () => {
         </label>
       </div>
 
-      <div className="container mx-auto px-4 -mt-20 relative z-10 max-w-5xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 -mt-20 relative z-10">
         {/* Profile Header */}
         <Card className="mb-6">
           <CardContent className="pt-0">

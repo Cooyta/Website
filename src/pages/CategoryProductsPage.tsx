@@ -100,7 +100,7 @@ export default function CategoryProductsPage() {
 
   if (!selectedCategory) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="text-2xl font-bold">Category Not Found</h1>
         <p>The requested category does not exist.</p>
         <Link to="/categories" className="text-primary hover:underline">Browse all categories</Link>
@@ -109,7 +109,7 @@ export default function CategoryProductsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb navigation */}
       <div className="mb-4">
         <Link to="/categories" className="text-muted-foreground hover:text-primary">Categories</Link>

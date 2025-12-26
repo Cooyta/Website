@@ -240,7 +240,7 @@ const AdminDashboard = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i} className="animate-pulse">
@@ -256,7 +256,7 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Shield className="h-8 w-8 text-primary" />

@@ -5,7 +5,7 @@ import { Search, Store, MessageCircle, Lightbulb } from "lucide-react";
 
 const BrandPagesAndManufacturerHub = () => {
   return (
-    <div className="container mx-auto p-4">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
       <Card>
         <CardHeader>
           <CardTitle>Brand Pages & Manufacturer Hub</CardTitle>

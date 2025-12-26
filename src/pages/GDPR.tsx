@@ -69,7 +69,7 @@ const GDPR = () => {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8">
       <div className="text-center space-y-4">
         <Shield className="h-16 w-16 mx-auto text-primary" />
         <h1 className="text-4xl font-bold tracking-tight">GDPR Compliance</h1>
