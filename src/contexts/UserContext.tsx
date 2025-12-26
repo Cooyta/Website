@@ -6,6 +6,7 @@ import { useAuth } from "./AuthContext";
 
 interface UserProfile {
   id: string;
+  email?: string;
   full_name?: string;
   username?: string;
   display_name?: string;
@@ -15,6 +16,11 @@ interface UserProfile {
   website?: string;
   user_type?: string;
   role?: string;
+  profile_type?: 'standard' | 'professional';
+  onboarding_complete?: boolean;
+  onboarding_step?: number;
+  business_name?: string;
+  business_description?: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -27,9 +33,13 @@ interface UserContextType {
   currentUser: unknown; // Alias for user from auth
   isFollowing: (userId: string) => boolean;
   toggleFollow: (userId: string) => Promise<void>;
+  needsOnboarding: boolean;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
+
+const MAX_PROFILE_RETRIES = 3;
+const RETRY_DELAY_MS = 1000;
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
@@ -37,8 +47,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
+  const [retryCount, setRetryCount] = useState(0);
 
-  const loadProfile = useCallback(async () => {
+  const loadProfile = useCallback(async (retry = 0): Promise<void> => {
     if (!user) {
       setProfile(null);
       setLoading(false);
@@ -62,10 +73,37 @@ export function UserProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (fetchError) {
+        // Profile might not exist yet (race condition after signup)
+        if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES) {
+          console.log(`[UserContext] Profile not found, attempting to create (retry ${retry + 1}/${MAX_PROFILE_RETRIES})`);
+          
+          // Try to ensure profile exists via RPC
+          try {
+            const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
+            
+            if (ensureError) {
+              console.warn('[UserContext] ensure_profile_exists failed:', ensureError);
+            } else if (ensureResult?.success && ensureResult?.profile) {
+              // Profile was created or already exists
+              setProfile(ensureResult.profile as UserProfile);
+              setLoading(false);
+              return;
+            }
+          } catch (rpcErr) {
+            console.warn('[UserContext] RPC call failed:', rpcErr);
+          }
+          
+          // Wait and retry
+          setRetryCount(retry + 1);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+          return loadProfile(retry + 1);
+        }
+        
         console.error("[UserContext] Profile fetch error:", fetchError.message);
         setError(fetchError.message);
       } else {
         setProfile(data as UserProfile);
+        setRetryCount(0);
       }
     } catch (err) {
       console.error("[UserContext] Unexpected error:", err);
@@ -126,6 +164,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Compute whether user needs onboarding
+  const needsOnboarding = !!(
+    profile && (
+      !profile.onboarding_complete ||
+      !profile.username ||
+      profile.username.startsWith('user_') ||
+      !profile.display_name
+    )
+  );
+
   useEffect(() => {
     if (!authLoading) {
       loadProfile();
@@ -143,6 +191,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         currentUser: user,
         isFollowing,
         toggleFollow,
+        needsOnboarding,
       }}
     >
       {children}

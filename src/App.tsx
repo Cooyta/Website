@@ -75,6 +75,7 @@ const Auth = lazy(() => import("./pages/Auth"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const ChangePassword = lazy(() => import("./pages/ChangePassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 
 // Information pages
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -566,6 +567,10 @@ export const router = createBrowserRouter([
     element: <Auth />,
   },
   {
+    path: "/auth",
+    element: <Auth />,
+  },
+  {
     path: "/register",
     element: <Auth />,
   },
@@ -596,6 +601,10 @@ export const router = createBrowserRouter([
   {
     path: "/reset-password",
     element: <ResetPassword />,
+  },
+  {
+    path: "/onboarding",
+    element: <Onboarding />,
   },
 
   // Information pages

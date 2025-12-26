@@ -8,6 +8,31 @@ const AuthCallback = () => {
   const navigate = useNavigate()
   const { refreshProfile } = useUser()
 
+  // Helper to check onboarding status and redirect appropriately
+  const checkOnboardingAndRedirect = async () => {
+    try {
+      const { data, error } = await supabase.rpc('check_onboarding_required')
+      
+      if (error) {
+        console.warn('Failed to check onboarding status:', error)
+        // Default to onboarding if we can't determine status
+        navigate('/onboarding')
+        return
+      }
+
+      if (data?.onboarding_required) {
+        toast.success('Welcome! Let\'s set up your profile.')
+        navigate('/onboarding')
+      } else {
+        toast.success('Successfully signed in!')
+        navigate('/')
+      }
+    } catch (err) {
+      console.error('Onboarding check failed:', err)
+      navigate('/onboarding')
+    }
+  }
+
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
@@ -29,7 +54,7 @@ const AuthCallback = () => {
           const { data: { session } } = await supabase.auth.getSession()
           if (session) {
             await refreshProfile()
-            navigate('/')
+            await checkOnboardingAndRedirect()
             return
           } else {
             toast.error('Authentication required')
@@ -54,10 +79,13 @@ const AuthCallback = () => {
           if (data.session) {
             // Clear the hash from the URL
             window.history.replaceState(null, '', window.location.pathname)
-            // Ensure profile is created/refreshed after OAuth login
+            
+            // Ensure profile exists
+            await supabase.rpc('ensure_profile_exists')
+            
+            // Refresh profile and check onboarding
             await refreshProfile()
-            toast.success('Successfully signed in!')
-            navigate('/')
+            await checkOnboardingAndRedirect()
           } else {
             toast.error('Session establishment failed')
             navigate('/login')
@@ -67,9 +95,9 @@ const AuthCallback = () => {
           const { data: { session } } = await supabase.auth.getSession()
 
           if (session) {
-            // User is already authenticated, redirect to home
+            // User is already authenticated, check onboarding
             await refreshProfile()
-            navigate('/')
+            await checkOnboardingAndRedirect()
             return
           }
 
@@ -78,10 +106,11 @@ const AuthCallback = () => {
             if (event === 'SIGNED_IN' && session) {
               // Clear any hash from URL
               window.history.replaceState(null, '', window.location.pathname)
-              // Ensure profile is created/refreshed after OAuth login
+              
+              // Ensure profile and check onboarding
+              await supabase.rpc('ensure_profile_exists')
               await refreshProfile()
-              toast.success('Successfully signed in!')
-              navigate('/')
+              await checkOnboardingAndRedirect()
             } else if (event === 'SIGNED_OUT' || !session) {
               toast.error('Authentication failed')
               navigate('/login')

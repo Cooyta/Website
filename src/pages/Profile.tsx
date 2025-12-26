@@ -192,13 +192,30 @@ const Profile = () => {
 
     setLoading(true)
     try {
+      // First ensure profile exists
+      await supabase.rpc('ensure_profile_exists')
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single()
 
-      if (error) throw error
+      if (error) {
+        // If profile still doesn't exist, redirect to onboarding
+        if (error.code === 'PGRST116') {
+          console.warn('Profile not found, redirecting to onboarding')
+          navigate('/onboarding', { replace: true })
+          return
+        }
+        throw error
+      }
+
+      // Check if user needs onboarding
+      if (!data.onboarding_complete) {
+        navigate('/onboarding', { replace: true })
+        return
+      }
 
       setProfile(data)
       setFormData({
@@ -255,7 +272,7 @@ const Profile = () => {
     } finally {
       setLoading(false)
     }
-  }, [user])
+  }, [user, navigate])
 
   useEffect(() => {
     fetchProfile()

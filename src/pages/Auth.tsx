@@ -104,10 +104,26 @@ export default function Auth() {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      const from = (location.state as LocationState)?.from || '/';
-      navigate(from, { replace: true });
-    }
+    const checkAndRedirect = async () => {
+      if (user) {
+        try {
+          // Check onboarding status
+          const { data, error } = await supabase.rpc('check_onboarding_required');
+          
+          if (!error && data?.onboarding_required) {
+            navigate('/onboarding', { replace: true });
+            return;
+          }
+        } catch (err) {
+          console.warn('Failed to check onboarding:', err);
+        }
+        
+        const from = (location.state as LocationState)?.from || '/';
+        navigate(from, { replace: true });
+      }
+    };
+    
+    checkAndRedirect();
   }, [user, navigate, location.state]);
 
   const handleSignIn = async (e: React.FormEvent) => {
