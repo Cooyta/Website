@@ -126,7 +126,7 @@ const Home = () => {
   ]
 
   return (
-    <div className="w-full space-y-6" role="main" aria-label="Home page">
+    <div className="w-full space-y-8 p-4 sm:p-6 lg:p-8" role="main" aria-label="Home page">
       <SEO 
         title="Home" 
         description="Discover unique products, connect with sellers, and explore your personalized feed on our social commerce platform."
@@ -148,28 +148,28 @@ const Home = () => {
 
       {/* Hero Section */}
       <Card className="bg-gradient-to-br from-primary/5 via-background to-primary/10 border-primary/20 overflow-hidden">
-        <CardContent className="py-8 sm:py-12 relative">
-          <div className="text-center space-y-4 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full text-sm text-primary">
-              <Sparkles className="h-4 w-4" />
+        <CardContent className="py-10 sm:py-14 relative">
+          <div className="text-center space-y-5 relative z-10">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-base text-primary font-medium">
+              <Sparkles className="h-5 w-5" />
               Welcome to Bor
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
               Your Marketplace for
               <span className="text-primary"> Unique Items</span>
             </h1>
-            <p className="text-muted-foreground max-w-lg mx-auto">
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
               Discover handcrafted products, connect with artisan sellers, and find one-of-a-kind treasures.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Button asChild size="lg">
+            <div className="flex flex-wrap justify-center gap-4 pt-4">
+              <Button asChild size="lg" className="h-12 px-8 text-lg">
                 <Link to="/explore">
                   <ShoppingBag className="h-5 w-5 mr-2" />
                   Explore Products
                 </Link>
               </Button>
               {!user && (
-                <Button asChild variant="outline" size="lg">
+                <Button asChild variant="outline" size="lg" className="h-12 px-8 text-lg">
                   <Link to="/login">
                     Join Community
                   </Link>
@@ -181,19 +181,19 @@ const Home = () => {
       </Card>
 
       {/* Platform Stats - Real Data */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         {statsCards.map((stat) => (
           <Link key={stat.label} to={stat.href}>
-            <Card className="text-center p-4 hover:shadow-md transition-shadow cursor-pointer group">
-              <stat.icon className={`h-8 w-8 mx-auto mb-2 ${stat.color} group-hover:scale-110 transition-transform`} />
+            <Card className="text-center p-5 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer group">
+              <stat.icon className={`h-10 w-10 mx-auto mb-3 ${stat.color} group-hover:scale-110 transition-transform`} />
               {statsLoading ? (
-                <Skeleton className="h-8 w-16 mx-auto mb-1" />
+                <Skeleton className="h-10 w-20 mx-auto mb-2" />
               ) : (
-                <p className="text-2xl font-bold">
+                <p className="text-3xl sm:text-4xl font-bold">
                   {stat.value.toLocaleString()}
                 </p>
               )}
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              <p className="text-base text-muted-foreground mt-1">{stat.label}</p>
             </Card>
           </Link>
         ))}
@@ -212,35 +212,35 @@ const Home = () => {
       {/* Recent Posts - only for logged in users */}
       {user && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle>Recent Posts</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <CardTitle className="text-xl">Recent Posts</CardTitle>
+            <Button variant="ghost" asChild className="text-base">
               <Link to="/feed">
                 View All
-                <ArrowRight className="h-4 w-4 ml-1" />
+                <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
             </Button>
           </CardHeader>
           <CardContent>
             {postsLoading && (
-              <div className="flex justify-center py-8">
+              <div className="flex justify-center py-12">
                 <LoadingSpinner />
               </div>
             )}
             {postsError && (
-              <p className="text-center py-4 text-destructive">
+              <p className="text-center py-6 text-destructive text-base">
                 Error loading posts
               </p>
             )}
             {posts.length === 0 && !postsLoading && (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>No posts yet. Follow some users to see their posts!</p>
-                <Button asChild variant="link" className="mt-2">
+              <div className="text-center py-12 text-muted-foreground">
+                <p className="text-base">No posts yet. Follow some users to see their posts!</p>
+                <Button asChild variant="link" className="mt-3 text-base">
                   <Link to="/explore">Explore Users</Link>
                 </Button>
               </div>
             )}
-            <div className="space-y-4">
+            <div className="space-y-5">
               {posts.slice(0, 5).map(post => (
                 <PostCard key={post.id} post={post} />
               ))}
@@ -252,20 +252,20 @@ const Home = () => {
       {/* Trending Products Section */}
       {!trendingLoading && trendingProducts.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <TrendingUp className="h-6 w-6 text-primary" />
               Trending Products
             </CardTitle>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" asChild className="text-base">
               <Link to="/explore">
                 View All
-                <ArrowRight className="h-4 w-4 ml-1" />
+                <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {trendingProducts.map((product) => (
                 <ProductCard
                   key={product.id}

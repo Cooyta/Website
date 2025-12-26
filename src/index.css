@@ -114,6 +114,13 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    /* Base font size: 16px default, scale up for accessibility */
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   html, body {
     @apply h-full w-full;
     margin: 0;
@@ -123,6 +130,19 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    /* Larger base text for readability - like Facebook/X */
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  
+  /* Improve text readability */
+  p, span, div {
+    letter-spacing: 0.01em;
+  }
+  
+  /* Ensure buttons and inputs are large enough for touch/click */
+  button, input, select, textarea {
+    font-size: inherit;
   }
 
   /* Ensure no element can cause horizontal overflow */

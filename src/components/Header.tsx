@@ -131,17 +131,17 @@ export function Header() {
   return (
     <>
       <header
-        className="h-14 sm:h-16 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        className="h-16 sm:h-[72px] bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b"
         role="banner"
         aria-label="Site header"
       >
-        <div className="flex items-center justify-between h-full px-3 sm:px-4 md:px-6 gap-2 sm:gap-4">
+        <div className="flex items-center justify-between h-full px-4 sm:px-6 md:px-8 gap-3 sm:gap-6">
 
           {/* LEFT - Logo */}
           <div className="flex items-center shrink-0">
             <Link
               to="/"
-              className="font-bold text-xl sm:text-2xl hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+              className="font-bold text-2xl sm:text-3xl hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
               aria-label="BOR homepage"
             >
               BOR
@@ -149,7 +149,7 @@ export function Header() {
           </div>
 
           {/* CENTER - Search Bar with animated border */}
-          <div className="flex-1 max-w-xl lg:max-w-2xl mx-2 sm:mx-4">
+          <div className="flex-1 max-w-xl lg:max-w-2xl xl:max-w-3xl mx-3 sm:mx-6">
             <form
               onSubmit={handleSearch}
               className="relative group"
@@ -175,34 +175,34 @@ export function Header() {
                   : "border-input hover:border-muted-foreground/50"
               )}>
                 <Search
-                  className="absolute left-3 sm:left-4 h-4 w-4 text-muted-foreground pointer-events-none"
+                  className="absolute left-4 sm:left-5 h-5 w-5 text-muted-foreground pointer-events-none"
                   aria-hidden="true"
                 />
                 <Input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Search..."
+                  placeholder="Search products, sellers, and more..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
                   onBlur={() => setIsSearchFocused(false)}
-                  className="h-9 sm:h-10 pl-9 sm:pl-11 pr-20 sm:pr-24 rounded-full border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-sm sm:text-base"
+                  className="h-11 sm:h-12 pl-11 sm:pl-14 pr-24 sm:pr-28 rounded-full border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
                   aria-label="Search products, sellers, and more"
                 />
                 
                 {/* Right side action icons */}
-                <div className="absolute right-1 sm:right-2 flex items-center">
+                <div className="absolute right-2 sm:right-3 flex items-center gap-1">
                   {/* Clear button when there's text */}
                   {searchQuery && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
                       onClick={() => setSearchQuery('')}
                       aria-label="Clear search"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </Button>
                   )}
                   
@@ -211,11 +211,11 @@ export function Header() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground hidden sm:flex"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hidden sm:flex"
                     onClick={handleVoiceSearch}
                     aria-label="Voice search"
                   >
-                    <Mic className="h-4 w-4" />
+                    <Mic className="h-5 w-5" />
                   </Button>
                   
                   {/* Image search */}
@@ -223,11 +223,11 @@ export function Header() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground hidden sm:flex"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hidden sm:flex"
                     onClick={handleImageSearch}
                     aria-label="Search by image"
                   >
-                    <Camera className="h-4 w-4" />
+                    <Camera className="h-5 w-5" />
                   </Button>
                   
                   {/* Submit button (visible on mobile) */}
@@ -235,10 +235,10 @@ export function Header() {
                     type="submit"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 rounded-full text-primary sm:hidden"
+                    className="h-8 w-8 rounded-full text-primary sm:hidden"
                     aria-label="Submit search"
                   >
-                    <Search className="h-4 w-4" />
+                    <Search className="h-5 w-5" />
                   </Button>
                 </div>
               </div>
@@ -246,17 +246,17 @@ export function Header() {
           </div>
 
           {/* RIGHT - Actions */}
-          <nav className="flex items-center gap-0.5 sm:gap-1 shrink-0" role="navigation" aria-label="User actions">
+          <nav className="flex items-center gap-1 sm:gap-2 shrink-0" role="navigation" aria-label="User actions">
             {/* Cart */}
             <Button
               variant="ghost"
               size="icon"
               asChild
-              className="relative h-9 w-9"
+              className="relative h-10 w-10"
               aria-label={`Cart${cartItemCount > 0 ? ` (${cartItemCount} items)` : ''}`}
             >
               <Link to="/cart">
-                <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+                <ShoppingCart className="h-6 w-6" aria-hidden="true" />
                 {cartItemCount > 0 && (
                   <Badge
                     variant="destructive"
@@ -277,7 +277,7 @@ export function Header() {
             <div className="hidden lg:block">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
+                  <Button variant="ghost" size="icon" className="h-10 w-10">
                     {theme === 'light' && <Sun className="h-5 w-5" />}
                     {theme === 'dark' && <Moon className="h-5 w-5" />}
                     {theme === 'system' && <Monitor className="h-5 w-5" />}
@@ -285,14 +285,14 @@ export function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setTheme("light")}>
-                    <Sun className="mr-2 h-4 w-4" /> Light
+                  <DropdownMenuItem onClick={() => setTheme("light")} className="text-base py-2">
+                    <Sun className="mr-2 h-5 w-5" /> Light
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("dark")}>
-                    <Moon className="mr-2 h-4 w-4" /> Dark
+                  <DropdownMenuItem onClick={() => setTheme("dark")} className="text-base py-2">
+                    <Moon className="mr-2 h-5 w-5" /> Dark
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("system")}>
-                    <Monitor className="mr-2 h-4 w-4" /> System
+                  <DropdownMenuItem onClick={() => setTheme("system")} className="text-base py-2">
+                    <Monitor className="mr-2 h-5 w-5" /> System
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -310,10 +310,10 @@ export function Header() {
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="relative h-9 w-9"
+                    className="relative h-10 w-10"
                     aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
                   >
-                    <Bell className="h-5 w-5" />
+                    <Bell className="h-6 w-6" />
                     {unreadCount > 0 && (
                       <Badge
                         variant="destructive"
@@ -324,26 +324,26 @@ export function Header() {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-80 p-0" align="end">
-                  <div className="flex items-center justify-between p-3 border-b">
-                    <h4 className="font-semibold">Notifications</h4>
+                <PopoverContent className="w-96 p-0" align="end">
+                  <div className="flex items-center justify-between p-4 border-b">
+                    <h4 className="font-semibold text-lg">Notifications</h4>
                     {unreadCount > 0 && (
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className="h-7 text-xs"
+                        className="h-8 text-sm"
                         onClick={() => markAllAsRead()}
                       >
-                        <Check className="h-3 w-3 mr-1" />
+                        <Check className="h-4 w-4 mr-1" />
                         Mark all read
                       </Button>
                     )}
                   </div>
-                  <ScrollArea className="h-80">
+                  <ScrollArea className="h-96">
                     {notifications.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                        <Bell className="h-8 w-8 mb-2 opacity-30" />
-                        <p className="text-sm">No notifications</p>
+                      <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
+                        <Bell className="h-12 w-12 mb-3 opacity-30" />
+                        <p className="text-base">No notifications</p>
                       </div>
                     ) : (
                       <div className="divide-y">
@@ -351,7 +351,7 @@ export function Header() {
                           <div
                             key={notification.id}
                             className={cn(
-                              "p-3 hover:bg-muted/50 cursor-pointer transition-colors",
+                              "p-4 hover:bg-muted/50 cursor-pointer transition-colors",
                               !notification.read_at && "bg-primary/5"
                             )}
                             onClick={() => {
@@ -363,16 +363,16 @@ export function Header() {
                               }
                             }}
                           >
-                            <p className="text-sm font-medium line-clamp-1">
+                            <p className="text-base font-medium line-clamp-1">
                               {notification.title}
                             </p>
                             {notification.description && (
-                              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                              <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
                                 {notification.description}
                               </p>
                             )}
-                            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
+                            <p className="text-sm text-muted-foreground mt-2 flex items-center gap-1">
+                              <Clock className="h-4 w-4" />
                               {formatTimeAgo(notification.created_at)}
                             </p>
                           </div>
@@ -380,8 +380,8 @@ export function Header() {
                       </div>
                     )}
                   </ScrollArea>
-                  <div className="p-2 border-t">
-                    <Button variant="ghost" size="sm" className="w-full" asChild>
+                  <div className="p-3 border-t">
+                    <Button variant="ghost" className="w-full h-10 text-base" asChild>
                       <Link to="/notifications">View all notifications</Link>
                     </Button>
                   </div>
@@ -393,56 +393,56 @@ export function Header() {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
-                    <Avatar className="h-9 w-9">
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+                    <Avatar className="h-10 w-10">
                       <AvatarImage 
                         src={profile?.avatar_url || user.user_metadata?.avatar_url} 
                         alt={profile?.display_name || user.email || 'User'} 
                       />
-                      <AvatarFallback className="text-sm">
+                      <AvatarFallback className="text-base">
                         {(profile?.display_name || profile?.username || user.email)?.[0]?.toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end">
-                  <DropdownMenuLabel className="font-normal">
+                <DropdownMenuContent className="w-64" align="end">
+                  <DropdownMenuLabel className="font-normal py-3">
                     <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
+                      <p className="text-base font-medium leading-none">
                         {profile?.display_name || profile?.username || 'User'}
                       </p>
-                      <p className="text-xs leading-none text-muted-foreground">
+                      <p className="text-sm leading-none text-muted-foreground">
                         {user.email}
                       </p>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="text-base py-2.5">
                     <Link to={profile?.username ? `/${profile.username}` : '/profile'}>My Profile</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="text-base py-2.5">
                     <Link to="/profile">Account Settings</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="text-base py-2.5">
                     <Link to="/settings">Settings</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="text-base py-2.5">
                     <Link to="/orders">My Orders</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="text-base py-2.5">
                     <Link to="/seller/dashboard">Seller Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={signOut} className="text-destructive">
+                  <DropdownMenuItem onClick={signOut} className="text-destructive text-base py-2.5">
                     Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="default" size="sm" className="h-9 px-3 sm:px-4">
+              <Button asChild variant="default" className="h-10 px-4 sm:px-6 text-base">
                 <Link to="/login">
-                  <User className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+                  <User className="h-5 w-5 sm:mr-2" aria-hidden="true" />
                   <span className="hidden sm:inline">Sign In</span>
                 </Link>
               </Button>

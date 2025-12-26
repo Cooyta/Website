@@ -86,20 +86,20 @@ export function LeftSidebar() {
         asChild
         variant={isActive ? "secondary" : "ghost"}
         className={cn(
-          "w-full justify-start h-9 px-3",
-          isActive && "bg-primary/10 text-primary font-medium"
+          "w-full justify-start h-11 px-4 text-[15px]",
+          isActive && "bg-primary/10 text-primary font-semibold"
         )}
       >
         <Link to={item.to}>
-          <item.icon className="h-4 w-4 mr-3 shrink-0" />
+          <item.icon className="h-5 w-5 mr-3 shrink-0" />
           <span className="truncate">{item.label}</span>
           {item.badge && (
-            <Badge variant="secondary" className="ml-auto h-5 px-1.5 text-xs">
+            <Badge variant="secondary" className="ml-auto h-6 px-2 text-sm">
               {item.badge}
             </Badge>
           )}
           {item.isNew && (
-            <Badge variant="default" className="ml-auto h-5 px-1.5 text-xs bg-green-500">
+            <Badge variant="default" className="ml-auto h-6 px-2 text-sm bg-green-500">
               New
             </Badge>
           )}
@@ -111,10 +111,10 @@ export function LeftSidebar() {
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Scrollable navigation area */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
         {/* Main Navigation */}
-        <nav className="space-y-0.5">
-          <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <nav className="space-y-1">
+          <p className="px-4 py-2 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
             Browse
           </p>
           {mainNavItems.map((item) => (
@@ -122,11 +122,11 @@ export function LeftSidebar() {
           ))}
         </nav>
 
-        <Separator className="my-3" />
+        <Separator className="my-4" />
 
         {/* Commerce */}
-        <nav className="space-y-0.5">
-          <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <nav className="space-y-1">
+          <p className="px-4 py-2 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
             Shop
           </p>
           {commerceItems.map((item) => (
@@ -137,9 +137,9 @@ export function LeftSidebar() {
         {/* User Items - Only when logged in */}
         {user && (
           <>
-            <Separator className="my-3" />
-            <nav className="space-y-0.5">
-              <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Separator className="my-4" />
+            <nav className="space-y-1">
+              <p className="px-4 py-2 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                 Your Space
               </p>
               {userItems.map((item) => (
@@ -152,9 +152,9 @@ export function LeftSidebar() {
         {/* Seller Items - Only when logged in */}
         {user && (
           <>
-            <Separator className="my-3" />
-            <nav className="space-y-0.5">
-              <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Separator className="my-4" />
+            <nav className="space-y-1">
+              <p className="px-4 py-2 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                 Sell
               </p>
               {sellerItems.map((item) => (
@@ -165,8 +165,8 @@ export function LeftSidebar() {
         )}
 
         {/* Bottom Navigation */}
-        <Separator className="my-3" />
-        <nav className="space-y-0.5">
+        <Separator className="my-4" />
+        <nav className="space-y-1">
           {bottomItems
             .filter(item => !item.requiresAuth || user)
             .map((item) => (
@@ -176,30 +176,30 @@ export function LeftSidebar() {
       </div>
 
       {/* Quick Actions - Fixed at bottom, does not scroll */}
-      <div className="shrink-0 p-3 border-t space-y-2 bg-background">
+      <div className="shrink-0 p-4 border-t space-y-3 bg-background">
         {user ? (
           <>
-            <Button asChild size="sm" className="w-full justify-start">
+            <Button asChild className="w-full justify-start h-10 text-[15px]">
               <Link to="/create-product">
-                <Package className="h-4 w-4 mr-2" />
+                <Package className="h-5 w-5 mr-3" />
                 List Product
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="w-full justify-start">
+            <Button asChild variant="outline" className="w-full justify-start h-10 text-[15px]">
               <Link to="/create-post">
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus className="h-5 w-5 mr-3" />
                 Create Post
               </Link>
             </Button>
           </>
         ) : (
-          <div className="text-center space-y-2">
-            <p className="text-xs text-muted-foreground">
+          <div className="text-center space-y-3">
+            <p className="text-sm text-muted-foreground">
               Join to buy & sell
             </p>
-            <Button asChild size="sm" className="w-full">
+            <Button asChild className="w-full h-10 text-[15px]">
               <Link to="/login">
-                <LogIn className="h-4 w-4 mr-2" />
+                <LogIn className="h-5 w-5 mr-2" />
                 Sign In
               </Link>
             </Button>

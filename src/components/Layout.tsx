@@ -42,17 +42,17 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       </a>
 
       {/* Header - Fixed at top, fixed height */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0 h-14 sm:h-16">
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0 h-16 sm:h-[72px]">
         <Header />
       </header>
 
       {/* Main content area with sidebars - takes remaining height */}
       <div className="flex-1 flex min-h-0 w-full">
         {/* Left Sidebar - Hidden on mobile/tablet, visible on lg+ */}
-        {/* SCROLLABLE - can scroll independently, 20% width */}
+        {/* Facebook-style: fixed 280px width, scrollable */}
         {showLeftSidebar && (
           <aside 
-            className="hidden lg:flex lg:flex-col w-[20%] min-w-[200px] max-w-[320px] shrink-0 border-r border-border overflow-y-auto overflow-x-hidden"
+            className="hidden lg:flex lg:flex-col w-[280px] xl:w-[300px] shrink-0 border-r border-border overflow-y-auto overflow-x-hidden bg-card/50"
             role="complementary"
             aria-label="Main navigation"
           >
@@ -65,14 +65,14 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         <main
           id="main-content"
           className={cn(
-            "flex-1 min-w-0 overflow-y-auto overflow-x-hidden",
+            "flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-background",
             // Add bottom padding on mobile for bottom nav
             "pb-20 lg:pb-0"
           )}
           role="main"
           aria-label="Main content"
         >
-          {/* Full width content wrapper */}
+          {/* Full width content wrapper with comfortable max-width for readability */}
           <div className="w-full h-full">
             <Suspense fallback={<LoadingSpinner />}>
               {children}
@@ -81,10 +81,10 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
         </main>
 
         {/* Right Sidebar - Activity feed for logged-in users on xl+ screens */}
-        {/* NOT SCROLLABLE - content must fit within viewport height, 20% width */}
+        {/* Facebook-style: fixed 360px width, not scrollable */}
         {showRightSidebar && (
           <aside 
-            className="hidden xl:flex xl:flex-col w-[20%] min-w-[200px] max-w-[320px] shrink-0 border-l border-border overflow-hidden"
+            className="hidden xl:flex xl:flex-col w-[320px] 2xl:w-[360px] shrink-0 border-l border-border overflow-hidden bg-card/50"
             role="complementary"
             aria-label="Activity feed"
           >

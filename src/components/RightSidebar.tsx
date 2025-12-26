@@ -60,18 +60,18 @@ const timeframeLabels: Record<ActivityTimeframe, string> = {
 // Logged out view component
 function LoggedOutView() {
   return (
-    <div className="h-full flex flex-col p-4 overflow-hidden">
-      <div className="flex items-center justify-between mb-4 shrink-0">
+    <div className="h-full flex flex-col p-5 overflow-hidden">
+      <div className="flex items-center justify-between mb-5 shrink-0">
         <h3 className="font-semibold text-lg flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-primary" />
           Trending
         </h3>
       </div>
       <div className="flex-1 flex items-center justify-center text-muted-foreground min-h-0">
-        <div className="text-center px-4">
-          <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p className="text-sm mb-2">Sign in to see your activity</p>
-          <p className="text-xs opacity-70">Track your notifications, sales, and interactions</p>
+        <div className="text-center px-6">
+          <Bell className="h-14 w-14 mx-auto mb-4 opacity-30" />
+          <p className="text-base mb-2">Sign in to see your activity</p>
+          <p className="text-sm opacity-70">Track your notifications, sales, and interactions</p>
         </div>
       </div>
     </div>
@@ -108,7 +108,7 @@ function LoggedInView({ userId }: { userId: string }) {
         .eq('user_id', userId)
         .gte('created_at', startDate.toISOString())
         .order('created_at', { ascending: false })
-        .limit(6) // Limit to 6 items to fit in viewport without scrolling
+        .limit(5) // Limit to 5 items to fit in viewport without scrolling
 
       if (error) throw error
 
@@ -179,19 +179,19 @@ function LoggedInView({ userId }: { userId: string }) {
   }, [fetchActivities])
 
   return (
-    <div className="h-full flex flex-col p-3 overflow-hidden">
+    <div className="h-full flex flex-col p-4 overflow-hidden">
       <div className="flex flex-col rounded-xl border bg-card shadow-lg h-full relative overflow-hidden">
         {/* Header + period dropdown */}
-        <div className="flex items-center justify-between p-3 shrink-0 border-b">
+        <div className="flex items-center justify-between p-4 shrink-0 border-b">
           <h3 className="font-semibold text-base flex items-center gap-2">
-            <Bell className="h-4 w-4 text-primary" />
+            <Bell className="h-5 w-5 text-primary" />
             Activity
           </h3>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+              <Button variant="ghost" size="sm" className="h-8 text-sm gap-1">
                 {timeframe}
-                <ChevronDown className="h-3 w-3" />
+                <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -209,44 +209,44 @@ function LoggedInView({ userId }: { userId: string }) {
         </div>
 
         {/* Activity List - flex-1 with overflow hidden to prevent scrolling */}
-        <div className="flex-1 p-3 overflow-hidden min-h-0">
+        <div className="flex-1 p-4 overflow-hidden min-h-0">
           {loading ? (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <Skeleton className="h-7 w-7 rounded-full shrink-0" />
-                  <div className="flex-1 space-y-1.5">
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-2.5 w-16" />
+                <div key={i} className="flex items-start gap-3">
+                  <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-3 w-20" />
                   </div>
                 </div>
               ))}
             </div>
           ) : activities.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-              <Bell className="h-8 w-8 mb-2 opacity-30" />
-              <p className="text-xs font-medium">No activity yet</p>
-              <p className="text-[10px] text-center mt-1 opacity-70">
+              <Bell className="h-12 w-12 mb-3 opacity-30" />
+              <p className="text-sm font-medium">No activity yet</p>
+              <p className="text-sm text-center mt-1 opacity-70">
                 {timeframe === '24h' 
                   ? 'Nothing in the last 24 hours' 
                   : `No activity in the last ${timeframe}`}
               </p>
             </div>
           ) : (
-            <div className="space-y-1">
+            <div className="space-y-2">
               {activities.map((activity) => {
                 const Icon = activity.icon
                 return (
                   <div
                     key={activity.id}
-                    className="flex items-start gap-2 p-2 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
+                    className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors cursor-pointer group"
                   >
-                    <div className="p-1.5 rounded-full bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors shrink-0">
-                      <Icon className="h-3 w-3" />
+                    <div className="p-2 rounded-full bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors shrink-0">
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs leading-snug line-clamp-2">{activity.message}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{activity.time}</p>
+                      <p className="text-sm leading-snug line-clamp-2">{activity.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
                     </div>
                   </div>
                 )
@@ -256,38 +256,38 @@ function LoggedInView({ userId }: { userId: string }) {
         </div>
 
         {/* Quick Stats - always visible at bottom */}
-        <div className="p-3 bg-muted/30 shrink-0 border-t">
-          <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="p-4 bg-muted/30 shrink-0 border-t">
+          <div className="grid grid-cols-3 gap-3 text-center">
             <div>
-              <p className="text-sm font-bold text-primary">
+              <p className="text-lg font-bold text-primary">
                 {activities.filter(a => a.type === 'like').length}
               </p>
-              <p className="text-[10px] text-muted-foreground">Likes</p>
+              <p className="text-xs text-muted-foreground">Likes</p>
             </div>
             <div>
-              <p className="text-sm font-bold text-primary">
+              <p className="text-lg font-bold text-primary">
                 {activities.filter(a => a.type === 'comment').length}
               </p>
-              <p className="text-[10px] text-muted-foreground">Comments</p>
+              <p className="text-xs text-muted-foreground">Comments</p>
             </div>
             <div>
-              <p className="text-sm font-bold text-primary">
+              <p className="text-lg font-bold text-primary">
                 {activities.filter(a => a.type === 'follow').length}
               </p>
-              <p className="text-[10px] text-muted-foreground">Follows</p>
+              <p className="text-xs text-muted-foreground">Follows</p>
             </div>
           </div>
         </div>
 
         {/* Chat Button - bottom right inside sidebar */}
-        <div className="absolute bottom-16 right-3">
+        <div className="absolute bottom-20 right-4">
           <Button
             size="icon"
-            className="rounded-full shadow-xl h-12 w-12 flex items-center justify-center border-2 border-primary/60 bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all"
+            className="rounded-full shadow-xl h-14 w-14 flex items-center justify-center border-2 border-primary/60 bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all"
             aria-label="Open chat"
             onClick={() => window.dispatchEvent(new CustomEvent('openFloatingChat'))}
           >
-            <MessageSquare className="h-5 w-5" />
+            <MessageSquare className="h-6 w-6" />
           </Button>
         </div>
       </div>
