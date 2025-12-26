@@ -29,6 +29,8 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
   const showLeftSidebar = !fullWidth
   // Signal expansion for main content CSS override
   const expandMainContent = !fullWidth
+  // Detect if right sidebar is shown for chat offset
+  const chatOffsetRight = showRightSidebar ? '20rem' : '1rem'
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-background flex flex-col overflow-x-hidden">
@@ -92,7 +94,11 @@ export const Layout = ({ children, fullWidth = false, hideRightSidebar = false }
       <MobileNavigation />
 
       {/* Floating Chat Popup - Only for logged-in users, hidden on mobile */}
-      <FloatingChat />
+      <div style={{ position: 'fixed', bottom: '1.5rem', right: chatOffsetRight, zIndex: 50, pointerEvents: 'none' }}>
+        <div style={{ pointerEvents: 'auto' }}>
+          <FloatingChat />
+        </div>
+      </div>
       
       {/* Toast notifications */}
       <Toaster />
