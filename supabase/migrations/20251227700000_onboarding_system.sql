@@ -366,3 +366,47 @@ SET
     onboarding_step = 4,
     profile_type = COALESCE(profile_type, 'standard')
 WHERE onboarding_complete IS NULL;
+
+-- ===============================
+-- RLS POLICIES (ENSURE CORRECT)
+-- ===============================
+-- Enable RLS on profiles
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+-- Drop existing policies if they exist (to recreate correctly)
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Anyone can view profiles" ON public.profiles;
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Admins can manage all profiles" ON public.profiles;
+
+-- Allow users to read their own profile
+CREATE POLICY "Users can view their own profile"
+ON public.profiles
+FOR SELECT
+USING (auth.uid() = id);
+
+-- Allow users to update only their own profile  
+CREATE POLICY "Users can update own profile"
+ON public.profiles
+FOR UPDATE
+USING (auth.uid() = id);
+
+-- Allow public profile viewing (for vanity URLs like /username)
+CREATE POLICY "Anyone can view profiles"
+ON public.profiles
+FOR SELECT
+USING (true);
+
+-- Allow users to insert their own profile (for safety net)
+CREATE POLICY "Users can insert own profile"
+ON public.profiles
+FOR INSERT
+WITH CHECK (auth.uid() = id);
+
+-- Add unique constraint to prevent duplicate profiles
+ALTER TABLE public.profiles
+DROP CONSTRAINT IF EXISTS unique_profile_per_user;
+
+ALTER TABLE public.profiles
+ADD CONSTRAINT unique_profile_per_user UNIQUE (id);

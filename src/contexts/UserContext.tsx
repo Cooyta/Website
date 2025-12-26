@@ -51,21 +51,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = useCallback(async (retry = 0): Promise<void> => {
     if (!user) {
+      console.log('[UserContext] No user, clearing profile');
       setProfile(null);
       setLoading(false);
       return;
     }
 
     if (!isSupabaseConfigured) {
+      console.error('[UserContext] Supabase not configured');
       setError("Backend not configured");
       setLoading(false);
       return;
     }
 
+    console.log('[UserContext] Loading profile for user:', user.id);
     setLoading(true);
     setError(null);
 
     try {
+      // ALWAYS query by auth user ID - never by email or other fields
       const { data, error: fetchError } = await supabase
         .from("profiles")
         .select("*")
@@ -75,16 +79,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
       if (fetchError) {
         // Profile might not exist yet (race condition after signup)
         if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES) {
-          console.log(`[UserContext] Profile not found, attempting to create (retry ${retry + 1}/${MAX_PROFILE_RETRIES})`);
+          console.log(`[UserContext] Profile not found for ${user.id}, retry ${retry + 1}/${MAX_PROFILE_RETRIES}`);
           
           // Try to ensure profile exists via RPC
           try {
+            console.log('[UserContext] Calling ensure_profile_exists RPC');
             const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
             
             if (ensureError) {
-              console.warn('[UserContext] ensure_profile_exists failed:', ensureError);
+              console.warn('[UserContext] ensure_profile_exists failed:', ensureError.message);
             } else if (ensureResult?.success && ensureResult?.profile) {
-              // Profile was created or already exists
+              console.log('[UserContext] Profile created/found via RPC');
               setProfile(ensureResult.profile as UserProfile);
               setLoading(false);
               return;
@@ -102,6 +107,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         console.error("[UserContext] Profile fetch error:", fetchError.message);
         setError(fetchError.message);
       } else {
+        console.log('[UserContext] Profile loaded successfully:', data.username, 'onboarding_complete:', data.onboarding_complete);
         setProfile(data as UserProfile);
         setRetryCount(0);
       }

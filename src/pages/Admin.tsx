@@ -106,28 +106,22 @@ const Admin = () => {
 
   const loadData = async () => {
     try {
-      // Load users from accounts
+      // Load users from profiles table (the canonical user table)
       const { data: profilesData, error: profilesError } = await supabase
-        .from('accounts')
+        .from('profiles')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (profilesError) throw profilesError;
+      if (profilesError) {
+        console.error('[Admin] Failed to load profiles:', profilesError);
+        throw profilesError;
+      }
 
-      // Get roles for each user
-      const usersWithRoles = await Promise.all(
-        (profilesData || []).map(async (profile) => {
-          const { data: rolesData } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', profile.id);
-
-          return {
-            ...profile,
-            roles: rolesData?.map(r => r.role) || []
-          };
-        })
-      );
+      // Get roles for each user (role is stored in profiles.role column)
+      const usersWithRoles = (profilesData || []).map((profile) => ({
+        ...profile,
+        roles: profile.role ? [profile.role] : ['user']
+      }));
 
       setUsers(usersWithRoles);
 
@@ -139,9 +133,10 @@ const Admin = () => {
           title,
           price,
           images,
-          category,
-          in_stock,
-          profiles!products_account_id_fkey (
+          category_path,
+          stock_quantity,
+          seller_id,
+          profiles!products_seller_id_fkey (
             username,
             display_name
           )
@@ -160,8 +155,8 @@ const Admin = () => {
         price: product.price,
         image: product.images?.[0] || '/placeholder.svg',
         seller: product.profiles?.display_name || product.profiles?.username || 'Unknown',
-        category: product.category || 'Uncategorized',
-        inStock: product.in_stock
+        category: product.category_path || 'Uncategorized',
+        inStock: (product.stock_quantity || 0) > 0
       })) || []);
 
       // Calculate stats

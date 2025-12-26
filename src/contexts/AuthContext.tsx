@@ -69,35 +69,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           } else {
               setSession(currentSession);
               setUser(currentSession?.user ?? null);
-              // Ensure a profiles row exists for this user (create-on-signin safety)
+              // Profile should be created by DB trigger on auth.users INSERT
+              // This RPC call is a safety net only - does not create duplicates
               (async () => {
                 try {
                   const u = currentSession?.user;
                   if (u && isSupabaseConfigured) {
-                    // Use RPC function for reliable profile creation
-                    const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
+                    console.log('[Auth] Ensuring profile exists for user:', u.id);
+                    const { error: ensureError } = await supabase.rpc('ensure_profile_exists');
                     
                     if (ensureError) {
-                      console.warn('[Auth] ensure_profile_exists RPC failed, trying direct upsert:', ensureError);
-                      // Fallback to direct upsert
-                      const profileUpsert = {
-                        id: u.id,
-                        email: u.email || null,
-                        username: (u.user_metadata && (u.user_metadata as any).username) || 
-                                  (u.user_metadata && (u.user_metadata as any).preferred_username) || 
-                                  'user_' + u.id.substring(0, 8),
-                        display_name: (u.user_metadata && (u.user_metadata as any).name) || 
-                                      (u.user_metadata && (u.user_metadata as any).full_name) || null,
-                        avatar_url: (u.user_metadata && (u.user_metadata as any).picture) || 
-                                    (u.user_metadata && (u.user_metadata as any).avatar_url) || null,
-                        onboarding_complete: false,
-                        profile_type: 'standard',
-                      };
-                      await supabase.from('profiles').upsert(profileUpsert, { onConflict: 'id', ignoreDuplicates: false });
+                      // Log but don't fail - trigger should have created the profile
+                      console.warn('[Auth] ensure_profile_exists RPC failed (trigger may have handled it):', ensureError.message);
+                    } else {
+                      console.log('[Auth] Profile sync complete');
                     }
                   }
                 } catch (e) {
-                  console.warn('[Auth] profile sync failed', e);
+                  console.warn('[Auth] Profile sync error:', e);
                 }
               })();
             setError(null);
@@ -127,33 +116,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(newSession?.user ?? null);
           setError(null);
 
-          // On auth state changes, ensure profile exists for newly-signed-in user
+          // Profile should be created by DB trigger - this is just a safety net
           try {
             const u = newSession?.user;
             if (u) {
-              // Use RPC function for reliable profile creation
+              console.log('[Auth] Auth state changed, ensuring profile for:', u.id, 'event:', _event);
               const { error: ensureError } = await supabase.rpc('ensure_profile_exists');
               
               if (ensureError) {
-                console.warn('[Auth] ensure_profile_exists failed on state change, trying direct upsert');
-                const profileUpsert = {
-                  id: u.id,
-                  email: u.email || null,
-                  username: (u.user_metadata && (u.user_metadata as any).username) || 
-                            (u.user_metadata && (u.user_metadata as any).preferred_username) || 
-                            'user_' + u.id.substring(0, 8),
-                  display_name: (u.user_metadata && (u.user_metadata as any).name) || 
-                                (u.user_metadata && (u.user_metadata as any).full_name) || null,
-                  avatar_url: (u.user_metadata && (u.user_metadata as any).picture) || 
-                              (u.user_metadata && (u.user_metadata as any).avatar_url) || null,
-                  onboarding_complete: false,
-                  profile_type: 'standard',
-                };
-                await supabase.from('profiles').upsert(profileUpsert, { onConflict: 'id', ignoreDuplicates: false });
+                console.warn('[Auth] ensure_profile_exists failed on state change:', ensureError.message);
+              } else {
+                console.log('[Auth] Profile sync complete on state change');
               }
             }
           } catch (e) {
-            console.warn('[Auth] profile sync failed on auth state change', e);
+            console.warn('[Auth] Profile sync failed on auth state change:', e);
           }
         }
       });

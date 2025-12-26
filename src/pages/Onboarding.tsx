@@ -69,10 +69,13 @@ export default function Onboarding() {
     const loadProfile = async () => {
       if (!user) return
 
+      console.log('[Onboarding] Loading profile for user:', user.id)
+
       try {
-        // First ensure profile exists
+        // First ensure profile exists (DB trigger should have created it)
         await supabase.rpc('ensure_profile_exists')
 
+        // ALWAYS query by auth user ID
         const { data: profile, error } = await supabase
           .from('profiles')
           .select('*')
@@ -80,18 +83,22 @@ export default function Onboarding() {
           .single()
 
         if (error && error.code !== 'PGRST116') {
-          console.error('Failed to load profile:', error)
+          console.error('[Onboarding] Failed to load profile:', error)
         }
 
         if (profile) {
+          console.log('[Onboarding] Profile loaded:', profile.username, 'onboarding_complete:', profile.onboarding_complete)
+          
           // If onboarding is complete, redirect to home
           if (profile.onboarding_complete) {
+            console.log('[Onboarding] Onboarding already complete, redirecting to home')
             navigate('/', { replace: true })
             return
           }
 
           // Resume from where they left off
           const savedStep = profile.onboarding_step || 0
+          console.log('[Onboarding] Resuming from step:', savedStep)
           if (savedStep > 0) {
             setStep(Math.min(savedStep + 1, 4))
           }
@@ -109,7 +116,7 @@ export default function Onboarding() {
           }))
         }
       } catch (err) {
-        console.error('Profile load error:', err)
+        console.error('[Onboarding] Profile load error:', err)
       } finally {
         setInitialLoading(false)
       }
@@ -204,14 +211,16 @@ export default function Onboarding() {
         updateParams.p_business_country = data.businessCountry.trim() || null
       }
 
+      console.log('[Onboarding] Saving step', step, 'with params:', Object.keys(updateParams))
       const { data: result, error } = await supabase.rpc('update_onboarding_status', updateParams)
 
       if (error) throw error
       if (result?.error) throw new Error(result.error)
 
+      console.log('[Onboarding] Step', step, 'saved successfully')
       setStep(nextStep)
     } catch (err: any) {
-      console.error('Update failed:', err)
+      console.error('[Onboarding] Update failed:', err)
       toast.error(err.message || 'Failed to save')
     } finally {
       setLoading(false)
@@ -224,6 +233,7 @@ export default function Onboarding() {
       return
     }
 
+    console.log('[Onboarding] Completing onboarding for user')
     setLoading(true)
 
     try {
@@ -234,10 +244,11 @@ export default function Onboarding() {
 
       if (error) throw error
 
+      console.log('[Onboarding] Onboarding completed successfully!')
       toast.success('Welcome to Bor! Your profile is ready.')
       navigate('/', { replace: true })
     } catch (err: any) {
-      console.error('Complete failed:', err)
+      console.error('[Onboarding] Complete failed:', err)
       toast.error(err.message || 'Failed to complete setup')
     } finally {
       setLoading(false)
