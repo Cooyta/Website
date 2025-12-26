@@ -82,10 +82,14 @@ function LoggedOutView() {
 function LoggedInView({ userId }: { userId: string }) {
   const [timeframe, setTimeframe] = useState<ActivityTimeframe>('24h')
   const [activities, setActivities] = useState<Activity[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const fetchActivities = useCallback(async () => {
-    setLoading(true)
+    // Don't set loading to true here - it's already true on mount
+    // Only set it when timeframe changes
+    setError(null)
+    
     try {
       // Calculate date range based on timeframe
       const startDate = new Date()
@@ -102,7 +106,7 @@ function LoggedInView({ userId }: { userId: string }) {
           break
       }
 
-      const { data, error } = await supabase
+      const { data, error: fetchError } = await supabase
         .from('notifications')
         .select('*')
         .eq('user_id', userId)
@@ -110,7 +114,12 @@ function LoggedInView({ userId }: { userId: string }) {
         .order('created_at', { ascending: false })
         .limit(5) // Limit to 5 items to fit in viewport without scrolling
 
-      if (error) throw error
+      if (fetchError) {
+        console.warn('[RightSidebar] Failed to fetch notifications:', fetchError.message)
+        setError('Failed to load activity')
+        setActivities([])
+        return
+      }
 
       if (data && data.length > 0) {
         const activityData = data.map(notification => {
@@ -167,7 +176,9 @@ function LoggedInView({ userId }: { userId: string }) {
       } else {
         setActivities([])
       }
-    } catch {
+    } catch (err) {
+      console.error('[RightSidebar] Error:', err)
+      setError('Failed to load activity')
       setActivities([])
     } finally {
       setLoading(false)
@@ -221,6 +232,22 @@ function LoggedInView({ userId }: { userId: string }) {
                   </div>
                 </div>
               ))}
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+              <Bell className="h-12 w-12 mb-3 opacity-30" />
+              <p className="text-sm font-medium">Unable to load activity</p>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="mt-2"
+                onClick={() => {
+                  setLoading(true)
+                  fetchActivities()
+                }}
+              >
+                Try again
+              </Button>
             </div>
           ) : activities.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">

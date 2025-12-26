@@ -45,12 +45,8 @@ export function usePlatformStats(): PlatformStats {
 
     try {
       // Fetch all stats in parallel for better performance
-      const [
-        productsResult,
-        sellersResult,
-        auctionsResult,
-        ordersResult
-      ] = await Promise.all([
+      // Use individual try-catch to prevent one failure from blocking others
+      const results = await Promise.allSettled([
         // Total active products
         supabase
           .from('products')
@@ -77,17 +73,17 @@ export function usePlatformStats(): PlatformStats {
       ])
 
       const newStats = {
-        totalProducts: productsResult.count || 0,
-        totalSellers: sellersResult.count || 0,
-        activeAuctions: auctionsResult.count || 0,
-        purchasesLast24h: ordersResult.count || 0
+        totalProducts: results[0].status === 'fulfilled' ? (results[0].value.count || 0) : 0,
+        totalSellers: results[1].status === 'fulfilled' ? (results[1].value.count || 0) : 0,
+        activeAuctions: results[2].status === 'fulfilled' ? (results[2].value.count || 0) : 0,
+        purchasesLast24h: results[3].status === 'fulfilled' ? (results[3].value.count || 0) : 0
       }
 
       // Update cache
       statsCache = { data: newStats, timestamp: now }
       setStats(newStats)
     } catch (err) {
-      console.error('Error fetching platform stats:', err)
+      console.error('[usePlatformStats] Error:', err)
       setError('Failed to load statistics')
       // Use cached data as fallback
       if (statsCache.data) {

@@ -19,6 +19,8 @@ export const useForYouFeed = (limit: number = 20) => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
+    
     const fetchRecommendations = async () => {
       try {
         setLoading(true);
@@ -26,32 +28,38 @@ export const useForYouFeed = (limit: number = 20) => {
 
         // Try to use the personalized feed RPC if available
         if (user) {
-          const { data, error: rpcError } = await supabase.rpc('get_personalized_feed', {
-            p_user_id: user.id,
-            p_limit: limit,
-            p_offset: 0
-          });
+          try {
+            const { data, error: rpcError } = await supabase.rpc('get_personalized_feed', {
+              p_user_id: user.id,
+              p_limit: limit,
+              p_offset: 0
+            });
 
-          if (!rpcError && data) {
-            const formattedItems: RecommendationItem[] = data.map((post: {
-              post_id: string;
-              content: string | null;
-              images: string[];
-              score: number;
-            }) => ({
-              id: post.post_id,
-              type: 'post' as const,
-              content: post.content,
-              image: post.images?.[0],
-              reason: 'Recommended for you',
-              score: post.score
-            }));
-            setItems(formattedItems);
-            setLoading(false);
-            return;
+            if (!rpcError && data && data.length > 0 && isMounted) {
+              const formattedItems: RecommendationItem[] = data.map((post: {
+                post_id: string;
+                content: string | null;
+                images: string[];
+                score: number;
+              }) => ({
+                id: post.post_id,
+                type: 'post' as const,
+                content: post.content,
+                image: post.images?.[0],
+                reason: 'Recommended for you',
+                score: post.score
+              }));
+              setItems(formattedItems);
+              setLoading(false);
+              return;
+            }
+          } catch (rpcErr) {
+            // RPC doesn't exist - this is expected, fall through to regular query
+            console.log('[useForYouFeed] RPC not available, using fallback query');
           }
         }
 
+        // Fallback to regular posts query
         const { data: posts, error: postsError } = await supabase
           .from('posts')
           .select(`
@@ -66,30 +74,41 @@ export const useForYouFeed = (limit: number = 20) => {
 
         if (postsError) throw postsError;
 
-        const formattedItems: RecommendationItem[] = (posts || []).map((post: {
-          id: string;
-          content: string | null;
-          images: string[];
-          profiles: { username: string; display_name: string | null } | null;
-        }) => ({
-          id: post.id,
-          type: 'post' as const,
-          content: post.content,
-          image: post.images?.[0],
-          reason: 'Trending',
-          score: 0
-        }));
+        if (isMounted) {
+          const formattedItems: RecommendationItem[] = (posts || []).map((post: {
+            id: string;
+            content: string | null;
+            images: string[];
+            profiles: { username: string; display_name: string | null } | null;
+          }) => ({
+            id: post.id,
+            type: 'post' as const,
+            content: post.content,
+            image: post.images?.[0],
+            reason: 'Trending',
+            score: 0
+          }));
 
-        setItems(formattedItems);
+          setItems(formattedItems);
+        }
       } catch (err) {
-        console.error('Error fetching recommendations:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load recommendations');
+        console.error('[useForYouFeed] Error:', err);
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : 'Failed to load recommendations');
+          setItems([]); // Return empty array instead of hanging
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchRecommendations();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [user, limit]);
 
   return { items, loading, error };
@@ -124,24 +143,97 @@ export const trackInteraction = async (
 export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', limit: number = 10) => {
   const [items, setItems] = useState<RecommendationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
+    
     const fetchTrending = async () => {
       try {
         setLoading(true);
+        setError(null);
 
-        // Try to use the trending scores RPC
+        // Try to use the trending scores RPC - but don't fail if it doesn't exist
         const rpcContentType = contentType === 'posts' ? 'post' : contentType === 'products' ? 'product' : 'user';
-        const { data: trendingData, error: trendingError } = await supabase.rpc('get_trending_content', {
-          p_content_type: rpcContentType,
-          p_limit: limit
-        });
+        
+        let usedRpc = false;
+        try {
+          const { data: trendingData, error: trendingError } = await supabase.rpc('get_trending_content', {
+            p_content_type: rpcContentType,
+            p_limit: limit
+          });
 
-        if (!trendingError && trendingData && trendingData.length > 0) {
-          // Fetch full data for trending items
+          if (!trendingError && trendingData && trendingData.length > 0) {
+            // Fetch full data for trending items
+            if (contentType === 'posts') {
+              const ids = trendingData.map((t: { content_id: string }) => t.content_id);
+              const { data: posts } = await supabase
+                .from('posts')
+                .select(`
+                  id,
+                  content,
+                  images,
+                  profiles(username, display_name)
+                `)
+                .in('id', ids);
+
+              if (posts && isMounted) {
+                const scoreMap = new Map(trendingData.map((t: { content_id: string; score: number }) => [t.content_id, t.score]));
+                setItems(posts.map((post: {
+                  id: string;
+                  content: string | null;
+                  images: string[];
+                  profiles: { username: string; display_name: string | null } | null;
+                }) => ({
+                  id: post.id,
+                  type: 'post' as const,
+                  content: post.content,
+                  image: post.images?.[0],
+                  title: `By ${post.profiles?.display_name || post.profiles?.username || 'Unknown'}`,
+                  score: scoreMap.get(post.id) || 0
+                })));
+                usedRpc = true;
+              }
+            } else if (contentType === 'products') {
+              const ids = trendingData.map((t: { content_id: string }) => t.content_id);
+              const { data: products } = await supabase
+                .from('products')
+                .select(`
+                  id,
+                  title,
+                  images,
+                  price,
+                  profiles:seller_id(username, display_name)
+                `)
+                .in('id', ids);
+
+              if (products && isMounted) {
+                setItems(products.map((product: {
+                  id: string;
+                  title: string;
+                  images: string[];
+                  price: number;
+                  profiles: { username: string; display_name: string | null } | null;
+                }) => ({
+                  id: product.id,
+                  type: 'product' as const,
+                  title: product.title,
+                  image: product.images?.[0],
+                  reason: `$${product.price}`
+                })));
+                usedRpc = true;
+              }
+            }
+          }
+        } catch (rpcErr) {
+          // RPC doesn't exist or failed - this is expected, fall through to direct query
+          console.log('[useTrendingContent] RPC not available, using fallback query');
+        }
+
+        // Fallback to direct queries if RPC didn't work
+        if (!usedRpc && isMounted) {
           if (contentType === 'posts') {
-            const ids = trendingData.map((t: { content_id: string }) => t.content_id);
-            const { data: posts } = await supabase
+            const { data, error: queryError } = await supabase
               .from('posts')
               .select(`
                 id,
@@ -149,11 +241,14 @@ export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', 
                 images,
                 profiles(username, display_name)
               `)
-              .in('id', ids);
+              .eq('visibility', 'public')
+              .order('created_at', { ascending: false })
+              .limit(limit);
 
-            if (posts) {
-              const scoreMap = new Map(trendingData.map((t: { content_id: string; score: number }) => [t.content_id, t.score]));
-              setItems(posts.map((post: {
+            if (queryError) throw queryError;
+
+            if (isMounted) {
+              setItems((data || []).map((post: {
                 id: string;
                 content: string | null;
                 images: string[];
@@ -164,14 +259,11 @@ export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', 
                 content: post.content,
                 image: post.images?.[0],
                 title: `By ${post.profiles?.display_name || post.profiles?.username || 'Unknown'}`,
-                score: scoreMap.get(post.id) || 0
+                score: 0
               })));
-              setLoading(false);
-              return;
             }
           } else if (contentType === 'products') {
-            const ids = trendingData.map((t: { content_id: string }) => t.content_id);
-            const { data: products } = await supabase
+            const { data, error: queryError } = await supabase
               .from('products')
               .select(`
                 id,
@@ -180,10 +272,14 @@ export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', 
                 price,
                 profiles:seller_id(username, display_name)
               `)
-              .in('id', ids);
+              .eq('status', 'active')
+              .order('created_at', { ascending: false })
+              .limit(limit);
 
-            if (products) {
-              setItems(products.map((product: {
+            if (queryError) throw queryError;
+
+            if (isMounted) {
+              setItems((data || []).map((product: {
                 id: string;
                 title: string;
                 images: string[];
@@ -196,102 +292,52 @@ export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', 
                 image: product.images?.[0],
                 reason: `$${product.price}`
               })));
-              setLoading(false);
-              return;
+            }
+          } else if (contentType === 'users') {
+            const { data, error: queryError } = await supabase
+              .from('profiles')
+              .select('id, username, display_name, avatar_url, seller_tier')
+              .not('seller_tier', 'is', null)
+              .limit(limit);
+
+            if (queryError) throw queryError;
+
+            if (isMounted) {
+              setItems((data || []).map((user: {
+                id: string;
+                username: string;
+                display_name: string | null;
+                avatar_url: string | null;
+                seller_tier: string;
+              }) => ({
+                id: user.id,
+                type: 'user' as const,
+                title: user.display_name || user.username,
+                image: user.avatar_url,
+                reason: user.seller_tier === 'premium' ? 'Premium Seller' : 'Star Seller'
+              })));
             }
           }
         }
-
-        // Fallback to direct queries
-        if (contentType === 'posts') {
-          const { data, error } = await supabase
-            .from('posts')
-            .select(`
-              id,
-              content,
-              images,
-              profiles(username, display_name)
-            `)
-            .eq('visibility', 'public')
-            .order('created_at', { ascending: false })
-            .limit(limit);
-
-          if (error) throw error;
-
-          setItems((data || []).map((post: {
-            id: string;
-            content: string | null;
-            images: string[];
-            profiles: { username: string; display_name: string | null } | null;
-          }) => ({
-            id: post.id,
-            type: 'post' as const,
-            content: post.content,
-            image: post.images?.[0],
-            title: `By ${post.profiles?.display_name || post.profiles?.username || 'Unknown'}`,
-            score: 0
-          })));
-        } else if (contentType === 'products') {
-          const { data, error } = await supabase
-            .from('products')
-            .select(`
-              id,
-              title,
-              images,
-              price,
-              profiles:seller_id(username, display_name)
-            `)
-            .eq('status', 'active')
-            .order('created_at', { ascending: false })
-            .limit(limit);
-
-          if (error) throw error;
-
-          setItems((data || []).map((product: {
-            id: string;
-            title: string;
-            images: string[];
-            price: number;
-            profiles: { username: string; display_name: string | null } | null;
-          }) => ({
-            id: product.id,
-            type: 'product' as const,
-            title: product.title,
-            image: product.images?.[0],
-            reason: `$${product.price}`
-          })));
-        } else if (contentType === 'users') {
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('id, username, display_name, avatar_url, seller_tier')
-            .in('seller_tier', ['star', 'premium'])
-            .limit(limit);
-
-          if (error) throw error;
-
-          setItems((data || []).map((user: {
-            id: string;
-            username: string;
-            display_name: string | null;
-            avatar_url: string | null;
-            seller_tier: string;
-          }) => ({
-            id: user.id,
-            type: 'user' as const,
-            title: user.display_name || user.username,
-            image: user.avatar_url,
-            reason: user.seller_tier === 'premium' ? 'Premium Seller' : 'Star Seller'
-          })));
+      } catch (err) {
+        console.error('[useTrendingContent] Error:', err);
+        if (isMounted) {
+          setError('Failed to load trending content');
+          setItems([]); // Return empty array instead of hanging
         }
-      } catch (error) {
-        console.error('Error fetching trending content:', error);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchTrending();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [contentType, limit]);
 
-  return { items, loading };
+  return { items, loading, error };
 };

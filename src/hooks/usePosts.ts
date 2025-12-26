@@ -27,9 +27,12 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
+    
     const fetchPosts = async () => {
       try {
         setLoading(true);
+        setError(null);
 
         // Fetch posts with likes, comments, follow status, and product tags
         let query = supabase
@@ -39,50 +42,64 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
             profiles(username, display_name, avatar_url),
             post_likes(id),
             post_comments(id)
-            // post_product_tags(
-            //   id,
-            //   product_id,
-            //   x_position,
-            //   y_position,
-            //   products(title, price, images)
-            // )
           `);
 
         if (userId) {
           query = query.eq('user_id', userId);
         }
 
-        query = query.limit(limit);
+        query = query.order('created_at', { ascending: false }).limit(limit);
 
-        const { data, error } = await query;
+        const { data, error: queryError } = await query;
 
-        if (error) throw error;
+        if (queryError) {
+          console.error('[usePosts] Query error:', queryError);
+          if (isMounted) {
+            setError(queryError.message);
+            setPosts([]);
+          }
+          return;
+        }
+
+        if (!isMounted) return;
 
         // If currentUserId provided, fetch follows for personalization
         const followsMap: { [key: string]: boolean } = {};
         if (currentUserId) {
-          const { data: followsData } = await supabase
-            .from('follows')
-            .select('following_id')
-            .eq('follower_id', currentUserId);
+          try {
+            const { data: followsData } = await supabase
+              .from('follows')
+              .select('following_id')
+              .eq('follower_id', currentUserId);
 
-          followsData?.forEach(follow => {
-            followsMap[follow.following_id] = true;
-          });
+            followsData?.forEach(follow => {
+              followsMap[follow.following_id] = true;
+            });
+          } catch (followErr) {
+            console.warn('[usePosts] Failed to fetch follows:', followErr);
+          }
         }
 
-        // Get user interaction history for personalization
+        if (!isMounted) return;
+
+        // Get user interaction history for personalization (simplified - skip if fails)
         let userInteractions: UserInteraction[] = [];
         if (currentUserId) {
-          const { data: interactions } = await supabase
-            .from('user_interactions')
-            .select('content_type, content_id, interaction_type, weight')
-            .eq('user_id', currentUserId)
-            .order('created_at', { ascending: false })
-            .limit(100);
+          try {
+            const { data: interactions } = await supabase
+              .from('user_interactions')
+              .select('content_type, content_id, interaction_type, weight')
+              .eq('user_id', currentUserId)
+              .order('created_at', { ascending: false })
+              .limit(100);
 
-          userInteractions = interactions || [];
+            userInteractions = interactions || [];
+          } catch (interactionErr) {
+            console.warn('[usePosts] Failed to fetch interactions:', interactionErr);
+          }
         }
+
+        if (!isMounted) return;
 
         // Build user interest profile
         const userInterests = {
@@ -200,16 +217,27 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
           });
         }
 
-        setPosts(processedPosts);
+        if (isMounted) {
+          setPosts(processedPosts);
+        }
     } catch (err) {
       logger.error('usePosts: error', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch posts');
+      if (isMounted) {
+        setError(err instanceof Error ? err.message : 'Failed to fetch posts');
+        setPosts([]); // Set empty array to prevent hanging
+      }
     } finally {
+      if (isMounted) {
         setLoading(false);
       }
+    }
     };
 
     fetchPosts();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [userId, limit, currentUserId]);
 
   return {
