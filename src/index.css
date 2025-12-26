@@ -195,24 +195,23 @@ All colors MUST be HSL.
      Override Tailwind's `.container` when inside our main content
      so pages that use `container mx-auto` become full-width inside
      the application layout (prevents large empty gutters). */
-  #main-content .container {
+  /* Force all .container and max-w-* classes inside #main-content to be full width, always */
+  #main-content .container,
+  #main-content [class*="max-w-"],
+  #main-content [class*="container"],
+  #main-content [class*="mx-auto"],
+  #main-content [class*="px-"],
+  #main-content [class*="sm:px-"],
+  #main-content [class*="md:px-"],
+  #main-content [class*="lg:px-"],
+  #main-content [class*="xl:px-"],
+  #main-content [class*="2xl:px-"] {
     max-width: none !important;
     width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
-  }
-
-  /* Also override Tailwind max-width utility classes inside main content when
-     the layout signals expansion. This prevents pages that use explicit
-     `max-w-*` utilities from being narrowly centered between sidebars. */
-  #main-content[data-expand='true'] [class*="max-w-"] {
-    max-width: none !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+    box-sizing: border-box !important;
   }
 }

@@ -158,7 +158,7 @@ const Home = () => {
               Your Marketplace for
               <span className="text-primary"> Unique Items</span>
             </h1>
-            <p className="text-muted-foreground max-w-lg mx-auto">
+            <p className="text-muted-foreground w-full">
               Discover handcrafted products, connect with artisan sellers, and find one-of-a-kind treasures.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
