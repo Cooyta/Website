@@ -451,6 +451,30 @@ const ProductDetail = () => {
     setCommentForm('');
   };
 
+  // Show loading skeleton while fetching product
+  if (loading) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="space-y-4">
+            <div className="aspect-square bg-muted rounded-lg animate-pulse" />
+            <div className="flex gap-2">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="w-20 h-20 bg-muted rounded animate-pulse" />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="h-8 bg-muted rounded w-3/4 animate-pulse" />
+            <div className="h-6 bg-muted rounded w-1/4 animate-pulse" />
+            <div className="h-24 bg-muted rounded animate-pulse" />
+            <div className="h-12 bg-muted rounded w-1/2 animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">

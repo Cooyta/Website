@@ -315,8 +315,37 @@ const Checkout = () => {
 
   const { subtotal, shipping, tax, discount, total } = calculateTotals();
 
-  if (!user || items.length === 0) {
-    return null;
+  // Redirect to cart if empty, but show message instead of blank screen
+  if (!user) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+        <Card className="max-w-md mx-auto">
+          <CardContent className="py-12 text-center">
+            <h2 className="text-xl font-semibold mb-2">Sign In Required</h2>
+            <p className="text-muted-foreground mb-4">Please sign in to complete your purchase</p>
+            <Button onClick={() => navigate('/login', { state: { from: '/checkout' } })}>
+              Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+        <Card className="max-w-md mx-auto">
+          <CardContent className="py-12 text-center">
+            <h2 className="text-xl font-semibold mb-2">Your cart is empty</h2>
+            <p className="text-muted-foreground mb-4">Add some items to your cart to checkout</p>
+            <Button onClick={() => navigate('/explore')}>
+              Browse Products
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (

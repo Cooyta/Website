@@ -3,6 +3,7 @@
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 // Main pages
 const Home = lazy(() => import("./pages/Home"));
@@ -248,7 +249,9 @@ export const router = createBrowserRouter([
     path: "/profile",
     element: (
       <Layout>
-        <Profile />
+        <ProtectedRoute>
+          <Profile />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -256,7 +259,9 @@ export const router = createBrowserRouter([
     path: "/account",
     element: (
       <Layout>
-        <Profile />
+        <ProtectedRoute>
+          <Profile />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -264,7 +269,9 @@ export const router = createBrowserRouter([
     path: "/settings",
     element: (
       <Layout>
-        <Settings />
+        <ProtectedRoute>
+          <Settings />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -272,7 +279,9 @@ export const router = createBrowserRouter([
     path: "/notifications",
     element: (
       <Layout>
-        <Notifications />
+        <ProtectedRoute>
+          <Notifications />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -296,7 +305,9 @@ export const router = createBrowserRouter([
     path: "/seller/dashboard",
     element: (
       <Layout>
-        <SellerDashboard />
+        <ProtectedRoute>
+          <SellerDashboard />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -304,7 +315,9 @@ export const router = createBrowserRouter([
     path: "/seller/orders",
     element: (
       <Layout>
-        <SellerOrderManagement />
+        <ProtectedRoute>
+          <SellerOrderManagement />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -312,7 +325,9 @@ export const router = createBrowserRouter([
     path: "/seller/product/new",
     element: (
       <Layout>
-        <NewProduct />
+        <ProtectedRoute>
+          <NewProduct />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -320,7 +335,9 @@ export const router = createBrowserRouter([
     path: "/seller/product/:productId/edit",
     element: (
       <Layout>
-        <EditProduct />
+        <ProtectedRoute>
+          <EditProduct />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -328,7 +345,9 @@ export const router = createBrowserRouter([
     path: "/seller/analytics",
     element: (
       <Layout>
-        <AdvancedSellerAnalytics />
+        <ProtectedRoute>
+          <AdvancedSellerAnalytics />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -404,7 +423,9 @@ export const router = createBrowserRouter([
     path: "/checkout",
     element: (
       <Layout>
-        <Checkout />
+        <ProtectedRoute>
+          <Checkout />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -412,7 +433,9 @@ export const router = createBrowserRouter([
     path: "/order/confirmation/:orderId",
     element: (
       <Layout>
-        <OrderConfirmation />
+        <ProtectedRoute>
+          <OrderConfirmation />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -420,7 +443,9 @@ export const router = createBrowserRouter([
     path: "/orders",
     element: (
       <Layout>
-        <OrderTrackingAndHistory />
+        <ProtectedRoute>
+          <OrderTrackingAndHistory />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -438,7 +463,9 @@ export const router = createBrowserRouter([
     path: "/messages",
     element: (
       <Layout>
-        <Messages />
+        <ProtectedRoute>
+          <Messages />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -604,7 +631,11 @@ export const router = createBrowserRouter([
   },
   {
     path: "/onboarding",
-    element: <Onboarding />,
+    element: (
+      <ProtectedRoute skipOnboardingCheck={true}>
+        <Onboarding />
+      </ProtectedRoute>
+    ),
   },
 
   // Information pages

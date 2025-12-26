@@ -44,9 +44,15 @@ const CreateProduct = () => {
     )
   }
 
-  // Don't render anything while redirecting
+  // Show loading state while redirecting (prevents blank screen)
   if (!user) {
-    return null
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div className="flex items-center justify-center py-20">
+          <p className="text-muted-foreground">Redirecting to login...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
