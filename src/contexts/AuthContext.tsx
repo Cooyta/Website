@@ -39,24 +39,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let timeoutId: NodeJS.Timeout;
 
     const init = async () => {
-      // If Supabase is not configured, fail fast
-      if (!isSupabaseConfigured) {
-        console.warn("[Auth] Supabase not configured, skipping auth initialization");
-        setError("Backend not configured");
-        setLoading(false);
-        return;
-      }
-
-      // Set a timeout to prevent infinite loading
-      timeoutId = setTimeout(() => {
-        if (!ignore && loading) {
-          console.warn("[Auth] Auth initialization timed out");
-          setError("Connection timeout - please refresh the page");
-          setLoading(false);
-        }
-      }, AUTH_INIT_TIMEOUT);
-
       try {
+        // If Supabase is not configured, fail fast
+        if (!isSupabaseConfigured) {
+          console.warn("[Auth] Supabase not configured, skipping auth initialization");
+          setError("Backend not configured");
+          setLoading(false);
+          return;
+        }
+
+        // Set a timeout to prevent infinite loading
+        timeoutId = setTimeout(() => {
+          if (!ignore && loading) {
+            console.warn("[Auth] Auth initialization timed out");
+            setError("Connection timeout - please refresh the page");
+            setLoading(false);
+          }
+        }, AUTH_INIT_TIMEOUT);
+
         const {
           data: { session: currentSession },
           error: sessionError,
@@ -66,29 +66,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (sessionError) {
             console.error("[Auth] Session error:", sessionError.message);
             setError(sessionError.message);
-          } else {
-              setSession(currentSession);
-              setUser(currentSession?.user ?? null);
-              // Profile should be created by DB trigger on auth.users INSERT
-              // This RPC call is a safety net only - does not create duplicates
-              (async () => {
-                try {
-                  const u = currentSession?.user;
-                  if (u && isSupabaseConfigured) {
-                    console.log('[Auth] Ensuring profile exists for user:', u.id);
-                    const { error: ensureError } = await supabase.rpc('ensure_profile_exists');
-                    
-                    if (ensureError) {
-                      // Log but don't fail - trigger should have created the profile
-                      console.warn('[Auth] ensure_profile_exists RPC failed (trigger may have handled it):', ensureError.message);
-                    } else {
-                      console.log('[Auth] Profile sync complete');
-                    }
+            setSession(null);
+            setUser(null);
+          } else if (currentSession) {
+            setSession(currentSession);
+            setUser(currentSession?.user ?? null);
+            // Profile should be created by DB trigger on auth.users INSERT
+            // This RPC call is a safety net only - does not create duplicates
+            (async () => {
+              try {
+                const u = currentSession?.user;
+                if (u && isSupabaseConfigured) {
+                  console.log('[Auth] Ensuring profile exists for user:', u.id);
+                  const { error: ensureError } = await supabase.rpc('ensure_profile_exists');
+                  if (ensureError) {
+                    // Log but don't fail - trigger should have created the profile
+                    console.warn('[Auth] ensure_profile_exists RPC failed (trigger may have handled it):', ensureError.message);
+                  } else {
+                    console.log('[Auth] Profile sync complete');
                   }
-                } catch (e) {
-                  console.warn('[Auth] Profile sync error:', e);
                 }
-              })();
+              } catch (e) {
+                console.warn('[Auth] Profile sync error:', e);
+              }
+            })();
+            setError(null);
+          } else {
+            // No session, not an error, just logged out
+            setSession(null);
+            setUser(null);
             setError(null);
           }
           setLoading(false);
@@ -98,6 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!ignore) {
           console.error("[Auth] Init error:", err);
           setError(err instanceof Error ? err.message : "Authentication failed");
+          setSession(null);
+          setUser(null);
           setLoading(false);
           clearTimeout(timeoutId);
         }
