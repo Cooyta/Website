@@ -78,34 +78,32 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
       if (fetchError) {
         // Profile might not exist yet (race condition after signup)
-        if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES) {
-          console.log(`[UserContext] Profile not found for ${user.id}, retry ${retry + 1}/${MAX_PROFILE_RETRIES}`);
-          
+        if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES + 2) {
+          const delay = RETRY_DELAY_MS * Math.pow(2, retry); // exponential backoff
+          console.log(`[UserContext] Profile not found for ${user.id}, retry ${retry + 1}/${MAX_PROFILE_RETRIES + 2} (waiting ${delay}ms)`);
           // Try to ensure profile exists via RPC
           try {
             console.log('[UserContext] Calling ensure_profile_exists RPC');
             const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
-            
             if (ensureError) {
               console.warn('[UserContext] ensure_profile_exists failed:', ensureError.message);
             } else if (ensureResult?.success && ensureResult?.profile) {
               console.log('[UserContext] Profile created/found via RPC');
               setProfile(ensureResult.profile as UserProfile);
               setLoading(false);
+              setRetryCount(0);
               return;
             }
           } catch (rpcErr) {
             console.warn('[UserContext] RPC call failed:', rpcErr);
           }
-          
           // Wait and retry
           setRetryCount(retry + 1);
-          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+          await new Promise(resolve => setTimeout(resolve, delay));
           return loadProfile(retry + 1);
         }
-        
         console.error("[UserContext] Profile fetch error:", fetchError.message);
-        setError(fetchError.message);
+        setError('Profile not found. Please retry or contact support.');
       } else {
         console.log('[UserContext] Profile loaded successfully:', data.username, 'onboarding_complete:', data.onboarding_complete);
         setProfile(data as UserProfile);
@@ -200,7 +198,27 @@ export function UserProvider({ children }: { children: ReactNode }) {
         needsOnboarding,
       }}
     >
-      {children}
+      {loading ? (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="text-center">
+            <span className="text-lg">Loading profile...</span>
+          </div>
+        </div>
+      ) : error ? (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+          <div className="text-center mb-4">
+            <span className="text-destructive text-lg">{error}</span>
+          </div>
+          <button
+            className="px-4 py-2 bg-primary text-white rounded"
+            onClick={() => loadProfile(0)}
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        children
+      )}
     </UserContext.Provider>
   );
 }

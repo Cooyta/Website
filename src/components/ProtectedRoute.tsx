@@ -48,26 +48,29 @@ export const ProtectedRoute = ({
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
+  // If profile is missing or errored, force onboarding (unless on onboarding page)
+  if (requireOnboarding && !skipOnboardingCheck && (!profile || profileError)) {
+    if (!location.pathname.startsWith('/onboarding')) {
+      return <Navigate to="/onboarding" replace />;
+    }
+  }
+
   // Check onboarding status (unless skipped)
   if (requireOnboarding && !skipOnboardingCheck && profile) {
     const needsOnboarding = !profile.onboarding_complete || 
       !profile.username || 
       profile.username.startsWith('user_') ||
       !profile.display_name;
-    
     if (needsOnboarding) {
-      // Don't redirect if already on onboarding page
       if (!location.pathname.startsWith('/onboarding')) {
         return <Navigate to="/onboarding" replace />;
       }
     }
   }
 
-  // If profile is missing but user exists, they might need onboarding
-  if (requireOnboarding && !skipOnboardingCheck && !profile && !profileError) {
-    if (!location.pathname.startsWith('/onboarding')) {
-      return <Navigate to="/onboarding" replace />;
-    }
+  // Only render children if user and profile are valid and onboarding is complete
+  if (!user || !profile || !profile.onboarding_complete) {
+    return null;
   }
 
   return <>{children}</>;
