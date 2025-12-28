@@ -318,9 +318,27 @@ const Feed = () => {
   }, [activeTab, user]);
 
   if (loading) {
+    // Show skeletons for posts
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="w-full space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Feed</h1>
+          <Link to="/explore" className="text-primary hover:underline">
+            Explore
+          </Link>
+        </div>
+        <div className="space-y-6">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="p-6 bg-card rounded-lg shadow flex gap-4 animate-pulse">
+              <div className="h-12 w-12 rounded-full bg-muted" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-1/2 bg-muted rounded" />
+                <div className="h-3 w-3/4 bg-muted rounded" />
+                <div className="h-3 w-1/3 bg-muted rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -347,28 +365,31 @@ const Feed = () => {
 
           <TabsContent value="global">
             {error ? (
-              <EmptyState variant="error" />
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground mb-4">Failed to load feed.</p>
+                <Button onClick={loadPosts} variant="outline">Retry</Button>
+              </Card>
             ) : posts.length === 0 ? (
-          <Card className="p-12 text-center">
-            <p className="text-muted-foreground">No posts available</p>
-          </Card>
-        ) : (
-          <>
-            <div className="space-y-6">
-              {posts.map((post) => (
-                <Link key={post.id} to={`/post/${post.id}`}>
-                  <PostCard post={post} />
-                </Link>
-              ))}
-            </div>
-             <div ref={loadMoreRef} className="flex justify-center py-8">
-               {loadingMore && <Loader2 className="h-6 w-6 animate-spin text-primary" />}
-               {!hasMore && !loadingMore && (
-                 <p className="text-muted-foreground">No more posts to load</p>
-               )}
-             </div>
-            </>
-          )}
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground">No posts available</p>
+              </Card>
+            ) : (
+              <>
+                <div className="space-y-6">
+                  {posts.map((post) => (
+                    <Link key={post.id} to={`/post/${post.id}`}>
+                      <PostCard post={post} />
+                    </Link>
+                  ))}
+                </div>
+                <div ref={loadMoreRef} className="flex justify-center py-8">
+                  {loadingMore && <Loader2 className="h-6 w-6 animate-spin text-primary" />}
+                  {!hasMore && !loadingMore && (
+                    <p className="text-muted-foreground">No more posts to load</p>
+                  )}
+                </div>
+              </>
+            )}
           </TabsContent>
 
           <TabsContent value="following">
@@ -441,7 +462,6 @@ const ForYouTabContent = () => {
   } = usePersonalizedFeed({ feedType: 'for_you', limit: 20 });
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Intersection observer for infinite scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -451,18 +471,25 @@ const ForYouTabContent = () => {
       },
       { threshold: 1.0 }
     );
-
     if (loadMoreRef.current) {
       observer.observe(loadMoreRef.current);
     }
-
     return () => observer.disconnect();
   }, [hasMore, loadingMore, loadMore]);
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="space-y-6">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="p-6 bg-card rounded-lg shadow flex gap-4 animate-pulse">
+            <div className="h-12 w-12 rounded-full bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-1/2 bg-muted rounded" />
+              <div className="h-3 w-3/4 bg-muted rounded" />
+              <div className="h-3 w-1/3 bg-muted rounded" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -470,7 +497,8 @@ const ForYouTabContent = () => {
   if (error) {
     return (
       <Card className="p-12 text-center">
-        <p className="text-muted-foreground">Error loading personalized feed: {error}</p>
+        <p className="text-muted-foreground mb-4">Error loading personalized feed: {error}</p>
+        <Button onClick={refresh} variant="outline">Retry</Button>
       </Card>
     );
   }
@@ -488,7 +516,6 @@ const ForYouTabContent = () => {
     );
   }
 
-  // Convert FeedPost to Post format for PostCard
   const convertToPost = (feedPost: FeedPost): Post => ({
     id: feedPost.post_id,
     user_id: feedPost.user_id,
