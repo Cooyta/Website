@@ -2,7 +2,7 @@
 // Hook to fetch real platform statistics from the database
 
 import { useState, useEffect, useCallback } from 'react'
-import { supabase } from '@/integrations/supabase/client'
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client'
 
 export interface PlatformStats {
   totalProducts: number
@@ -42,6 +42,12 @@ export function usePlatformStats(): PlatformStats {
 
     setLoading(true)
     setError(null)
+
+    if (!isSupabaseConfigured) {
+      setError('Backend not configured')
+      setLoading(false)
+      return
+    }
 
     try {
       // Fetch all stats in parallel for better performance

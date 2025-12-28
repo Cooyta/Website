@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { Database } from '@/supabase/types';
 import { logger } from '@/lib/logger';
 
@@ -33,6 +33,12 @@ export function usePosts(userId?: string, limit = 20, currentUserId?: string) {
       try {
         setLoading(true);
         setError(null);
+
+        if (!isSupabaseConfigured) {
+          setError('Backend not configured');
+          setLoading(false);
+          return;
+        }
 
         // Fetch posts with likes, comments, follow status, and product tags
         let query = supabase

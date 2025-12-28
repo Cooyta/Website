@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface RecommendationItem {
@@ -152,6 +152,12 @@ export const useTrendingContent = (contentType: 'posts' | 'products' | 'users', 
       try {
         setLoading(true);
         setError(null);
+
+        if (!isSupabaseConfigured) {
+          setError('Backend not configured');
+          setLoading(false);
+          return;
+        }
 
         // Try to use the trending scores RPC - but don't fail if it doesn't exist
         const rpcContentType = contentType === 'posts' ? 'post' : contentType === 'products' ? 'product' : 'user';
