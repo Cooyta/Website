@@ -219,27 +219,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         needsOnboarding,
       }}
     >
-      {loading ? (
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <div className="text-center">
-            <span className="text-lg">Loading profile...</span>
-          </div>
-        </div>
-      ) : error ? (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-          <div className="text-center mb-4">
-            <span className="text-destructive text-lg">{error}</span>
-          </div>
-          <button
-            className="px-4 py-2 bg-primary text-white rounded"
-            onClick={() => loadProfile(0)}
-          >
-            Retry
-          </button>
-        </div>
-      ) : (
-        children
-      )}
+      {children}
     </UserContext.Provider>
   );
 }

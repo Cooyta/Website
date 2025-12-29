@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUser } from '@/contexts/UserContext';
@@ -18,21 +18,9 @@ export const ProtectedRoute = ({
   const { user, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading, error: profileError } = useUser();
   const location = useLocation();
-  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
-
-  // Determine if we need to check onboarding
-  useEffect(() => {
-    if (!authLoading && !profileLoading) {
-      // Small delay to ensure profile is synced
-      const timer = setTimeout(() => {
-        setIsCheckingOnboarding(false);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [authLoading, profileLoading]);
 
   // Show loading while auth or profile is loading
-  if (authLoading || profileLoading || isCheckingOnboarding) {
+  if (authLoading || profileLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
@@ -68,18 +56,7 @@ export const ProtectedRoute = ({
     }
   }
 
-  // Only render children if user and profile are valid and onboarding is complete
-  if (!user || !profile || !profile.onboarding_complete) {
-    // Show a brief loading state rather than null to prevent flash of nothing
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Verifying access...</p>
-        </div>
-      </div>
-    );
-  }
-
+  // User is authenticated - render children
+  // Onboarding redirect is already handled above
   return <>{children}</>;
 };
