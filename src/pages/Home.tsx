@@ -5,9 +5,9 @@ import { PostCard } from '@/components/PostCard'
 import { ProductCard } from '@/components/ProductCard'
 import { StoriesBar } from '@/components/StoriesBar'
 import { StoryViewer } from '@/components/StoryViewer'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { LoadingWithTimeout } from '@/components/LoadingWithTimeout'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -38,27 +38,44 @@ const Home = () => {
     refresh: refreshStats
   } = usePlatformStats()
   const [selectedStoryUser, setSelectedStoryUser] = useState<string | null>(null)
+  
+  // Log loading states for debugging
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.log('[Home] States:', { 
+        authLoading, 
+        postsLoading, 
+        trendingLoading, 
+        statsLoading,
+        user: !!user,
+        authError 
+      })
+    }
+  }, [authLoading, postsLoading, trendingLoading, statsLoading, user, authError])
 
-  // Show minimal UI while auth is loading, but with a timeout fallback
+  // Use LoadingWithTimeout for auth loading with automatic timeout
   if (authLoading) {
     return (
-      <div className="w-full flex flex-col items-center justify-center py-20">
-        <LoadingSpinner size="lg" />
-        <p className="mt-4 text-muted-foreground text-sm">Loading your experience...</p>
-      </div>
+      <LoadingWithTimeout
+        loading={authLoading}
+        error={authError}
+        timeoutMs={15000}
+        onRetry={() => window.location.reload()}
+        loadingMessage="Loading your experience..."
+        size="lg"
+      />
     )
   }
 
   // Show error state if auth failed
   if (authError) {
     return (
-      <div className="w-full flex flex-col items-center justify-center py-20">
-        <p className="text-destructive mb-4">Unable to connect. Please check your connection.</p>
-        <Button onClick={() => window.location.reload()}>
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Retry
-        </Button>
-      </div>
+      <LoadingWithTimeout
+        loading={false}
+        error={authError}
+        onRetry={() => window.location.reload()}
+        size="lg"
+      />
     )
   }
 
@@ -222,29 +239,29 @@ const Home = () => {
             </Button>
           </CardHeader>
           <CardContent>
-            {postsLoading && (
-              <div className="flex justify-center py-12">
-                <LoadingSpinner />
-              </div>
-            )}
-            {postsError && (
-              <p className="text-center py-6 text-destructive text-base">
-                Error loading posts
-              </p>
-            )}
-            {posts.length === 0 && !postsLoading && (
-              <div className="text-center py-12 text-muted-foreground">
-                <p className="text-base">No posts yet. Follow some users to see their posts!</p>
-                <Button asChild variant="link" className="mt-3 text-base">
-                  <Link to="/explore">Explore Users</Link>
-                </Button>
-              </div>
-            )}
-            <div className="space-y-5">
-              {posts.slice(0, 5).map(post => (
-                <PostCard key={post.id} post={post} />
-              ))}
-            </div>
+            <LoadingWithTimeout
+              loading={postsLoading}
+              error={postsError}
+              timeoutMs={10000}
+              onRetry={() => window.location.reload()}
+              loadingMessage="Loading posts..."
+              size="sm"
+            >
+              {posts.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <p className="text-base">No posts yet. Follow some users to see their posts!</p>
+                  <Button asChild variant="link" className="mt-3 text-base">
+                    <Link to="/explore">Explore Users</Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {posts.slice(0, 5).map(post => (
+                    <PostCard key={post.id} post={post} />
+                  ))}
+                </div>
+              )}
+            </LoadingWithTimeout>
           </CardContent>
         </Card>
       )}

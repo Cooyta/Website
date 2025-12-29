@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUser } from '@/contexts/UserContext';
-import { Loader2 } from 'lucide-react';
+import { LoadingWithTimeout } from '@/components/LoadingWithTimeout';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -15,19 +15,25 @@ export const ProtectedRoute = ({
   requireOnboarding = true,
   skipOnboardingCheck = false 
 }: ProtectedRouteProps) => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError } = useAuth();
   const { profile, loading: profileLoading, error: profileError } = useUser();
   const location = useLocation();
 
-  // Show loading while auth or profile is loading
-  if (authLoading || profileLoading) {
+  // Combine loading states
+  const isLoading = authLoading || profileLoading;
+  const combinedError = authError || profileError;
+
+  // Show loading with timeout while auth or profile is loading
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
+      <LoadingWithTimeout
+        loading={isLoading}
+        error={combinedError}
+        timeoutMs={15000}
+        onRetry={() => window.location.reload()}
+        loadingMessage="Verifying access..."
+        size="lg"
+      />
     );
   }
 
