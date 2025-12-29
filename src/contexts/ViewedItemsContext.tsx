@@ -26,7 +26,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadViewed = useCallback(async () => {
-    if (!profile) {
+    if (!profile?.id) {
       setItems([]);
       setLoading(false);
       return;
@@ -34,21 +34,27 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("viewed_items")
-      .select("*")
-      .eq("user_id", profile.id)
-      .order("viewed_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("viewed_items")
+        .select("*")
+        .eq("user_id", profile.id)
+        .order("viewed_at", { ascending: false });
 
-    if (!error && data) {
-      setItems(data as ViewedItem[]);
+      if (!error && data) {
+        setItems(data as ViewedItem[]);
+      } else if (error) {
+        console.warn('[ViewedItemsContext] Failed to load viewed items:', error.message);
+      }
+    } catch (err) {
+      console.error('[ViewedItemsContext] Unexpected error:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [profile]);
+  }, [profile?.id]);
 
   const addViewedItem = async (productId: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     await supabase.from("viewed_items").insert({
       user_id: profile.id,
@@ -63,7 +69,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
   }, [loadViewed]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const channel = supabase
       .channel(`viewed_items_${profile.id}`)
@@ -77,7 +83,7 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, loadViewed]);
+  }, [profile?.id, loadViewed]);
 
   return (
     <ViewedItemsContext.Provider

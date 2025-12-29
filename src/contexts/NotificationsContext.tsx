@@ -41,7 +41,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadNotifications = useCallback(async () => {
-    if (!profile) {
+    if (!profile?.id) {
       setNotifications([]);
       setLoading(false);
       return;
@@ -49,18 +49,24 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", profile.id)
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("user_id", profile.id)
+        .order("created_at", { ascending: false });
 
-    if (!error && data) {
-      setNotifications(data as Notification[]);
+      if (!error && data) {
+        setNotifications(data as Notification[]);
+      } else if (error) {
+        console.warn('[NotificationsContext] Failed to load notifications:', error.message);
+      }
+    } catch (err) {
+      console.error('[NotificationsContext] Unexpected error:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [profile]);
+  }, [profile?.id]);
 
   const markAsRead = async (id: string) => {
     await supabase.from("notifications").update({ is_read: true }).eq("id", id);
@@ -68,7 +74,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   };
 
   const markAllAsRead = async () => {
-    if (!profile) return;
+    if (!profile?.id) return;
     await supabase.from("notifications").update({ is_read: true }).eq("user_id", profile.id);
     await loadNotifications();
   };
@@ -76,7 +82,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const refreshNotifications = loadNotifications;
 
   const addOrderNotification = async (orderId: string, message: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     await supabase.from("notifications").insert({
       user_id: profile.id,
@@ -89,7 +95,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   };
 
   const addCommentNotification = async (postId: string, commentId: string, userId: string) => {
-    if (!profile || userId === profile.id) return;
+    if (!profile?.id || userId === profile.id) return;
 
     await supabase.from("notifications").insert({
       user_id: userId,
@@ -110,7 +116,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     // Optional: realtime subscription
     // unsubscribe on cleanup
   useEffect(() => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const channel = supabase
       .channel(`notifications_${profile.id}`)
@@ -124,7 +130,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, loadNotifications]);
+  }, [profile?.id, loadNotifications]);
 
   return (
     <NotificationsContext.Provider

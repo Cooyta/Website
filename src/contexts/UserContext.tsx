@@ -40,6 +40,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 const MAX_PROFILE_RETRIES = 3;
 const RETRY_DELAY_MS = 1000;
+const MAX_PROFILE_WAIT_MS = 15000; // Ultimate timeout - never wait longer than 15s
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
@@ -48,6 +49,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
   const [retryCount, setRetryCount] = useState(0);
+  const [loadStartTime, setLoadStartTime] = useState<number | null>(null);
 
   const loadProfile = useCallback(async (retry = 0): Promise<void> => {
     if (!user) {
@@ -64,8 +66,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    console.log('[UserContext] Loading profile for user:', user.id);
-    setLoading(true);
+    // Track start time for ultimate timeout
+    const startTime = loadStartTime || Date.now();
+    if (!loadStartTime) {
+      setLoadStartTime(startTime);
+    }
+
+    // Ultimate timeout - prevent infinite retries
+    if (Date.now() - startTime > MAX_PROFILE_WAIT_MS) {
+      console.error('[UserContext] Profile load exceeded maximum wait time, giving up');
+      setError('Profile load timed out. Please refresh the page.');
+      setLoading(false);
+      setLoadStartTime(null);
+      return;
+    }
+
+    console.log('[UserContext] Loading profile for user:', user.id, `(attempt ${retry + 1})`);
+    if (retry === 0) {
+      setLoading(true);
+    }
     setError(null);
 
     try {
@@ -92,6 +111,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
               setProfile(ensureResult.profile as UserProfile);
               setLoading(false);
               setRetryCount(0);
+              setLoadStartTime(null);
               return;
             }
           } catch (rpcErr) {
@@ -108,6 +128,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         console.log('[UserContext] Profile loaded successfully:', data.username, 'onboarding_complete:', data.onboarding_complete);
         setProfile(data as UserProfile);
         setRetryCount(0);
+        setLoadStartTime(null);
       }
     } catch (err) {
       console.error("[UserContext] Unexpected error:", err);
@@ -115,7 +136,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, loadStartTime]);
 
   const loadFollowing = useCallback(async () => {
     if (!user || !isSupabaseConfigured) return;

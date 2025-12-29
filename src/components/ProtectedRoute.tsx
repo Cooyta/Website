@@ -70,7 +70,15 @@ export const ProtectedRoute = ({
 
   // Only render children if user and profile are valid and onboarding is complete
   if (!user || !profile || !profile.onboarding_complete) {
-    return null;
+    // Show a brief loading state rather than null to prevent flash of nothing
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">Verifying access...</p>
+        </div>
+      </div>
+    );
   }
 
   return <>{children}</>;

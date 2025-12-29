@@ -47,7 +47,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadCart = useCallback(async () => {
-    if (!profile) {
+    if (!profile?.id) {
       setItems([]);
       setLoading(false);
       return;
@@ -55,35 +55,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("cart_items")
-      .select(`
-        *,
-        product:products (
-          id,
-          title,
-          price,
-          seller_id,
-          images,
-          stock_quantity
-        )
-      `)
-      .eq("cart_id", profile.id);
+    try {
+      const { data, error } = await supabase
+        .from("cart_items")
+        .select(`
+          *,
+          product:products (
+            id,
+            title,
+            price,
+            seller_id,
+            images,
+            stock_quantity
+          )
+        `)
+        .eq("cart_id", profile.id);
 
-    if (!error && data) {
-      // Update unit_price from product if not set
-      const itemsWithPrice = data.map(item => ({
-        ...item,
-        unit_price: item.unit_price || item.product?.price || 0
-      })) as CartItem[];
-      setItems(itemsWithPrice);
+      if (!error && data) {
+        // Update unit_price from product if not set
+        const itemsWithPrice = data.map(item => ({
+          ...item,
+          unit_price: item.unit_price || item.product?.price || 0
+        })) as CartItem[];
+        setItems(itemsWithPrice);
+      } else if (error) {
+        console.warn('[CartContext] Failed to load cart:', error.message);
+      }
+    } catch (err) {
+      console.error('[CartContext] Unexpected error:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [profile]);
+  }, [profile?.id]);
 
   const addToCart = async (productId: string, qty: number = 1) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const existing = items.find((i) => i.product_id === productId);
 
@@ -116,7 +122,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const clearCart = async () => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     await supabase.from("cart_items").delete().eq("cart_id", profile.id);
     await loadCart();
@@ -156,7 +162,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [loadCart]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const channel = supabase
       .channel(`cart_${profile.id}`)
@@ -170,7 +176,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, loadCart]);
+  }, [profile?.id, loadCart]);
 
   return (
     <CartContext.Provider

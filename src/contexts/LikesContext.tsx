@@ -30,7 +30,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadLikes = useCallback(async () => {
-    if (!profile) {
+    if (!profile?.id) {
       setLikes([]);
       setLoading(false);
       return;
@@ -38,20 +38,26 @@ export function LikesProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("likes")
-      .select("*")
-      .eq("user_id", profile.id);
+    try {
+      const { data, error } = await supabase
+        .from("likes")
+        .select("*")
+        .eq("user_id", profile.id);
 
-    if (!error && data) {
-      setLikes(data as Like[]);
+      if (!error && data) {
+        setLikes(data as Like[]);
+      } else if (error) {
+        console.warn('[LikesContext] Failed to load likes:', error.message);
+      }
+    } catch (err) {
+      console.error('[LikesContext] Unexpected error:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [profile]);
+  }, [profile?.id]);
 
   const toggleLike = async ({ postId, productId }: { postId?: string; productId?: string }) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const matchField = postId ? "post_id" : "product_id";
     const matchValue = postId ?? productId;
@@ -78,7 +84,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
   };
 
   const addComment = async (postId: string, content: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     await supabase.from("post_comments").insert({
       post_id: postId,
@@ -88,7 +94,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
   };
 
   const addReview = async (productId: string, rating: number, content: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     await supabase.from("reviews").insert({
       product_id: productId,
@@ -103,7 +109,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
   }, [loadLikes]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const channel = supabase
       .channel(`likes_${profile.id}`)
@@ -117,7 +123,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, loadLikes]);
+  }, [profile?.id, loadLikes]);
 
   return (
     <LikesContext.Provider

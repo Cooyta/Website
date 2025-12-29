@@ -29,7 +29,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadWishlist = useCallback(async () => {
-    if (!profile) {
+    if (!profile?.id) {
       setItems([]);
       setLoading(false);
       return;
@@ -37,20 +37,26 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("wishlist")
-      .select("*")
-      .eq("user_id", profile.id);
+    try {
+      const { data, error } = await supabase
+        .from("wishlist")
+        .select("*")
+        .eq("user_id", profile.id);
 
-    if (!error && data) {
-      setItems(data as WishlistItem[]);
+      if (!error && data) {
+        setItems(data as WishlistItem[]);
+      } else if (error) {
+        console.warn('[WishlistContext] Failed to load wishlist:', error.message);
+      }
+    } catch (err) {
+      console.error('[WishlistContext] Unexpected error:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  }, [profile]);
+  }, [profile?.id]);
 
   const toggleWishlist = async (productId: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const existing = items.find((i) => i.product_id === productId);
 
@@ -67,7 +73,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   };
 
   const addToWishlist = async (productId: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const existing = items.find((i) => i.product_id === productId);
     if (existing) return;
@@ -81,7 +87,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   };
 
   const removeFromWishlist = async (productId: string) => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const existing = items.find((i) => i.product_id === productId);
     if (!existing) return;
@@ -99,7 +105,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [loadWishlist]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile?.id) return;
 
     const channel = supabase
       .channel(`wishlist_${profile.id}`)
@@ -113,7 +119,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, loadWishlist]);
+  }, [profile?.id, loadWishlist]);
 
   return (
     <WishlistContext.Provider
