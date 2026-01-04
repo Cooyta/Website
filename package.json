@@ -17,8 +17,12 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "preview": "vite preview",
-    "generate:icons": "node scripts/generateIcons.js"
+    "generate:icons": "node scripts/generateIcons.js",
+    "check": "npm run lint && npm run test && npm run build",
+    "validate": "npm run lint && npm run test",
+    "setup": "npm install && npm run lint:fix"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

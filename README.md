@@ -152,12 +152,45 @@ Bor is a comprehensive, AI-driven marketplace platform that revolutionizes onlin
 
 ### Available Scripts
 ```bash
+# Development
 npm run dev          # Start development server
-npm run build        # Build for production
+npm run dev:full     # Start frontend + backend server
 npm run preview      # Preview production build
+
+# Building
+npm run build        # Build for production
+npm run build:dev    # Build for development
+
+# Quality & Testing
 npm run lint         # Run ESLint
+npm run lint:fix     # Run ESLint and fix issues
 npm run test         # Run test suite
+npm run test:watch   # Run tests in watch mode
+npm run test:e2e     # Run end-to-end tests
+
+# Automation
+npm run setup        # Install deps + lint fix
+npm run validate     # Lint + test (no build)
+npm run check        # Full pipeline: lint + test + build
+
+# Database
 npm run seed         # Seed database with sample data
+npm run seed:comprehensive  # Seed with full demo data
+```
+
+### Full Repair Pipeline
+
+To ensure the project is fully working:
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Run full check (lint, test, build)
+npm run check
+
+# 3. If all passes, start development
+npm run dev
 ```
 
 ### Code Quality

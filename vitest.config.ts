@@ -11,9 +11,9 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.tsx'],
     testTimeout: 5000,
     hookTimeout: 5000,
-    // Only run our own tests
-    include: ['src/**/*.test.{ts,tsx}'],
-    exclude: ['node_modules/**', 'dist/**'],
+    // Include both src tests and root tests folder
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    exclude: ['node_modules/**', 'dist/**', 'demo/**'],
   },
   resolve: {
     alias: {
