@@ -7,12 +7,13 @@ import { StoriesBar } from '@/components/StoriesBar'
 import { StoryViewer } from '@/components/StoryViewer'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useUser } from '@/contexts/UserContext'
 import { LoadingWithTimeout } from '@/components/LoadingWithTimeout'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SEO } from '@/components/SEO'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { 
   ShoppingBag, 
   TrendingUp, 
@@ -27,6 +28,7 @@ import {
 
 const Home = () => {
   const { user, loading: authLoading, error: authError } = useAuth()
+  const { needsOnboarding } = useUser()
   const { posts: rawPosts, loading: postsLoading, error: postsError } = usePosts(undefined, 20, user?.id)
   const { items: trendingProducts, loading: trendingLoading } = useTrendingContent('products', 6)
   const { 
@@ -48,10 +50,11 @@ const Home = () => {
         trendingLoading, 
         statsLoading,
         user: !!user,
-        authError 
+        authError,
+        needsOnboarding
       })
     }
-  }, [authLoading, postsLoading, trendingLoading, statsLoading, user, authError])
+  }, [authLoading, postsLoading, trendingLoading, statsLoading, user, authError, needsOnboarding])
 
   // Use LoadingWithTimeout for auth loading with automatic timeout
   if (authLoading) {
@@ -77,6 +80,16 @@ const Home = () => {
         size="lg"
       />
     )
+  }
+
+  // CRITICAL: Redirect logged-out users to Auth page
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // Redirect users who need onboarding
+  if (needsOnboarding) {
+    return <Navigate to="/onboarding" replace />
   }
 
   const posts = rawPosts.map(post => ({
@@ -185,13 +198,11 @@ const Home = () => {
                   Explore Products
                 </Link>
               </Button>
-              {!user && (
-                <Button asChild variant="outline" size="lg" className="h-12 px-8 text-lg">
-                  <Link to="/login">
-                    Join Community
-                  </Link>
-                </Button>
-              )}
+              <Button asChild variant="outline" size="lg" className="h-12 px-8 text-lg">
+                <Link to="/feed">
+                  View Feed
+                </Link>
+              </Button>
             </div>
           </div>
         </CardContent>
@@ -329,21 +340,6 @@ const Home = () => {
                 </Link>
               </Button>
             </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Call to Action for logged out users */}
-      {!user && (
-        <Card className="bg-primary text-primary-foreground">
-          <CardContent className="py-8 text-center">
-            <h2 className="text-2xl font-bold mb-2">Ready to Start Selling?</h2>
-            <p className="mb-4 opacity-90">
-              Join thousands of sellers and reach buyers worldwide.
-            </p>
-            <Button asChild variant="secondary" size="lg">
-              <Link to="/login">Get Started Free</Link>
-            </Button>
           </CardContent>
         </Card>
       )}

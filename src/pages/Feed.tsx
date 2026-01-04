@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PostCard, Post } from '@/components/PostCard';
 import { ProductCard } from '@/components/ProductCard';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,7 +15,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { usePersonalizedFeed, FeedPost } from '@/hooks/usePersonalizedFeed';
 import { Database } from '@/supabase/types';
 import { logger } from '@/lib/logger';
-import { RealtimeChannel } from '@supabase/supabase-js'; // Import RealtimeChannel
+import { RealtimeChannel } from '@supabase/supabase-js';
 
 const Feed = () => {
   const { user } = useAuth();
