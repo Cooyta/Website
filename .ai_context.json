@@ -1,0 +1,6 @@
+{
+  "name": "Bor",
+  "stack": "React + Node + Supabase",
+  "description": "Complete website with auth, dashboard, API...",
+  "main_folders": ["frontend", "backend", "db"]
+}
