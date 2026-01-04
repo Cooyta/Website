@@ -28,7 +28,7 @@ import {
 
 const Home = () => {
   const { user, loading: authLoading, error: authError } = useAuth()
-  const { needsOnboarding } = useUser()
+  const { needsOnboarding, loading: profileLoading } = useUser()
   const { posts: rawPosts, loading: postsLoading, error: postsError } = usePosts(undefined, 20, user?.id)
   const { items: trendingProducts, loading: trendingLoading } = useTrendingContent('products', 6)
   const { 
@@ -45,7 +45,8 @@ const Home = () => {
   useEffect(() => {
     if (import.meta.env.DEV) {
       console.log('[Home] States:', { 
-        authLoading, 
+        authLoading,
+        profileLoading,
         postsLoading, 
         trendingLoading, 
         statsLoading,
@@ -54,7 +55,7 @@ const Home = () => {
         needsOnboarding
       })
     }
-  }, [authLoading, postsLoading, trendingLoading, statsLoading, user, authError, needsOnboarding])
+  }, [authLoading, profileLoading, postsLoading, trendingLoading, statsLoading, user, authError, needsOnboarding])
 
   // Use LoadingWithTimeout for auth loading with automatic timeout
   if (authLoading) {
@@ -85,6 +86,19 @@ const Home = () => {
   // CRITICAL: Redirect logged-out users to Auth page
   if (!user) {
     return <Navigate to="/login" replace />
+  }
+
+  // Wait for profile to load before checking onboarding
+  if (profileLoading) {
+    return (
+      <LoadingWithTimeout
+        loading={profileLoading}
+        timeoutMs={10000}
+        onRetry={() => window.location.reload()}
+        loadingMessage="Setting up your profile..."
+        size="lg"
+      />
+    )
   }
 
   // Redirect users who need onboarding

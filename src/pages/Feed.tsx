@@ -25,9 +25,28 @@ const Feed = () => {
   const [hasMore, setHasMore] = useState(true);
   const [activeTab, setActiveTab] = useState<'global' | 'following' | 'forYou'>('global');
   const [error, setError] = useState<string | null>(null);
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const { products: recommendedProducts, loading: productsLoading } = useProducts(undefined, 6);
+
+  // Add loading timeout to prevent infinite loading
+  useEffect(() => {
+    if (!loading) {
+      setLoadingTimeout(false);
+      return;
+    }
+    
+    const timeout = setTimeout(() => {
+      if (loading) {
+        setLoadingTimeout(true);
+        setLoading(false);
+        setError('Loading took too long. Please try again.');
+      }
+    }, 15000); // 15 second timeout
+    
+    return () => clearTimeout(timeout);
+  }, [loading]);
 
   const loadPosts = useCallback(async () => {
     try {
@@ -319,7 +338,7 @@ const Feed = () => {
   }, [activeTab, user]);
 
   if (loading) {
-    // Show skeletons for posts
+    // Show skeletons for posts with timeout detection
     return (
       <div className="w-full space-y-6">
         <div className="flex items-center justify-between">
@@ -340,6 +359,14 @@ const Feed = () => {
             </div>
           ))}
         </div>
+        {loadingTimeout && (
+          <Card className="p-6 text-center">
+            <p className="text-muted-foreground mb-4">Loading is taking longer than expected</p>
+            <Button onClick={() => window.location.reload()} variant="outline">
+              Refresh Page
+            </Button>
+          </Card>
+        )}
       </div>
     );
   }

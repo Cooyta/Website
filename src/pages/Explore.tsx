@@ -23,6 +23,20 @@ const Explore = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [error, setError] = useState<string | null>(null);
 
+  // Add loading timeout
+  useEffect(() => {
+    if (!loading) return;
+    
+    const timeout = setTimeout(() => {
+      if (loading) {
+        setLoading(false);
+        setError('Loading took too long. Please try again.');
+      }
+    }, 15000);
+    
+    return () => clearTimeout(timeout);
+  }, [loading]);
+
   useEffect(() => {
     loadTrendingData();
     if (tag) {
