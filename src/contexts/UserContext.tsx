@@ -1,6 +1,6 @@
 // src/contexts/UserContext.tsx
 
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useRef } from "react";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 
@@ -49,13 +49,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
   const [retryCount, setRetryCount] = useState(0);
-  const [loadStartTime, setLoadStartTime] = useState<number | null>(null);
+  const loadStartTimeRef = useRef<number | null>(null);
 
   const loadProfile = useCallback(async (retry = 0): Promise<void> => {
     if (!user) {
       console.log('[UserContext] No user, clearing profile');
       setProfile(null);
       setLoading(false);
+      loadStartTimeRef.current = null;
       return;
     }
 
@@ -67,17 +68,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
 
     // Track start time for ultimate timeout
-    const startTime = loadStartTime || Date.now();
-    if (!loadStartTime) {
-      setLoadStartTime(startTime);
+    if (!loadStartTimeRef.current) {
+      loadStartTimeRef.current = Date.now();
     }
+    const startTime = loadStartTimeRef.current;
 
     // Ultimate timeout - prevent infinite retries
     if (Date.now() - startTime > MAX_PROFILE_WAIT_MS) {
       console.error('[UserContext] Profile load exceeded maximum wait time, giving up');
       setError('Profile load timed out. Please refresh the page.');
       setLoading(false);
-      setLoadStartTime(null);
+      loadStartTimeRef.current = null;
       return;
     }
 
@@ -111,7 +112,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
               setProfile(ensureResult.profile as UserProfile);
               setLoading(false);
               setRetryCount(0);
-              setLoadStartTime(null);
+              loadStartTimeRef.current = null;
               return;
             }
           } catch (rpcErr) {
@@ -128,7 +129,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         console.log('[UserContext] Profile loaded successfully:', data.username, 'onboarding_complete:', data.onboarding_complete);
         setProfile(data as UserProfile);
         setRetryCount(0);
-        setLoadStartTime(null);
+        loadStartTimeRef.current = null;
       }
     } catch (err) {
       console.error("[UserContext] Unexpected error:", err);
@@ -136,7 +137,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [user, loadStartTime]);
+  }, [user]);
 
   const loadFollowing = useCallback(async () => {
     if (!user || !isSupabaseConfigured) return;
