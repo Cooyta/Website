@@ -402,10 +402,11 @@ const Profile = () => {
       if (formData.username !== profile?.username) {
         navigate(`/${formData.username}`, { replace: true })
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : ''
       console.error('Save error:', err)
-      if (err.message?.includes('username')) {
-        toast.error(err.message)
+      if (errorMessage?.includes('username')) {
+        toast.error(errorMessage)
       } else {
         toast.error('Failed to update profile')
       }

@@ -289,8 +289,9 @@ class EventQueue {
     if (error) throw error
 
     // Also send to Google Analytics if available
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', event.event, {
+    const win = window as Window & { gtag?: (command: string, event: string, params: Record<string, unknown>) => void }
+    if (typeof window !== 'undefined' && win.gtag) {
+      win.gtag('event', event.event, {
         event_category: event.namespace,
         ...event.data,
       })

@@ -384,11 +384,11 @@ export function useOptimisticLike() {
       const previousPost = queryClient.getQueryData(queryKeys.posts.detail(postId))
 
       // Optimistically update
-      queryClient.setQueryData(queryKeys.posts.detail(postId), (old: any) => {
+      queryClient.setQueryData(queryKeys.posts.detail(postId), (old: { likes_count?: number } | undefined) => {
         if (!old) return old
         return {
           ...old,
-          likes_count: isLiked ? old.likes_count - 1 : old.likes_count + 1,
+          likes_count: isLiked ? (old.likes_count || 0) - 1 : (old.likes_count || 0) + 1,
         }
       })
 

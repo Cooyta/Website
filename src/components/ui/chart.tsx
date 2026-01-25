@@ -102,12 +102,17 @@ ${colorConfig
 };
 
 // Lazy wrappers for Recharts components to avoid top-level imports
-const LazyResponsiveContainer = (props: any) => {
-  const [Comp, setComp] = React.useState<any>(null);
+interface LazyComponentProps {
+  children?: React.ReactNode;
+  [key: string]: unknown;
+}
+
+const LazyResponsiveContainer = (props: LazyComponentProps) => {
+  const [Comp, setComp] = React.useState<React.ComponentType<LazyComponentProps> | null>(null);
   React.useEffect(() => {
     let mounted = true;
     import('recharts').then((m) => {
-      if (mounted) setComp(() => m.ResponsiveContainer);
+      if (mounted) setComp(() => m.ResponsiveContainer as React.ComponentType<LazyComponentProps>);
     });
     return () => {
       mounted = false;
@@ -122,8 +127,8 @@ const LazyResponsiveContainer = (props: any) => {
   return <Comp {...props}>{props.children}</Comp>;
 };
 
-const ChartTooltip = (props: any) => {
-  const [Comp, setComp] = React.useState<any>(null);
+const ChartTooltip = (props: LazyComponentProps) => {
+  const [Comp, setComp] = React.useState<React.ComponentType<LazyComponentProps> | null>(null);
   React.useEffect(() => {
     let mounted = true;
     import('recharts').then((m) => {
@@ -274,12 +279,12 @@ const ChartTooltipContent = React.forwardRef<
 );
 ChartTooltipContent.displayName = "ChartTooltip";
 
-const ChartLegend = (props: any) => {
-  const [Comp, setComp] = React.useState<any>(null);
+const ChartLegend = (props: LazyComponentProps) => {
+  const [Comp, setComp] = React.useState<React.ComponentType<LazyComponentProps> | null>(null);
   React.useEffect(() => {
     let mounted = true;
     import('recharts').then((m) => {
-      if (mounted) setComp(() => m.Legend);
+      if (mounted) setComp(() => m.Legend as React.ComponentType<LazyComponentProps>);
     });
     return () => {
       mounted = false;

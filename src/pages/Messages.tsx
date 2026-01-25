@@ -51,7 +51,13 @@ const Messages = () => {
 
   const [messageInput, setMessageInput] = useState('');
   const [searchUser, setSearchUser] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  interface SearchResultUser {
+    id: string
+    username?: string
+    display_name?: string
+    avatar_url?: string
+  }
+  const [searchResults, setSearchResults] = useState<SearchResultUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,6 +97,7 @@ const Messages = () => {
       searchUsers(searchUser);
     }, 300);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchUser]);
 
   const handleSendMessage = async () => {

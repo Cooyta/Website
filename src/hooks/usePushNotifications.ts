@@ -124,6 +124,7 @@ export function usePushNotifications() {
     } finally {
       setState(prev => ({ ...prev, loading: false }))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.isSupported, user])
 
   // Unsubscribe
@@ -154,6 +155,7 @@ export function usePushNotifications() {
       setState(prev => ({ ...prev, loading: false }))
       return false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.subscription, user])
 
   // Save subscription to database
@@ -257,6 +259,7 @@ export function useNotificationPreferences() {
     }
 
     loadPreferences()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   const loadPreferences = async () => {

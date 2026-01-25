@@ -34,7 +34,7 @@ export function useDebounce<T>(value: T, delay: number): T {
  * Debounced callback hook
  * Returns a debounced version of the callback
  */
-export function useDebouncedCallback<T extends (...args: any[]) => any>(
+export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number,
   deps: DependencyList = []
@@ -65,6 +65,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
         callbackRef.current(...args)
       }, delay)
     }) as T,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [delay, ...deps]
   )
 }
@@ -73,7 +74,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
  * Throttled callback hook
  * Limits callback execution to once per specified interval
  */
-export function useThrottledCallback<T extends (...args: any[]) => any>(
+export function useThrottledCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
   interval: number,
   deps: DependencyList = []
@@ -113,6 +114,7 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
         }, interval - timeSinceLastRun)
       }
     }) as T,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [interval, ...deps]
   )
 }
@@ -121,7 +123,7 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
  * Request deduplication hook
  * Prevents duplicate concurrent requests for the same key
  */
-const pendingRequests = new Map<string, Promise<any>>()
+const pendingRequests = new Map<string, Promise<unknown>>()
 
 export function useDeduplicatedRequest<T>(
   key: string,
@@ -167,6 +169,7 @@ export function useDeduplicatedRequest<T>(
 
   useEffect(() => {
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchData, ...deps])
 
   return {
@@ -204,6 +207,7 @@ export function useIntersectionObserver(
     observer.observe(element)
 
     return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options.rootMargin, options.threshold])
 
   return [elementRef, isIntersecting]
@@ -225,7 +229,7 @@ export function usePrevious<T>(value: T): T | undefined {
 /**
  * Stable callback hook - callback identity doesn't change
  */
-export function useStableCallback<T extends (...args: any[]) => any>(callback: T): T {
+export function useStableCallback<T extends (...args: unknown[]) => unknown>(callback: T): T {
   const callbackRef = useRef(callback)
   
   useEffect(() => {
@@ -242,11 +246,11 @@ export function useStableCallback<T extends (...args: any[]) => any>(callback: T
  * Memoized async function hook
  * Caches results based on arguments
  */
-export function useMemoizedAsync<T extends (...args: any[]) => Promise<any>>(
+export function useMemoizedAsync<T extends (...args: unknown[]) => Promise<unknown>>(
   fn: T,
   cacheTime: number = 60000 // 1 minute default
 ): T {
-  const cacheRef = useRef<Map<string, { data: any; timestamp: number }>>(new Map())
+  const cacheRef = useRef<Map<string, { data: unknown; timestamp: number }>>(new Map())
 
   return useCallback(
     (async (...args: Parameters<T>) => {
@@ -320,6 +324,7 @@ export function useIdleCallback(
       const id = setTimeout(callback, 1)
       return () => clearTimeout(id)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 }
 

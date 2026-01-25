@@ -8,8 +8,25 @@ import { TrendingUp, DollarSign, Package, ShoppingCart, RefreshCw } from 'lucide
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 
 // Lazy load recharts to prevent bundle initialization issues
+interface SalesDataPoint {
+  period_date: string
+  total_sales: number
+  order_count: number
+}
+
+interface TopProduct {
+  product_title?: string
+  revenue: number
+}
+
+interface ChartSectionProps {
+  salesData: SalesDataPoint[] | null
+  topProducts: TopProduct[] | null
+  isLoading: boolean
+}
+
 const ChartSection = lazy(() => import('recharts').then(module => ({
-  default: memo(({ salesData, topProducts, isLoading }: any) => {
+  default: memo(({ salesData, topProducts, isLoading }: ChartSectionProps) => {
     const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } = module
     
     if (isLoading || !salesData) {
@@ -27,14 +44,14 @@ const ChartSection = lazy(() => import('recharts').then(module => ({
       )
     }
 
-    const chartData = salesData.map((point: any) => ({
+    const chartData = salesData.map((point: SalesDataPoint) => ({
       date: new Date(point.period_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       sales: point.total_sales || 0,
       orders: point.order_count || 0,
     }))
 
-    const productChartData = (topProducts || []).slice(0, 5).map((product: any) => ({
-      name: product.product_title?.length > 15 
+    const productChartData = (topProducts || []).slice(0, 5).map((product: TopProduct) => ({
+      name: product.product_title && product.product_title.length > 15 
         ? product.product_title.substring(0, 15) + '...' 
         : product.product_title || 'Unknown',
       revenue: product.revenue || 0,

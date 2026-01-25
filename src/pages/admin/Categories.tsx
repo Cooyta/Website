@@ -526,7 +526,7 @@ export default function AdminCategories() {
 
         if (error) throw error
 
-        await logAudit(selectedCategory.id, 'update', selectedCategory as any, categoryData as any)
+        await logAudit(selectedCategory.id, 'update', selectedCategory as Record<string, unknown>, categoryData as Record<string, unknown>)
         toast.success('Category updated successfully')
       } else {
         const { data, error } = await supabase
@@ -538,7 +538,7 @@ export default function AdminCategories() {
         if (error) throw error
 
         if (data) {
-          await logAudit(data.id, 'create', null, categoryData as any)
+          await logAudit(data.id, 'create', null, categoryData as Record<string, unknown>)
         }
         toast.success('Category created successfully')
       }
@@ -546,9 +546,10 @@ export default function AdminCategories() {
       setShowAddDialog(false)
       setShowEditDialog(false)
       fetchCategories()
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving category:', error)
-      if (error.code === '23505') {
+      const errorCode = (error as { code?: string })?.code
+      if (errorCode === '23505') {
         toast.error('A category with this slug already exists')
       } else {
         toast.error('Failed to save category')
@@ -564,7 +565,7 @@ export default function AdminCategories() {
 
     setSaving(true)
     try {
-      await logAudit(selectedCategory.id, 'delete', selectedCategory as any, null)
+      await logAudit(selectedCategory.id, 'delete', selectedCategory as Record<string, unknown>, null)
 
       const { error } = await supabase
         .from('categories')
@@ -713,10 +714,14 @@ export default function AdminCategories() {
 
   const filteredCategories = useMemo(() => 
     filterCategories(categories, searchQuery, filterType, filterStatus),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [categories, searchQuery, filterType, filterStatus]
   )
 
-  const allCategoriesFlat = useMemo(() => getAllCategories(categories), [categories])
+  const allCategoriesFlat = useMemo(() => getAllCategories(categories), 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [categories]
+  )
 
   const totalCategories = useMemo(() => {
     let count = 0

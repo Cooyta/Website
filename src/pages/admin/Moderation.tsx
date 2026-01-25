@@ -51,7 +51,19 @@ export default function ModerationPage() {
   const [activeTab, setActiveTab] = useState('queue')
   const [statusFilter, setStatusFilter] = useState<'pending' | 'reviewing'>('pending')
   const [contentTypeFilter, setContentTypeFilter] = useState<string>('')
-  const [selectedItem, setSelectedItem] = useState<any>(null)
+  
+  interface ModerationQueueItem {
+    id: string
+    content_type: string
+    content_id: string
+    content_snapshot: Record<string, unknown>
+    flag_reason: string
+    priority: number
+    status: string
+    created_at: string
+    reporter_username?: string
+  }
+  const [selectedItem, setSelectedItem] = useState<ModerationQueueItem | null>(null)
   const [reviewDialog, setReviewDialog] = useState(false)
   const [reviewAction, setReviewAction] = useState<'approve' | 'reject'>('reject')
   const [actionTaken, setActionTaken] = useState('warning')
@@ -246,7 +258,7 @@ export default function ModerationPage() {
               <div className="flex items-center justify-between">
                 <CardTitle>Flagged Content</CardTitle>
                 <div className="flex gap-2">
-                  <Select value={statusFilter} onValueChange={(v: any) => setStatusFilter(v)}>
+                  <Select value={statusFilter} onValueChange={(v: 'pending' | 'reviewing') => setStatusFilter(v)}>
                     <SelectTrigger className="w-[130px]">
                       <SelectValue />
                     </SelectTrigger>
@@ -280,7 +292,7 @@ export default function ModerationPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {queue.map((item: any) => (
+                  {queue.map((item: ModerationQueueItem) => (
                     <div 
                       key={item.id}
                       className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
@@ -349,7 +361,7 @@ export default function ModerationPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {appeals.map((appeal: any) => (
+                  {appeals.map((appeal: { id: string; user?: { username?: string }; appeal_type: string; appeal_reason: string; created_at: string }) => (
                     <div 
                       key={appeal.id}
                       className="flex items-center justify-between p-4 border rounded-lg"
@@ -408,7 +420,7 @@ export default function ModerationPage() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {blockedKeywords?.map((kw: any) => (
+                {blockedKeywords?.map((kw: { id: string; keyword: string; category: string; severity: string }) => (
                   <div 
                     key={kw.id}
                     className="flex items-center justify-between p-3 border rounded-lg"
@@ -449,7 +461,7 @@ export default function ModerationPage() {
             <CardContent>
               <ScrollArea className="h-[500px]">
                 <div className="space-y-2">
-                  {auditLog?.map((log: any) => (
+                  {auditLog?.map((log: { id: string; actor?: { username?: string }; action: string; content_type?: string; created_at: string }) => (
                     <div 
                       key={log.id}
                       className="flex items-center gap-4 p-3 border-b last:border-0"
@@ -509,7 +521,7 @@ export default function ModerationPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium">Decision</label>
-                  <Select value={reviewAction} onValueChange={(v: any) => setReviewAction(v)}>
+                  <Select value={reviewAction} onValueChange={(v: 'approve' | 'reject') => setReviewAction(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

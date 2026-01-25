@@ -162,7 +162,7 @@ export default function Onboarding() {
     return () => clearTimeout(timer)
   }, [data.username])
 
-  const updateField = useCallback((field: keyof OnboardingData, value: any) => {
+  const updateField = useCallback((field: keyof OnboardingData, value: string | boolean | string[]) => {
     setData(prev => ({ ...prev, [field]: value }))
   }, [])
 
@@ -170,7 +170,7 @@ export default function Onboarding() {
     setLoading(true)
 
     try {
-      const updateParams: Record<string, any> = {
+      const updateParams: Record<string, string | number | boolean | null> = {
         p_step: step
       }
 
@@ -219,9 +219,10 @@ export default function Onboarding() {
 
       console.log('[Onboarding] Step', step, 'saved successfully')
       setStep(nextStep)
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save'
       console.error('[Onboarding] Update failed:', err)
-      toast.error(err.message || 'Failed to save')
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -247,9 +248,10 @@ export default function Onboarding() {
       console.log('[Onboarding] Onboarding completed successfully!')
       toast.success('Welcome to Bor! Your profile is ready.')
       navigate('/', { replace: true })
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to complete setup'
       console.error('[Onboarding] Complete failed:', err)
-      toast.error(err.message || 'Failed to complete setup')
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }

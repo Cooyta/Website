@@ -247,7 +247,7 @@ async function fetchUserBehavior(userId: string): Promise<UserBehaviorData> {
 
     if (orders) {
       orders.forEach(order => {
-        const items = order.order_items as any[]
+        const items = order.order_items as Array<{ products?: { category_path?: string } }>
         items?.forEach(item => {
           const categoryPath = item.products?.category_path
           if (categoryPath) {

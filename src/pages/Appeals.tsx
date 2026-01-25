@@ -175,7 +175,7 @@ export default function AppealsPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {appeals.map((appeal: any) => (
+                  {appeals.map((appeal: { id: string; appeal_type: string; status: string; appeal_reason: string; created_at: string }) => (
                     <div key={appeal.id} className="p-4 border rounded-lg">
                       <div className="flex items-start justify-between">
                         <div>
@@ -223,7 +223,7 @@ export default function AppealsPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {moderationHistory.map((item: any) => (
+                  {moderationHistory.map((item: { id: string; is_active: boolean; action: string; reason: string; expires_at?: string; created_at: string }) => (
                     <div 
                       key={item.id} 
                       className={`p-4 border rounded-lg ${item.is_active ? 'border-orange-500/50 bg-orange-500/5' : ''}`}
@@ -312,7 +312,7 @@ export default function AppealsPage() {
           <div className="space-y-4">
             <div>
               <Label>Appeal Type</Label>
-              <Select value={appealType} onValueChange={(v: any) => setAppealType(v)}>
+              <Select value={appealType} onValueChange={(v: 'content_removal' | 'warning' | 'ban' | 'strike') => setAppealType(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

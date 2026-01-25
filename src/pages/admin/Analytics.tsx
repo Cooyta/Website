@@ -297,7 +297,7 @@ export default function AdminAnalytics() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {popularSearches?.map((search: any, idx: number) => (
+                {popularSearches?.map((search: { query_normalized: string; search_count: number; avg_results: number; click_through_rate: number }, idx: number) => (
                   <div
                     key={idx}
                     className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50"
@@ -339,7 +339,7 @@ export default function AdminAnalytics() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {purchaseFunnel?.map((step: any) => (
+                {purchaseFunnel?.map((step: { step_number: number; step_name: string; sessions: number; conversion_rate?: number }) => (
                   <div key={step.step_number} className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{step.step_name}</span>

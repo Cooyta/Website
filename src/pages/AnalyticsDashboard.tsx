@@ -10,8 +10,30 @@ import { format, subDays } from 'date-fns';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 
 // Lazy load recharts to prevent bundle initialization issues
+interface ChartDataPoint {
+  date: string
+  revenue: number
+  orders: number
+}
+
+interface CategoryDataPoint {
+  name: string
+  revenue: number
+}
+
+interface ChartsContainerProps {
+  revenueChartData: ChartDataPoint[]
+  categoryChartData: CategoryDataPoint[]
+  COLORS: string[]
+}
+
+interface PieLabelProps {
+  name: string
+  percent: number
+}
+
 const ChartsContainer = lazy(() => import('recharts').then(module => ({
-  default: memo(({ revenueChartData, categoryChartData, COLORS }: any) => {
+  default: memo(({ revenueChartData, categoryChartData, COLORS }: ChartsContainerProps) => {
     const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart: RechartsPieChart, Pie, Cell } = module
     
     return (
@@ -53,12 +75,12 @@ const ChartsContainer = lazy(() => import('recharts').then(module => ({
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }: any) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent }: PieLabelProps) => `${name} ${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="revenue"
                 >
-                  {categoryChartData.map((_entry: any, index: number) => (
+                  {categoryChartData.map((_entry: CategoryDataPoint, index: number) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>

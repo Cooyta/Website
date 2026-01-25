@@ -286,7 +286,17 @@ async function fallbackSearch(
       .limit(pageSize)
 
     if (products) {
-      products.forEach((p: any) => {
+      interface ProductResult {
+        id: string
+        title: string
+        images?: string[]
+        price?: number
+        currency?: string
+        slug?: string
+        seller_id?: string
+        profiles?: { display_name?: string; username?: string }
+      }
+      products.forEach((p: ProductResult) => {
         results.push({
           type: 'product',
           id: p.id,
@@ -313,7 +323,16 @@ async function fallbackSearch(
       .limit(pageSize / 2)
 
     if (sellers) {
-      sellers.forEach((s: any) => {
+      interface SellerResult {
+        id: string
+        username?: string
+        display_name?: string
+        avatar_url?: string
+        store_name?: string
+        seller_rating?: number
+        seller_verified?: boolean
+      }
+      sellers.forEach((s: SellerResult) => {
         results.push({
           type: 'seller',
           id: s.id,
@@ -334,6 +353,46 @@ async function fallbackSearch(
 }
 
 // Voice search hook
+// Web Speech API types
+interface SpeechRecognitionResult {
+  readonly length: number
+  item(index: number): SpeechRecognitionAlternative
+  [index: number]: SpeechRecognitionAlternative
+}
+
+interface SpeechRecognitionAlternative {
+  readonly transcript: string
+  readonly confidence: number
+}
+
+interface SpeechRecognitionResultList {
+  readonly length: number
+  item(index: number): SpeechRecognitionResult
+  [index: number]: SpeechRecognitionResult
+}
+
+interface SpeechRecognitionEvent {
+  readonly results: SpeechRecognitionResultList
+}
+
+interface SpeechRecognitionErrorEvent {
+  readonly error: string
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onstart: (() => void) | null
+  onresult: ((event: SpeechRecognitionEvent) => void) | null
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance
+
 export function useVoiceSearch() {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
@@ -342,12 +401,14 @@ export function useVoiceSearch() {
 
   useEffect(() => {
     // Check if speech recognition is supported
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    const win = window as Window & { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor }
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition
     setIsSupported(!!SpeechRecognition)
   }, [])
 
   const startListening = useCallback(() => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    const win = window as Window & { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor }
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition
     
     if (!SpeechRecognition) {
       setError('Speech recognition is not supported in this browser')
@@ -364,16 +425,16 @@ export function useVoiceSearch() {
       setError(null)
     }
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = Array.from(event.results)
-        .map((result: any) => result[0])
-        .map((result: any) => result.transcript)
+        .map((result: SpeechRecognitionResult) => result[0])
+        .map((result: SpeechRecognitionAlternative) => result.transcript)
         .join('')
       
       setTranscript(transcript)
     }
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       setError(event.error)
       setIsListening(false)
     }

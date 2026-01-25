@@ -510,7 +510,7 @@ export function useTypingIndicator(conversationId: string | undefined) {
           setTypingUsers(
             (data || []).map(t => ({
               user_id: t.user_id,
-              username: (t.profiles as any)?.username || 'Someone',
+              username: (t.profiles as { username?: string })?.username || 'Someone',
               started_at: t.started_at,
             }))
           )
@@ -692,6 +692,7 @@ export function useChat() {
     if (currentConversationId && user?.id) {
       markAsReadMutation.mutate(currentConversationId)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentConversationId, user?.id])
   
   // Format conversations for the Messages page
