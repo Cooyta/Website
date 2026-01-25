@@ -200,12 +200,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     )
   );
 
+  // Load profile and following when auth state changes
   useEffect(() => {
     if (!authLoading) {
       loadProfile();
       loadFollowing();
     }
-  }, [user, authLoading, loadProfile, loadFollowing]);
+    // Only trigger on user/authLoading changes, not on function recreations
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, authLoading]);
 
   return (
     <UserContext.Provider

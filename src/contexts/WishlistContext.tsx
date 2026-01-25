@@ -26,16 +26,21 @@ const WishlistContext = createContext<WishlistContextType | undefined>(undefined
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
   const [items, setItems] = useState<WishlistItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - only load when profile exists
 
   const loadWishlist = useCallback(async () => {
     if (!profile?.id) {
       setItems([]);
-      setLoading(false);
       return;
     }
 
     setLoading(true);
+    
+    // Timeout protection
+    const timeoutId = setTimeout(() => {
+      console.warn('[WishlistContext] Load timeout, stopping');
+      setLoading(false);
+    }, 10000);
 
     try {
       const { data, error } = await supabase
@@ -51,6 +56,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('[WishlistContext] Unexpected error:', err);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [profile?.id]);
@@ -100,10 +106,15 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     return items.some((i) => i.product_id === productId);
   };
 
+  // Load wishlist when profile changes
   useEffect(() => {
-    loadWishlist();
-  }, [loadWishlist]);
+    if (profile?.id) {
+      loadWishlist();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
+  // Realtime subscription
   useEffect(() => {
     if (!profile?.id) return;
 
@@ -119,7 +130,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, loadWishlist]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   return (
     <WishlistContext.Provider

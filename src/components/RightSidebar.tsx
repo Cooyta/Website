@@ -185,9 +185,11 @@ function LoggedInView({ userId }: { userId: string }) {
     }
   }, [userId, timeframe])
 
+  // Fetch activities when userId or timeframe changes
   useEffect(() => {
     fetchActivities()
-  }, [fetchActivities])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, timeframe])
 
   return (
     <div className="h-full flex flex-col p-4 overflow-hidden">

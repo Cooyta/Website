@@ -44,16 +44,21 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
   const [items, setItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - only load when profile exists
 
   const loadCart = useCallback(async () => {
     if (!profile?.id) {
       setItems([]);
-      setLoading(false);
       return;
     }
 
     setLoading(true);
+    
+    // Timeout protection
+    const timeoutId = setTimeout(() => {
+      console.warn('[CartContext] Load timeout, stopping');
+      setLoading(false);
+    }, 10000);
 
     try {
       const { data, error } = await supabase
@@ -84,6 +89,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('[CartContext] Unexpected error:', err);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [profile?.id]);
@@ -157,10 +163,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   };
 
+  // Load cart when profile changes
   useEffect(() => {
-    loadCart();
-  }, [loadCart]);
+    if (profile?.id) {
+      loadCart();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
+  // Realtime subscription for cart changes
   useEffect(() => {
     if (!profile?.id) return;
 
@@ -176,7 +187,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, loadCart]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   return (
     <CartContext.Provider

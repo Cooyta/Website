@@ -27,16 +27,21 @@ const LikesContext = createContext<LikesContextType | undefined>(undefined);
 export function LikesProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
   const [likes, setLikes] = useState<Like[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - only load when profile exists
 
   const loadLikes = useCallback(async () => {
     if (!profile?.id) {
       setLikes([]);
-      setLoading(false);
       return;
     }
 
     setLoading(true);
+    
+    // Timeout protection
+    const timeoutId = setTimeout(() => {
+      console.warn('[LikesContext] Load timeout, stopping');
+      setLoading(false);
+    }, 10000);
 
     try {
       const { data, error } = await supabase
@@ -52,6 +57,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('[LikesContext] Unexpected error:', err);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [profile?.id]);
@@ -104,10 +110,15 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  // Load likes when profile changes
   useEffect(() => {
-    loadLikes();
-  }, [loadLikes]);
+    if (profile?.id) {
+      loadLikes();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
+  // Realtime subscription
   useEffect(() => {
     if (!profile?.id) return;
 
@@ -123,7 +134,8 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, loadLikes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   return (
     <LikesContext.Provider

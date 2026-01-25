@@ -23,16 +23,21 @@ const ViewedItemsContext = createContext<ViewedItemsContextType | undefined>(und
 export function ViewedItemsProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
   const [items, setItems] = useState<ViewedItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - only load when profile exists
 
   const loadViewed = useCallback(async () => {
     if (!profile?.id) {
       setItems([]);
-      setLoading(false);
       return;
     }
 
     setLoading(true);
+    
+    // Timeout protection
+    const timeoutId = setTimeout(() => {
+      console.warn('[ViewedItemsContext] Load timeout, stopping');
+      setLoading(false);
+    }, 10000);
 
     try {
       const { data, error } = await supabase
@@ -44,11 +49,15 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
       if (!error && data) {
         setItems(data as ViewedItem[]);
       } else if (error) {
-        console.warn('[ViewedItemsContext] Failed to load viewed items:', error.message);
+        // Table may not exist yet - don't spam console
+        if (error.code !== '42P01') {
+          console.warn('[ViewedItemsContext] Failed to load viewed items:', error.message);
+        }
       }
     } catch (err) {
       console.error('[ViewedItemsContext] Unexpected error:', err);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [profile?.id]);
@@ -64,10 +73,15 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
     await loadViewed();
   };
 
+  // Load viewed items when profile changes
   useEffect(() => {
-    loadViewed();
-  }, [loadViewed]);
+    if (profile?.id) {
+      loadViewed();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
+  // Realtime subscription
   useEffect(() => {
     if (!profile?.id) return;
 
@@ -83,7 +97,8 @@ export function ViewedItemsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, loadViewed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   return (
     <ViewedItemsContext.Provider

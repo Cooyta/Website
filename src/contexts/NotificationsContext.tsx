@@ -38,16 +38,21 @@ const NotificationsContext = createContext<NotificationsContextType | undefined>
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - only load when profile exists
 
   const loadNotifications = useCallback(async () => {
     if (!profile?.id) {
       setNotifications([]);
-      setLoading(false);
       return;
     }
 
     setLoading(true);
+    
+    // Timeout protection
+    const timeoutId = setTimeout(() => {
+      console.warn('[NotificationsContext] Load timeout, stopping');
+      setLoading(false);
+    }, 10000);
 
     try {
       const { data, error } = await supabase
@@ -64,6 +69,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('[NotificationsContext] Unexpected error:', err);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [profile?.id]);
@@ -109,12 +115,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const unreadCount = notifications.filter(n => !n.is_read && !n.read).length;
 
+  // Load notifications when profile changes
   useEffect(() => {
-    loadNotifications();
-  }, [loadNotifications]);
+    if (profile?.id) {
+      loadNotifications();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
-    // Optional: realtime subscription
-    // unsubscribe on cleanup
+  // Realtime subscription for new notifications
   useEffect(() => {
     if (!profile?.id) return;
 
@@ -130,7 +139,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, loadNotifications]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   return (
     <NotificationsContext.Provider

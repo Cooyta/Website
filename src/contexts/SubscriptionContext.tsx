@@ -59,7 +59,7 @@ interface SubscriptionProviderProps {
 export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ children }) => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [currentSubscription, setCurrentSubscription] = useState<UserSubscription | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start false - load on mount with timeout
   const [error, setError] = useState<string | null>(null);
 
   const loadPlans = async () => {
@@ -70,11 +70,16 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         .eq('is_active', true)
         .order('price_monthly');
 
-      if (error) throw error;
+      if (error) {
+        // Table may not exist - don't spam errors
+        if (error.code !== '42P01') {
+          console.warn('Error loading plans:', error.message);
+        }
+        return;
+      }
       setPlans((data as SubscriptionPlan[]) || []);
     } catch (err) {
       console.error('Error loading plans:', err);
-      setError('Failed to load subscription plans');
     }
   };
 
@@ -213,9 +218,36 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     };
   };
 
+  // Load subscription data on mount with timeout protection
   useEffect(() => {
-    loadPlans();
-    loadCurrentSubscription();
+    let mounted = true;
+    
+    const loadData = async () => {
+      setLoading(true);
+      
+      // Timeout protection
+      const timeoutId = setTimeout(() => {
+        if (mounted) {
+          console.warn('[SubscriptionContext] Load timeout, stopping');
+          setLoading(false);
+        }
+      }, 10000);
+      
+      try {
+        await Promise.all([loadPlans(), loadCurrentSubscription()]);
+      } finally {
+        clearTimeout(timeoutId);
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+    
+    loadData();
+    
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const value: SubscriptionContextType = {
