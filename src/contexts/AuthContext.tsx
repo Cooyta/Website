@@ -1,6 +1,6 @@
 // src/contexts/AuthContext.tsx
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useRef } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { rateLimiter } from "@/lib/rateLimit";
@@ -33,6 +33,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const loadingRef = useRef(true);
+
+  // Keep ref in sync with loading state
+  useEffect(() => {
+    loadingRef.current = loading;
+  }, [loading]);
 
   useEffect(() => {
     let ignore = false;
@@ -48,9 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        // Set a timeout to prevent infinite loading
+        // Set a timeout to prevent infinite loading - use ref to get current value
         timeoutId = setTimeout(() => {
-          if (!ignore && loading) {
+          if (!ignore && loadingRef.current) {
             console.warn("[Auth] Auth initialization timed out");
             setError("Connection timeout - please refresh the page");
             setLoading(false);

@@ -109,7 +109,8 @@ describe('Smoke Tests', () => {
       
       // Test basic functionality
       expect(cn('a', 'b')).toBe('a b')
-      expect(cn('a', false && 'b', 'c')).toBe('a c')
+      const isFalse = false
+      expect(cn('a', isFalse && 'b', 'c')).toBe('a c')
     })
   })
 

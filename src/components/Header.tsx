@@ -352,10 +352,10 @@ export function Header() {
                             key={notification.id}
                             className={cn(
                               "p-4 hover:bg-muted/50 cursor-pointer transition-colors",
-                              !notification.read_at && "bg-primary/5"
+                              !notification.is_read && !notification.read && "bg-primary/5"
                             )}
                             onClick={() => {
-                              if (!notification.read_at) {
+                              if (!notification.is_read && !notification.read) {
                                 markAsRead(notification.id)
                               }
                               if (notification.link) {
@@ -371,10 +371,12 @@ export function Header() {
                                 {notification.description}
                               </p>
                             )}
-                            <p className="text-sm text-muted-foreground mt-2 flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {formatTimeAgo(notification.created_at)}
-                            </p>
+                            {notification.created_at && (
+                              <p className="text-sm text-muted-foreground mt-2 flex items-center gap-1">
+                                <Clock className="h-4 w-4" />
+                                {formatTimeAgo(notification.created_at)}
+                              </p>
+                            )}
                           </div>
                         ))}
                       </div>

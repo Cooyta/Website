@@ -99,6 +99,13 @@ export function LoadingWithTimeout({
     }
   }, [loading, error, timeoutMs, isOnline])
 
+  // Move useCallback BEFORE any early returns to comply with Rules of Hooks
+  const handleRetry = useCallback(() => {
+    setState('loading')
+    setElapsed(0)
+    onRetry?.()
+  }, [onRetry])
+
   // If not loading, render children
   if (!loading && !error) {
     return <>{children}</>
@@ -115,12 +122,6 @@ export function LoadingWithTimeout({
     md: 'h-8 w-8',
     lg: 'h-12 w-12'
   }
-
-  const handleRetry = useCallback(() => {
-    setState('loading')
-    setElapsed(0)
-    onRetry?.()
-  }, [onRetry])
 
   return (
     <div className={cn(
