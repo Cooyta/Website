@@ -3,7 +3,8 @@
 import "./index.css";
 
 import { StrictMode, Suspense } from "react";
-import { setupGlobalErrorHandling, LoadingFallback } from "@/components/ErrorBoundary";
+import { setupGlobalErrorHandling } from "@/lib/errorHandling";
+import { LoadingFallback } from "@/components/ErrorBoundary";
 
 // Initialize global error handling immediately
 setupGlobalErrorHandling();

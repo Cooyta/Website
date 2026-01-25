@@ -266,28 +266,6 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-// Global error handler for uncaught errors
-export function setupGlobalErrorHandling() {
-  // Handle unhandled promise rejections
-  window.addEventListener('unhandledrejection', (event) => {
-    console.error('[Unhandled Rejection]', event.reason)
-    
-    // Prevent the default browser behavior (logging to console twice)
-    event.preventDefault()
-  })
-
-  // Handle global errors
-  window.addEventListener('error', (event) => {
-    console.error('[Global Error]', {
-      message: event.message,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-      error: event.error,
-    })
-  })
-}
-
 // Suspense fallback component with timeout detection
 export const LoadingFallback = () => {
   const [showTimeout, setShowTimeout] = React.useState(false)

@@ -18,16 +18,7 @@ import {
   SELLER_TYPE_OPTIONS,
   SHIPPING_OPTIONS
 } from '@/lib/categories'
-
-export interface FilterState {
-  conditions: string[]
-  priceRange: [number, number]
-  minRating: number | null
-  availability: string[]
-  sellerType: string[]
-  shipping: string[]
-  brands: string[]
-}
+import { type FilterState } from '@/lib/filterUtils'
 
 interface ProductFiltersProps {
   filters: FilterState
@@ -36,17 +27,7 @@ interface ProductFiltersProps {
   className?: string
 }
 
-const initialFilters: FilterState = {
-  conditions: [],
-  priceRange: [0, 1000],
-  minRating: null,
-  availability: [],
-  sellerType: [],
-  shipping: [],
-  brands: []
-}
-
-export function ProductFilters({ 
+export function ProductFilters({
   filters, 
   onFiltersChange, 
   brands = [],
@@ -385,7 +366,4 @@ export function MobileProductFilters(props: ProductFiltersProps) {
     </Sheet>
   )
 }
-
-// Export initial filters for use in pages
-export { initialFilters }
 
