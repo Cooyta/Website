@@ -10,10 +10,12 @@ export const Footer = () => {
             <h4 className="font-semibold text-foreground">Company</h4>
             <ul className="space-y-2 text-muted-foreground">
               <li><Link to="/about" className="hover:text-primary transition-colors">About Us</Link></li>
+              <li><Link to="/how-it-works" className="hover:text-primary transition-colors">How It Works</Link></li>
               <li><Link to="/careers" className="hover:text-primary transition-colors">Careers</Link></li>
               <li><Link to="/press" className="hover:text-primary transition-colors">Press & Media</Link></li>
+              <li><Link to="/advertise" className="hover:text-primary transition-colors">Advertise</Link></li>
               <li><Link to="/investors" className="hover:text-primary transition-colors">Investor Relations</Link></li>
-              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
+              <li><Link to="/industries" className="hover:text-primary transition-colors">Industries</Link></li>
             </ul>
           </div>
 
@@ -49,6 +51,7 @@ export const Footer = () => {
               <li><Link to="/blog" className="hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/communities" className="hover:text-primary transition-colors">Groups</Link></li>
               <li><Link to="/events" className="hover:text-primary transition-colors">Events</Link></li>
+              <li><Link to="/rewards" className="hover:text-primary transition-colors">Rewards</Link></li>
               <li><Link to="/community-guidelines" className="hover:text-primary transition-colors">Guidelines</Link></li>
             </ul>
           </div>
@@ -60,8 +63,10 @@ export const Footer = () => {
               <li><Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
               <li><Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><Link to="/cookies" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
+              <li><Link to="/accessibility" className="hover:text-primary transition-colors">Accessibility</Link></li>
               <li><Link to="/gdpr" className="hover:text-primary transition-colors">GDPR</Link></li>
               <li><Link to="/dmca" className="hover:text-primary transition-colors">DMCA</Link></li>
+              <li><Link to="/copyright" className="hover:text-primary transition-colors">Copyright</Link></li>
               <li><Link to="/security" className="hover:text-primary transition-colors">Security</Link></li>
             </ul>
           </div>
