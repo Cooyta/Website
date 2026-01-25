@@ -112,7 +112,7 @@ export function SellerDashboardOverview() {
             </SelectContent>
           </Select>
           <Button asChild>
-            <Link to="/seller/products/new">
+            <Link to="/seller/product/new">
               <Package className="h-4 w-4 mr-2" />
               Add Product
             </Link>
@@ -292,7 +292,7 @@ export function SellerDashboardOverview() {
               <CardDescription>Best performing items this month</CardDescription>
             </div>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/seller/products">View All</Link>
+              <Link to="/seller/inventory">View All</Link>
             </Button>
           </CardHeader>
           <CardContent>
@@ -401,7 +401,7 @@ export function SellerDashboardOverview() {
           </Link>
         </Button>
         <Button variant="outline" className="h-auto py-4 flex-col" asChild>
-          <Link to="/seller/shipping">
+          <Link to="/seller/settings">
             <Truck className="h-6 w-6 mb-2" />
             <span>Shipping</span>
           </Link>

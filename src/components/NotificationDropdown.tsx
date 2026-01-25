@@ -94,7 +94,7 @@ export function NotificationDropdown() {
               </Button>
             )}
             <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-              <Link to="/settings/notifications">
+              <Link to="/settings">
                 <Settings className="h-4 w-4" />
               </Link>
             </Button>

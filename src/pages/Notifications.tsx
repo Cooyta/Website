@@ -150,7 +150,7 @@ export default function Notifications() {
           </Button>
 
           <Button variant="outline" size="icon" asChild>
-            <Link to="/settings/notifications">
+            <Link to="/settings">
               <Settings className="h-4 w-4" />
             </Link>
           </Button>

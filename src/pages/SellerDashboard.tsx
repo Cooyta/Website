@@ -173,7 +173,7 @@ const SellerDashboard = () => {
           </p>
         </div>
         <Button asChild>
-          <Link to="/seller/products/new">
+          <Link to="/seller/product/new">
             <Plus className="h-4 w-4 mr-2" />
             Add Product
           </Link>
@@ -272,7 +272,7 @@ const SellerDashboard = () => {
                   {products.length === 0 ? 'You haven\'t added unknown products yet.' : 'No products match your filters.'}
                 </p>
                 <Button asChild>
-                  <Link to="/seller/products/new">
+                  <Link to="/seller/product/new">
                     <Plus className="h-4 w-4 mr-2" />
                     Add Your First Product
                   </Link>
@@ -310,7 +310,7 @@ const SellerDashboard = () => {
                         </Link>
                       </Button>
                       <Button variant="outline" size="sm" asChild>
-                        <Link to={`/seller/products/${product.id}/edit`}>
+                        <Link to={`/seller/product/${product.id}/edit`}>
                           <Edit className="h-4 w-4" />
                         </Link>
                       </Button>
