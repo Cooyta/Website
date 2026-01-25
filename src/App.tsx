@@ -36,6 +36,9 @@ const Groups = lazy(() => import("./pages/Groups"));
 const GroupsAndCommunities = lazy(() => import("./pages/GroupsAndCommunities"));
 const Auctions = lazy(() => import("./pages/Auctions"));
 const Events = lazy(() => import("./pages/Events"));
+const Followers = lazy(() => import("./pages/Followers"));
+const Activity = lazy(() => import("./pages/Activity"));
+const SavedPosts = lazy(() => import("./pages/SavedPosts"));
 
 // Shopping pages
 const Cart = lazy(() => import("./pages/Cart"));
@@ -44,6 +47,11 @@ const Checkout = lazy(() => import("./pages/Checkout"));
 const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation"));
 const OrderTrackingAndHistory = lazy(() => import("./pages/OrderTrackingAndHistory"));
 const Discounts = lazy(() => import("./pages/Discounts"));
+const Deals = lazy(() => import("./pages/Deals"));
+const GiftCards = lazy(() => import("./pages/GiftCards"));
+const RecentlyViewed = lazy(() => import("./pages/RecentlyViewed"));
+const Compare = lazy(() => import("./pages/Compare"));
+const MyReviews = lazy(() => import("./pages/MyReviews"));
 
 // Communication pages
 const Messages = lazy(() => import("./pages/Messages"));
@@ -84,6 +92,7 @@ const Contact = lazy(() => import("./pages/Contact"));
 const HelpAndSupportCenter = lazy(() => import("./pages/HelpAndSupportCenter"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const Accessibility = lazy(() => import("./pages/Accessibility"));
 const ShippingInformation = lazy(() => import("./pages/ShippingInformation"));
 const ReturnAndRefundPolicy = lazy(() => import("./pages/ReturnAndRefundPolicy"));
 const Careers = lazy(() => import("./pages/Careers"));
@@ -110,6 +119,10 @@ const Copyright = lazy(() => import("./pages/Copyright"));
 
 // Admin Category Management
 const AdminCategories = lazy(() => import("./pages/admin/Categories"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
+const AdminLogs = lazy(() => import("./pages/admin/Logs"));
+const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
+const AdminShipping = lazy(() => import("./pages/admin/Shipping"));
 
 // Dispute resolution
 const DisputeResolution = lazy(() => import("./pages/DisputeResolution"));
@@ -125,6 +138,11 @@ const CreateProduct = lazy(() => import("./pages/CreateProduct"));
 const NewProduct = lazy(() => import("./pages/seller/NewProduct"));
 const EditProduct = lazy(() => import("./pages/seller/EditProduct"));
 const AdvancedSellerAnalytics = lazy(() => import("./pages/seller/AdvancedSellerAnalytics"));
+const SellerInventory = lazy(() => import("./pages/seller/Inventory"));
+const SellerPayouts = lazy(() => import("./pages/seller/Payouts"));
+const SellerReviews = lazy(() => import("./pages/seller/Reviews"));
+const SellerSettings = lazy(() => import("./pages/seller/Settings"));
+const SellerPromotions = lazy(() => import("./pages/seller/Promotions"));
 
 // Error pages
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -351,6 +369,56 @@ export const router = createBrowserRouter([
       </Layout>
     ),
   },
+  {
+    path: "/seller/inventory",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SellerInventory />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/payouts",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SellerPayouts />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/reviews",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SellerReviews />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/settings",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SellerSettings />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/seller/promotions",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SellerPromotions />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
 
   // Social pages
   {
@@ -420,6 +488,46 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/followers",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <Followers />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/following",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <Followers />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/activity",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <Activity />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/saved",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <SavedPosts />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
     path: "/checkout",
     element: (
       <Layout>
@@ -454,6 +562,50 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <Discounts />
+      </Layout>
+    ),
+  },
+  {
+    path: "/deals",
+    element: (
+      <Layout>
+        <Deals />
+      </Layout>
+    ),
+  },
+  {
+    path: "/gift-cards",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <GiftCards />
+        </ProtectedRoute>
+      </Layout>
+    ),
+  },
+  {
+    path: "/recently-viewed",
+    element: (
+      <Layout>
+        <RecentlyViewed />
+      </Layout>
+    ),
+  },
+  {
+    path: "/compare",
+    element: (
+      <Layout>
+        <Compare />
+      </Layout>
+    ),
+  },
+  {
+    path: "/my-reviews",
+    element: (
+      <Layout>
+        <ProtectedRoute>
+          <MyReviews />
+        </ProtectedRoute>
       </Layout>
     ),
   },
@@ -587,6 +739,38 @@ export const router = createBrowserRouter([
       </Layout>
     ),
   },
+  {
+    path: "/admin/settings",
+    element: (
+      <Layout>
+        <AdminSettings />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/logs",
+    element: (
+      <Layout>
+        <AdminLogs />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/coupons",
+    element: (
+      <Layout>
+        <AdminCoupons />
+      </Layout>
+    ),
+  },
+  {
+    path: "/admin/shipping",
+    element: (
+      <Layout>
+        <AdminShipping />
+      </Layout>
+    ),
+  },
 
   // Auth pages
   {
@@ -676,6 +860,14 @@ export const router = createBrowserRouter([
     element: (
       <Layout>
         <TermsOfService />
+      </Layout>
+    ),
+  },
+  {
+    path: "/accessibility",
+    element: (
+      <Layout>
+        <Accessibility />
       </Layout>
     ),
   },
