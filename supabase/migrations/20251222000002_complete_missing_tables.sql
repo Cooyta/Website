@@ -3,29 +3,26 @@
 -- Description: Comprehensive migration adding all missing tables with RLS policies and indexes
 
 -- ============================================================================
--- 1. PRODUCT_VARIANTS TABLE
+-- 1. PRODUCT_VARIANTS TABLE - ADD MISSING COLUMN
 -- ============================================================================
-CREATE TABLE IF NOT EXISTS public.product_variants (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
-  sku VARCHAR(100) UNIQUE NOT NULL,
-  name VARCHAR(255) NOT NULL,
-  description TEXT,
-  price DECIMAL(12, 2) NOT NULL,
-  stock_quantity INTEGER NOT NULL DEFAULT 0,
-  attributes JSONB DEFAULT '{}'::JSONB,
-  image_url TEXT,
-  is_active BOOLEAN DEFAULT true,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_name = 'product_variants' AND column_name = 'is_active') THEN
+    ALTER TABLE public.product_variants ADD COLUMN is_active BOOLEAN DEFAULT true;
+  END IF;
+END $$;
 
-CREATE INDEX idx_product_variants_product_id ON public.product_variants(product_id);
-CREATE INDEX idx_product_variants_sku ON public.product_variants(sku);
-CREATE INDEX idx_product_variants_active ON public.product_variants(is_active) WHERE is_active = true;
+-- Create indexes if they don't exist
+CREATE INDEX IF NOT EXISTS idx_product_variants_product_id ON public.product_variants(product_id);
+CREATE INDEX IF NOT EXISTS idx_product_variants_sku ON public.product_variants(sku);
+CREATE INDEX IF NOT EXISTS idx_product_variants_active ON public.product_variants(is_active) WHERE is_active = true;
 
+-- Enable RLS if not already enabled
 ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
 
+-- Drop existing policy if it exists and recreate
+DROP POLICY IF EXISTS "Anyone can view active product variants" ON public.product_variants;
 CREATE POLICY "Anyone can view active product variants"
   ON public.product_variants FOR SELECT
   USING (is_active = true);
