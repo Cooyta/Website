@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useSellerPromotions, useCreatePromotion, useUpdatePromotion, useDeletePromotion, SellerPromotion } from '@/hooks/useSellerDashboard'
 import { SEO } from '@/components/SEO'
 import { toast } from 'sonner'
+import { supabase } from '@/integrations/supabase/client'
 import { 
   Tag, 
   Plus,
@@ -25,19 +26,75 @@ import {
   Edit,
   ToggleLeft,
   Ticket,
-  Clock
+  Clock,
+  Star,
+  Eye,
+  MousePointerClick,
+  Sparkles,
+  ArrowUpRight
 } from 'lucide-react'
+
+interface FeaturedListing {
+  id: string
+  product_id: string | null
+  auction_id: string | null
+  service_id: string | null
+  placement_type: string
+  start_date: string
+  end_date: string
+  impressions: number
+  clicks: number
+  status: string
+  amount_paid: number
+  products?: { title: string; image: string } | null
+  auctions?: { title: string; images: string[] } | null
+  services?: { title: string } | null
+}
 
 const Promotions = () => {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editPromotion, setEditPromotion] = useState<SellerPromotion | null>(null)
+  const [featuredListings, setFeaturedListings] = useState<FeaturedListing[]>([])
+  const [featuredLoading, setFeaturedLoading] = useState(true)
   
   const { data: promotions, isLoading: promotionsLoading, refetch } = useSellerPromotions()
   const createPromotion = useCreatePromotion()
   const updatePromotion = useUpdatePromotion()
   const deletePromotion = useDeletePromotion()
+
+  // Fetch featured listings
+  useEffect(() => {
+    const fetchFeaturedListings = async () => {
+      if (!user?.id) {
+        setFeaturedLoading(false)
+        return
+      }
+      
+      try {
+        const { data, error } = await supabase
+          .from('featured_listings')
+          .select(`
+            *,
+            products:product_id (title, image),
+            auctions:auction_id (title, images),
+            services:service_id (title)
+          `)
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+        
+        if (error) throw error
+        setFeaturedListings(data || [])
+      } catch (error) {
+        console.error('Error fetching featured listings:', error)
+      } finally {
+        setFeaturedLoading(false)
+      }
+    }
+
+    fetchFeaturedListings()
+  }, [user?.id])
 
   // Form state
   const [formData, setFormData] = useState({
@@ -363,6 +420,97 @@ const Promotions = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Featured Listings */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Star className="h-5 w-5 text-yellow-500" />
+                Featured Listings
+              </CardTitle>
+              <CardDescription>Boost your products, auctions, or services visibility</CardDescription>
+            </div>
+            <Button variant="outline" onClick={() => navigate('/advertise')}>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Feature
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {featuredLoading ? (
+            <div className="space-y-4">
+              {[1, 2].map(i => (
+                <Skeleton key={i} className="h-20 w-full" />
+              ))}
+            </div>
+          ) : featuredListings.length === 0 ? (
+            <div className="text-center py-12">
+              <Sparkles className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <p className="text-muted-foreground mb-2">No featured listings yet</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                Boost your products to appear at the top of search results and category pages
+              </p>
+              <Button variant="outline" onClick={() => navigate('/advertise')}>
+                Learn About Featured Listings
+                <ArrowUpRight className="h-4 w-4 ml-2" />
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {featuredListings.map(listing => {
+                const itemName = listing.products?.title || listing.auctions?.title || listing.services?.title || 'Unknown Item'
+                const isActive = listing.status === 'active' && new Date(listing.end_date) > new Date()
+                const statusColor = isActive 
+                  ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
+                  : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300'
+                
+                return (
+                  <div key={listing.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-yellow-500/10 flex items-center justify-center">
+                        <Star className="h-6 w-6 text-yellow-500" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{itemName}</p>
+                          <Badge className={statusColor}>
+                            {isActive ? 'Active' : listing.status}
+                          </Badge>
+                          <Badge variant="outline">{listing.placement_type}</Badge>
+                        </div>
+                        <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Eye className="h-3 w-3" />
+                            {listing.impressions.toLocaleString()} impressions
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MousePointerClick className="h-3 w-3" />
+                            {listing.clicks.toLocaleString()} clicks
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            Ends {new Date(listing.end_date).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-green-600">${listing.amount_paid.toFixed(2)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {listing.clicks > 0 
+                          ? `$${(listing.amount_paid / listing.clicks).toFixed(2)}/click`
+                          : 'No clicks yet'}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Create/Edit Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
