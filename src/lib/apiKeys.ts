@@ -13,33 +13,56 @@ export interface APIKey {
 }
 
 export class APIKeyManager {
-  // Generate a secure API key
   static generateKey(): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let key = 'bor_';
-    for (let i = 0; i < 32; i++) {
-      key += chars.charAt(Math.floor(Math.random() * chars.length));
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+    const bytes = new Uint8Array(32)
+
+    if (!globalThis.crypto?.getRandomValues) {
+      throw new Error('Secure random generation is not available in this environment')
     }
-    return key;
+
+    globalThis.crypto.getRandomValues(bytes)
+
+    let key = 'bor_'
+    for (const byte of bytes) {
+      key += chars[byte % chars.length]
+    }
+
+    return key
   }
 
-  // Validate API key format
   static validateKeyFormat(key: string): boolean {
-    return /^bor_[A-Za-z0-9]{32}$/.test(key);
+    return /^bor_[A-Za-z0-9]{32}$/.test(key)
   }
 
-  // Hash API key for storage (simple hash for demo - use proper hashing in production)
-  static hashKey(key: string): string {
-    let hash = 0;
-    for (let i = 0; i < key.length; i++) {
-      const char = key.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
+  private static async sha256(value: string): Promise<string> {
+    if (!globalThis.crypto?.subtle) {
+      throw new Error('Secure hashing is not available in this environment')
     }
-    return hash.toString(36);
+
+    const data = new TextEncoder().encode(value)
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', data)
+
+    return Array.from(new Uint8Array(digest))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('')
   }
 
-  // Verify API key permissions
+  private static legacyHashKey(key: string): string {
+    let hash = 0
+    for (let i = 0; i < key.length; i++) {
+      const char = key.charCodeAt(i)
+      hash = ((hash << 5) - hash) + char
+      hash &= hash
+    }
+
+    return hash.toString(36)
+  }
+
+  static async hashKey(key: string): Promise<string> {
+    return this.sha256(key)
+  }
+
   static async verifyKey(key: string, requiredPermission?: string): Promise<{
     valid: boolean;
     userId?: string;
@@ -50,42 +73,41 @@ export class APIKeyManager {
     }
 
     try {
-      const hashedKey = this.hashKey(key);
+      const hashedKey = await this.hashKey(key)
+      const legacyHash = this.legacyHashKey(key)
 
       const { data, error } = await supabase
         .from('api_keys')
-        .select('user_id, permissions, expires_at')
-        .eq('key_hash', hashedKey)
-        .single();
+        .select('user_id, permissions, expires_at, key_hash')
+        .in('key_hash', [hashedKey, legacyHash])
+        .limit(1)
+        .maybeSingle()
 
       if (error || !data) {
-        return { valid: false };
+        return { valid: false }
       }
 
-      // Check expiration
       if (data.expires_at && new Date(data.expires_at) < new Date()) {
-        return { valid: false };
+        return { valid: false }
       }
 
-      // Check permissions
       if (requiredPermission && !data.permissions.includes(requiredPermission)) {
-        return { valid: false };
+        return { valid: false }
       }
 
-      // Update last used timestamp
       await supabase
         .from('api_keys')
         .update({ last_used: new Date().toISOString() })
-        .eq('key_hash', hashedKey);
+        .eq('key_hash', data.key_hash)
 
       return {
         valid: true,
         userId: data.user_id,
         permissions: data.permissions,
-      };
+      }
     } catch (error) {
-      console.error('API key verification error:', error);
-      return { valid: false };
+      console.error('API key verification error:', error)
+      return { valid: false }
     }
   }
 }

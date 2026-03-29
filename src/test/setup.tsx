@@ -1,4 +1,3 @@
-import React from 'react'
 import { expect, afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import * as matchers from '@testing-library/jest-dom/matchers'
@@ -88,15 +87,3 @@ vi.mock('@supabase/supabase-js', () => ({
     rpc: vi.fn(() => Promise.resolve({ data: [], error: null })),
   })),
 }))
-
-// Mock react-router-dom
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
-  return {
-    ...actual,
-    useLocation: () => ({ pathname: '/' }),
-    useNavigate: () => vi.fn(),
-    Link: ({ children, to, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) =>
-      React.createElement('a', { href: to, ...props }, children),
-  }
-})

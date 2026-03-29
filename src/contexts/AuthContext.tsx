@@ -12,7 +12,7 @@ interface AuthContextType {
   error: string | null;
   isConfigured: boolean;
   signIn: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
-  signUp: (opts: { email: string; password: string }) => Promise<{ error: unknown } | null>;
+  signUp: (opts: { email: string; password: string; username?: string; displayName?: string }) => Promise<{ error: unknown } | null>;
   signInWithGoogle: () => Promise<{ error: unknown } | null>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<{ error: unknown } | null>;
@@ -189,8 +189,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signUp = async ({ email, password }: { email: string; password: string }) => {
-    const { error } = await supabase.auth.signUp({ email, password });
+  const signUp = async ({
+    email,
+    password,
+    username,
+    displayName,
+  }: {
+    email: string;
+    password: string;
+    username?: string;
+    displayName?: string;
+  }) => {
+    const redirectTo = typeof window !== 'undefined'
+      ? `${window.location.origin}/auth/callback`
+      : undefined;
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectTo,
+        data: {
+          username,
+          display_name: displayName,
+        },
+      },
+    });
     return error ? { error } : null;
   };
 
@@ -207,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: 'https://cooyta.vercel.app/auth/v1/callback'
+        redirectTo: `${window.location.origin}/auth/callback`
       }
     });
     return error ? { error } : null;

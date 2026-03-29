@@ -1,60 +1,51 @@
-// src/integrations/supabase/client.ts
+import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/supabase/types'
 
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/supabase/types";
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-// Vite environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const missingConfigParts = [
+  !supabaseUrl ? 'VITE_SUPABASE_URL' : null,
+  !supabaseAnonKey ? 'VITE_SUPABASE_ANON_KEY' : null,
+].filter(Boolean) as string[]
 
-// Validate environment variables
-const isMissingConfig = !supabaseUrl || !supabaseAnonKey;
+const missingConfigMessage = missingConfigParts.length > 0
+  ? `Supabase configuration missing: ${missingConfigParts.join(', ')}`
+  : null
 
-if (isMissingConfig) {
-  console.error("❌ Supabase configuration missing. Check your environment variables:");
-  if (!supabaseUrl) console.error("  - VITE_SUPABASE_URL is not set");
-  if (!supabaseAnonKey) console.error("  - VITE_SUPABASE_ANON_KEY is not set");
+if (missingConfigMessage) {
+  console.error(`❌ ${missingConfigMessage}`)
 }
 
-// Create client with fallback to prevent crashes
-// In production, the app should gracefully handle missing config
-let supabaseClient: SupabaseClient<Database>;
+export const isSupabaseConfigured = !missingConfigMessage
 
-try {
-  supabaseClient = createClient<Database>(
-    supabaseUrl || 'https://placeholder.supabase.co',
-    supabaseAnonKey || 'placeholder-key',
-    {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true,
+const createConfiguredClient = () => createClient<Database>(
+  supabaseUrl as string,
+  supabaseAnonKey as string,
+  {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+    global: {
+      headers: {
+        'x-client-info': 'bor-marketplace',
       },
-      global: {
-        headers: {
-          'x-client-info': 'bor-marketplace',
-        },
-      },
-      // Add connection timeout
-      db: {
-        schema: 'public',
-      },
-    }
-  );
-} catch (error) {
-  console.error("❌ Failed to create Supabase client:", error);
-  // Create a minimal client that will fail gracefully
-  supabaseClient = createClient<Database>(
-    'https://placeholder.supabase.co',
-    'placeholder-key'
-  );
-}
+    },
+    db: {
+      schema: 'public',
+    },
+  }
+)
 
-// Export the client
-export const supabase = supabaseClient;
-
-// Export a helper to check if Supabase is properly configured
-export const isSupabaseConfigured = !isMissingConfig;
+export const supabase: SupabaseClient<Database> = isSupabaseConfigured
+  ? createConfiguredClient()
+  : new Proxy({} as SupabaseClient<Database>, {
+      get() {
+        throw new Error(missingConfigMessage as string)
+      },
+    })
 
 // Connection health check
 export async function checkSupabaseConnection(): Promise<{
@@ -62,8 +53,8 @@ export async function checkSupabaseConnection(): Promise<{
   latency?: number;
   error?: string;
 }> {
-  if (isMissingConfig) {
-    return { connected: false, error: 'Supabase configuration missing' };
+  if (!isSupabaseConfigured) {
+    return { connected: false, error: missingConfigMessage ?? 'Supabase configuration missing' };
   }
   
   const start = Date.now();

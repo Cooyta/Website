@@ -47,7 +47,7 @@ const signUpSchema = z.object({
 });
 
 const signInSchema = z.object({
-  identifier: z.string().min(1, 'Email or username is required'),
+  email: z.string().email('Enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -131,15 +131,11 @@ export default function Auth() {
     setLoginErrors({});
 
     try {
-      signInSchema.parse({ identifier: loginIdentifier, password: loginPassword });
+      signInSchema.parse({ email: loginIdentifier, password: loginPassword });
       setIsLoading(true);
 
-      let emailToUse = loginIdentifier;
-      if (!loginIdentifier.includes('@')) {
-        emailToUse = loginIdentifier + '@test.com';
-      }
-
-      const result = await signIn({ email: emailToUse, password: loginPassword });
+      const normalizedEmail = loginIdentifier.trim().toLowerCase();
+      const result = await signIn({ email: normalizedEmail, password: loginPassword });
       if (result?.error) {
         toast.error((result.error as Error).message);
         setIsLoading(false);
@@ -192,12 +188,16 @@ export default function Auth() {
       setIsLoading(true);
 
       // Use AuthContext signUp (email/password)
-      const result = await signUp({ email: signupEmail, password: signupPassword });
+      const result = await signUp({
+        email: signupEmail.trim().toLowerCase(),
+        password: signupPassword,
+        username: username.trim(),
+        displayName: displayName.trim(),
+      });
       if (result?.error) {
         throw new Error((result.error as Error).message);
       }
 
-      // OPTIONAL: later you can add RPC / insert into `user_profiles` with username, displayName, referralCode
       toast.success('Account created! Check your email to confirm.');
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -388,17 +388,18 @@ export default function Auth() {
 
               <form onSubmit={handleSignIn} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="signin-identifier">Email or Username</Label>
+                  <Label htmlFor="signin-identifier">Email</Label>
                   <Input
                     id="signin-identifier"
-                    type="text"
+                    type="email"
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
-                    placeholder="you@example.com or johndoe"
+                    placeholder="you@example.com"
                     disabled={isLoading}
+                    autoComplete="email"
                   />
-                  {loginErrors.identifier && (
-                    <p className="text-sm text-destructive">{loginErrors.identifier}</p>
+                  {loginErrors.email && (
+                    <p className="text-sm text-destructive">{loginErrors.email}</p>
                   )}
                 </div>
 

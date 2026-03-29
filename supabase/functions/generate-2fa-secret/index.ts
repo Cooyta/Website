@@ -1,10 +1,46 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.79.0';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+function getAllowedOrigins(): string[] {
+  const configuredOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const defaultOrigins = [
+    Deno.env.get('APP_URL'),
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://localhost:8080',
+    'http://localhost:8081',
+  ].filter((origin): origin is string => Boolean(origin));
+
+  return [...new Set([...configuredOrigins, ...defaultOrigins])];
+}
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin');
+  const allowedOrigins = getAllowedOrigins();
+  const allowOrigin = origin && allowedOrigins.includes(origin)
+    ? origin
+    : (allowedOrigins[0] ?? 'http://localhost:8081');
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+
+function requireEnv(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) {
+    throw new Error(`${name} is not configured`);
+  }
+
+  return value;
+}
 
 // Generate a random base32 secret
 function generateSecret(): string {
@@ -34,17 +70,19 @@ function generateBackupCodes(): string[] {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      requireEnv('SUPABASE_URL'),
+      requireEnv('SUPABASE_ANON_KEY'),
       {
         global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
+          headers: { Authorization: req.headers.get('Authorization') ?? '' },
         },
       }
     );
@@ -52,14 +90,14 @@ serve(async (req) => {
     const {
       data: { user },
       error: userError,
-    } = await supabase.auth.getUser();
+    } = await supabaseClient.auth.getUser();
 
     if (userError || !user) {
       throw new Error('Unauthorized');
     }
 
     // Check if 2FA is already set up
-    const { data: existing } = await supabase
+    const { data: existing } = await supabaseClient
       .from('user_2fa')
       .select('*')
       .eq('user_id', user.id)
@@ -80,12 +118,12 @@ serve(async (req) => {
 
     // Store the secret (not enabled yet)
     if (existing) {
-      await supabase
+      await supabaseClient
         .from('user_2fa')
         .update({ secret, backup_codes: backupCodes, enabled: false })
         .eq('user_id', user.id);
     } else {
-      await supabase
+      await supabaseClient
         .from('user_2fa')
         .insert({ user_id: user.id, secret, backup_codes: backupCodes, enabled: false });
     }

@@ -3,11 +3,83 @@ import cors from 'cors';
 import pool from './db.js'; // your PostgreSQL connection
 
 const app = express();
-const PORT = 5000;
+const PORT = Number(process.env.PORT || 5000);
 
 // Middleware
 app.use(cors()); // allows frontend to talk to backend
 app.use(express.json()); // allows sending JSON
+
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+
+const parsePositiveInt = (value, fallback, max = 100) => {
+  const parsed = Number.parseInt(value, 10);
+
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return fallback;
+  }
+
+  return Math.min(parsed, max);
+};
+
+const requireAuth = async (req, res, next) => {
+  try {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      return res.status(500).json({ error: 'Backend auth is not configured' });
+    }
+
+    const authorization = req.headers.authorization;
+    if (!authorization?.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Authorization header is required' });
+    }
+
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: authorization,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(401).json({ error: 'Invalid or expired session' });
+    }
+
+    req.authUser = await response.json();
+    next();
+  } catch (error) {
+    console.error('[Auth] Verification error:', error);
+    res.status(500).json({ error: 'Failed to verify session' });
+  }
+};
+
+const ensureNotificationAccess = async (req, res, next) => {
+  const { userId } = req.params;
+  const authUserId = req.authUser?.id;
+
+  if (!authUserId) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  if (authUserId === userId) {
+    return next();
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT role FROM profiles WHERE id = $1 LIMIT 1',
+      [authUserId]
+    );
+
+    if (rows[0]?.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+
+    next();
+  } catch (error) {
+    console.error('[Auth] Failed to authorize notification access:', error);
+    res.status(500).json({ error: 'Authorization check failed' });
+  }
+};
 
 // Health check route
 app.get('/api/health', async (req, res) => {
@@ -42,7 +114,9 @@ app.get('/api/time', async (req, res) => {
 // Products endpoints
 app.get('/api/products', async (req, res) => {
   try {
-    const { limit = 20, offset = 0, category, status = 'active' } = req.query;
+    const { category, status = 'active' } = req.query;
+    const limit = parsePositiveInt(req.query.limit, 20);
+    const offset = parsePositiveInt(req.query.offset, 0, 10000);
     
     let query = `
       SELECT p.*, pr.username as seller_username, pr.display_name as seller_name
@@ -58,7 +132,7 @@ app.get('/api/products', async (req, res) => {
     }
     
     query += ` ORDER BY p.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
-    params.push(parseInt(limit), parseInt(offset));
+    params.push(limit, offset);
     
     const result = await pool.query(query, params);
     res.json({ products: result.rows, count: result.rows.length });
@@ -93,7 +167,22 @@ app.get('/api/products/:id', async (req, res) => {
 app.get('/api/profiles/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await pool.query('SELECT * FROM profiles WHERE id = $1', [id]);
+    const result = await pool.query(`
+      SELECT
+        id,
+        username,
+        display_name,
+        avatar_url,
+        bio,
+        location,
+        website,
+        seller_verified,
+        seller_rating,
+        is_seller,
+        created_at
+      FROM profiles
+      WHERE id = $1
+    `, [id]);
     
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -116,7 +205,7 @@ app.get('/api/categories', async (req, res) => {
     
     if (level) {
       query += ` AND level = $${params.length + 1}`;
-      params.push(parseInt(level));
+      params.push(parsePositiveInt(level, 0, 10));
     }
     
     if (parent_id) {
@@ -137,7 +226,9 @@ app.get('/api/categories', async (req, res) => {
 // Posts/Feed endpoints
 app.get('/api/posts', async (req, res) => {
   try {
-    const { limit = 20, offset = 0, user_id } = req.query;
+    const { user_id } = req.query;
+    const limit = parsePositiveInt(req.query.limit, 20);
+    const offset = parsePositiveInt(req.query.offset, 0, 10000);
     
     let query = `
       SELECT p.*, pr.username, pr.display_name, pr.avatar_url
@@ -153,7 +244,7 @@ app.get('/api/posts', async (req, res) => {
     }
     
     query += ` ORDER BY p.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
-    params.push(parseInt(limit), parseInt(offset));
+    params.push(limit, offset);
     
     const result = await pool.query(query, params);
     res.json({ posts: result.rows, count: result.rows.length });
@@ -164,17 +255,18 @@ app.get('/api/posts', async (req, res) => {
 });
 
 // Notifications endpoints
-app.get('/api/notifications/:userId', async (req, res) => {
+app.get('/api/notifications/:userId', requireAuth, ensureNotificationAccess, async (req, res) => {
   try {
     const { userId } = req.params;
-    const { limit = 20, offset = 0 } = req.query;
+    const limit = parsePositiveInt(req.query.limit, 20);
+    const offset = parsePositiveInt(req.query.offset, 0, 10000);
     
     const result = await pool.query(`
       SELECT * FROM notifications 
       WHERE user_id = $1 
       ORDER BY created_at DESC 
       LIMIT $2 OFFSET $3
-    `, [userId, parseInt(limit), parseInt(offset)]);
+    `, [userId, limit, offset]);
     
     res.json({ notifications: result.rows });
   } catch (err) {
@@ -208,7 +300,8 @@ app.get('/api/stats/platform', async (req, res) => {
 // Search endpoint
 app.get('/api/search', async (req, res) => {
   try {
-    const { q, type = 'products', limit = 20 } = req.query;
+    const { q, type = 'products' } = req.query;
+    const limit = parsePositiveInt(req.query.limit, 20);
     
     if (!q || q.trim().length < 2) {
       return res.status(400).json({ error: 'Search query must be at least 2 characters' });
@@ -223,7 +316,7 @@ app.get('/api/search', async (req, res) => {
         WHERE status = 'active' 
         AND (title ILIKE $1 OR description ILIKE $1)
         LIMIT $2
-      `, [`%${q}%`, parseInt(limit)]);
+      `, [`%${q}%`, limit]);
       
       results = [...results, ...productResults.rows];
     }
@@ -234,7 +327,7 @@ app.get('/api/search', async (req, res) => {
         FROM profiles 
         WHERE username ILIKE $1 OR display_name ILIKE $1
         LIMIT $2
-      `, [`%${q}%`, parseInt(limit)]);
+      `, [`%${q}%`, limit]);
       
       results = [...results, ...profileResults.rows];
     }
@@ -267,7 +360,7 @@ app.listen(PORT, () => {
   console.log('  GET /api/profiles/:id - Get profile');
   console.log('  GET /api/categories - List categories');
   console.log('  GET /api/posts - List posts');
-  console.log('  GET /api/notifications/:userId - Get notifications');
+  console.log('  GET /api/notifications/:userId - Get notifications (auth required)');
   console.log('  GET /api/stats/platform - Platform statistics');
   console.log('  GET /api/search - Search');
 });
