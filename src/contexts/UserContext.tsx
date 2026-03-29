@@ -38,9 +38,9 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const MAX_PROFILE_RETRIES = 3;
+const MAX_PROFILE_RETRIES = 2;
 const RETRY_DELAY_MS = 1000;
-const MAX_PROFILE_WAIT_MS = 15000; // Ultimate timeout - never wait longer than 15s
+const MAX_PROFILE_WAIT_MS = 10000; // Reduced to 10s for better UX
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
@@ -48,12 +48,20 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
-  const [retryCount, setRetryCount] = useState(0);
   const loadStartTimeRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const loadProfile = useCallback(async (retry = 0): Promise<void> => {
-    if (!user) {
-      console.log('[UserContext] No user, clearing profile');
+    if (!user || !mountedRef.current) {
+      console.log('[UserContext] No user or unmounted, clearing profile');
       setProfile(null);
       setLoading(false);
       loadStartTimeRef.current = null;
@@ -96,46 +104,54 @@ export function UserProvider({ children }: { children: ReactNode }) {
         .eq("id", user.id)
         .single();
 
+      if (!mountedRef.current) return;
+
       if (fetchError) {
         // Profile might not exist yet (race condition after signup)
-        if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES + 2) {
+        if (fetchError.code === 'PGRST116' && retry < MAX_PROFILE_RETRIES) {
           const delay = RETRY_DELAY_MS * Math.pow(2, retry); // exponential backoff
-          console.log(`[UserContext] Profile not found for ${user.id}, retry ${retry + 1}/${MAX_PROFILE_RETRIES + 2} (waiting ${delay}ms)`);
-          // Try to ensure profile exists via RPC
-          try {
-            console.log('[UserContext] Calling ensure_profile_exists RPC');
-            const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
-            if (ensureError) {
-              console.warn('[UserContext] ensure_profile_exists failed:', ensureError.message);
-            } else if (ensureResult?.success && ensureResult?.profile) {
-              console.log('[UserContext] Profile created/found via RPC');
-              setProfile(ensureResult.profile as UserProfile);
-              setLoading(false);
-              setRetryCount(0);
-              loadStartTimeRef.current = null;
-              return;
+          console.log(`[UserContext] Profile not found for ${user.id}, retry ${retry + 1}/${MAX_PROFILE_RETRIES} (waiting ${delay}ms)`);
+          
+          // Try to ensure profile exists via RPC on first retry
+          if (retry === 0) {
+            try {
+              console.log('[UserContext] Calling ensure_profile_exists RPC');
+              const { data: ensureResult, error: ensureError } = await supabase.rpc('ensure_profile_exists');
+              if (ensureError) {
+                console.warn('[UserContext] ensure_profile_exists failed:', ensureError.message);
+              } else if (ensureResult && typeof ensureResult === 'object' && 'success' in ensureResult && ensureResult.success && 'profile' in ensureResult && ensureResult.profile && mountedRef.current) {
+                console.log('[UserContext] Profile created/found via RPC');
+                setProfile(ensureResult.profile as unknown as UserProfile);
+                setLoading(false);
+                loadStartTimeRef.current = null;
+                return;
+              }
+            } catch (rpcErr) {
+              console.warn('[UserContext] RPC call failed:', rpcErr);
             }
-          } catch (rpcErr) {
-            console.warn('[UserContext] RPC call failed:', rpcErr);
           }
+          
           // Wait and retry
-          setRetryCount(retry + 1);
           await new Promise(resolve => setTimeout(resolve, delay));
-          return loadProfile(retry + 1);
+          if (mountedRef.current) {
+            return loadProfile(retry + 1);
+          }
         }
         console.error("[UserContext] Profile fetch error:", fetchError.message);
         setError('Profile not found. Please retry or contact support.');
-      } else {
+      } else if (mountedRef.current) {
         console.log('[UserContext] Profile loaded successfully:', data.username, 'onboarding_complete:', data.onboarding_complete);
         setProfile(data as UserProfile);
-        setRetryCount(0);
         loadStartTimeRef.current = null;
       }
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error("[UserContext] Unexpected error:", err);
       setError(err instanceof Error ? err.message : "Failed to load profile");
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, [user]);
 

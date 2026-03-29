@@ -16,7 +16,7 @@ export const ProtectedRoute = ({
   skipOnboardingCheck = false 
 }: ProtectedRouteProps) => {
   const { user, loading: authLoading, error: authError } = useAuth();
-  const { profile, loading: profileLoading, error: profileError } = useUser();
+  const { profile, loading: profileLoading, error: profileError, needsOnboarding } = useUser();
   const location = useLocation();
 
   // Combine loading states
@@ -29,9 +29,22 @@ export const ProtectedRoute = ({
       <LoadingWithTimeout
         loading={isLoading}
         error={combinedError}
-        timeoutMs={15000}
+        timeoutMs={10000}
         onRetry={() => window.location.reload()}
         loadingMessage="Verifying access..."
+        size="lg"
+      />
+    );
+  }
+
+  // Handle errors
+  if (combinedError) {
+    return (
+      <LoadingWithTimeout
+        loading={false}
+        error={combinedError}
+        onRetry={() => window.location.reload()}
+        loadingMessage="Error loading profile"
         size="lg"
       />
     );
@@ -42,27 +55,13 @@ export const ProtectedRoute = ({
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  // If profile is missing or errored, force onboarding (unless on onboarding page)
-  if (requireOnboarding && !skipOnboardingCheck && (!profile || profileError)) {
+  // Check onboarding status (unless skipped)
+  if (requireOnboarding && !skipOnboardingCheck && needsOnboarding) {
     if (!location.pathname.startsWith('/onboarding')) {
       return <Navigate to="/onboarding" replace />;
     }
   }
 
-  // Check onboarding status (unless skipped)
-  if (requireOnboarding && !skipOnboardingCheck && profile) {
-    const needsOnboarding = !profile.onboarding_complete || 
-      !profile.username || 
-      profile.username.startsWith('user_') ||
-      !profile.display_name;
-    if (needsOnboarding) {
-      if (!location.pathname.startsWith('/onboarding')) {
-        return <Navigate to="/onboarding" replace />;
-      }
-    }
-  }
-
   // User is authenticated - render children
-  // Onboarding redirect is already handled above
   return <>{children}</>;
 };
