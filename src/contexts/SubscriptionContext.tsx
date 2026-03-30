@@ -140,24 +140,12 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
       if (!user.data.user?.id) {
         return { error: 'User not authenticated' };
       }
+      void planId;
+      void paymentMethodId;
 
-      // This would integrate with Stripe in production
-      // For now, we'll create a mock subscription
-      const { error } = await supabase
-        .from('user_subscriptions')
-        .insert({
-          user_id: user.data.user.id,
-          plan_id: planId,
-          status: 'active',
-          current_period_start: new Date().toISOString(),
-          current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
-        });
-
-      if (error) throw error;
-
-      // Reload subscription
-      await loadCurrentSubscription();
-      return { error: null };
+      return {
+        error: 'Subscription checkout is not configured yet. Connect the billing flow before enabling plan changes.',
+      };
     } catch (err) {
       console.error('Error subscribing to plan:', err);
       return { error: err instanceof Error ? err.message : 'Unknown error' };
@@ -171,20 +159,9 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return { error: 'User not authenticated' };
       }
 
-      const { error } = await supabase
-        .from('user_subscriptions')
-        .update({
-          cancel_at_period_end: true,
-          updated_at: new Date().toISOString()
-        })
-        .eq('user_id', user.data.user.id)
-        .eq('status', 'active');
-
-      if (error) throw error;
-
-      // Reload subscription
-      await loadCurrentSubscription();
-      return { error: null };
+      return {
+        error: 'Subscription updates must be handled by the billing provider. Self-serve cancellation is disabled until that integration is complete.',
+      };
     } catch (err) {
       console.error('Error canceling subscription:', err);
       return { error: err instanceof Error ? err.message : 'Unknown error' };

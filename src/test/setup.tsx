@@ -1,7 +1,6 @@
 import { expect, afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import * as matchers from '@testing-library/jest-dom/matchers'
-import MockIcon from './MockIcon'
 
 // extends Vitest's expect method with methods from react-testing-library
 expect.extend(matchers)
@@ -20,19 +19,6 @@ vi.mock('*.jpg', () => ({ default: 'mocked-image' }))
 vi.mock('*.jpeg', () => ({ default: 'mocked-image' }))
 vi.mock('*.svg', () => ({ default: 'mocked-image' }))
 vi.mock('*.ico', () => ({ default: 'mocked-image' }))
-
-// Mock lucide-react icons with Proxy to handle all icons dynamically
-vi.mock('lucide-react', () => {
-  return new Proxy({}, {
-    get: (_, prop) => {
-      // Return MockIcon for all icon names
-      if (typeof prop === 'string' && prop !== 'default' && prop !== '__esModule') {
-        return MockIcon;
-      }
-      return MockIcon;
-    }
-  });
-})
 
 // Mock environment variables that might be used in tests
 vi.stubEnv('VITE_SUPABASE_URL', 'https://mock.supabase.co')

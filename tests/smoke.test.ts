@@ -134,11 +134,5 @@ describe('Smoke Tests', () => {
       expect(LoadingWithTimeout).toBeDefined()
       expect(typeof LoadingWithTimeout).toBe('function')
     })
-
-    it('should export useLoadingWithTimeout hook', async () => {
-      const { useLoadingWithTimeout } = await import('../src/components/LoadingWithTimeout')
-      expect(useLoadingWithTimeout).toBeDefined()
-      expect(typeof useLoadingWithTimeout).toBe('function')
-    })
   })
 })

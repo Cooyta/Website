@@ -6972,17 +6972,21 @@ export type Database = {
         }
         Returns: Json
       }
-      debit_bc: {
-        Args: {
-          p_amount_cents: number
-          p_description?: string
-          p_reference_id?: string
-          p_reference_type?: string
-          p_type: string
-          p_user_id: string
+        debit_bc: {
+          Args: {
+            p_amount_cents: number
+            p_description?: string
+            p_reference_id?: string
+            p_reference_type?: string
+            p_type: string
+            p_user_id: string
+          }
+          Returns: Json
         }
-        Returns: Json
-      }
+        redeem_gift_card: {
+          Args: { p_code: string }
+          Returns: Json
+        }
       decrement_stock: {
         Args: { product_id: string; quantity: number }
         Returns: undefined

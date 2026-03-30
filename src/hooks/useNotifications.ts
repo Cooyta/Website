@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
 
+const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -430,6 +432,11 @@ export function usePushNotificationPermission() {
       return false
     }
 
+    if (!vapidPublicKey) {
+      toast.error('Push notifications are not configured for this environment')
+      return false
+    }
+
     const result = await Notification.requestPermission()
     setPermission(result)
 
@@ -440,7 +447,7 @@ export function usePushNotificationPermission() {
           const registration = await navigator.serviceWorker.ready
           const subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: import.meta.env.VITE_VAPID_PUBLIC_KEY,
+            applicationServerKey: vapidPublicKey,
           })
           
           // Register token

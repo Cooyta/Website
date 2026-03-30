@@ -11,7 +11,10 @@ interface PushNotificationState {
   permission: NotificationPermission | 'unsupported'
   subscription: PushSubscription | null
   loading: boolean
+  isConfigured: boolean
 }
+
+const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
 
 export function usePushNotifications() {
   const { user } = useAuth()
@@ -20,6 +23,7 @@ export function usePushNotifications() {
     permission: 'unsupported',
     subscription: null,
     loading: true,
+    isConfigured: Boolean(vapidPublicKey),
   })
 
   // Check if push is supported
@@ -82,25 +86,9 @@ export function usePushNotifications() {
       const registration = await navigator.serviceWorker.ready
 
       // Subscribe to push
-      // Note: In production, get VAPID public key from server
-      const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
-      
       if (!vapidPublicKey) {
-        console.warn('VAPID public key not configured, using mock subscription')
-        // Create mock subscription for development
-        const mockSubscription = {
-          endpoint: 'https://mock-push-endpoint.example.com/' + crypto.randomUUID(),
-          keys: { p256dh: 'mock', auth: 'mock' }
-        }
-        
-        // Save to database
-        if (user) {
-          await savePushSubscription(mockSubscription)
-        }
-        
-        toast.success('Push notifications enabled!')
-        setState(prev => ({ ...prev, loading: false }))
-        return true
+        toast.error('Push notifications are not configured for this environment')
+        return false
       }
 
       const subscription = await registration.pushManager.subscribe({

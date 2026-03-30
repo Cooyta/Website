@@ -3,26 +3,22 @@ import { LoadingSpinner } from './LoadingSpinner';
 
 describe('LoadingSpinner', () => {
   it('renders with default props', () => {
-    render(<LoadingSpinner />);
-    // Since the icon is mocked as a string, look for the container div
-    const container = screen.getByText('MockedIcon').parentElement;
-    expect(container).toBeInTheDocument();
-    expect(container).toHaveClass('flex', 'flex-col', 'items-center', 'justify-center');
+    const { container } = render(<LoadingSpinner />);
+    const spinnerContainer = container.firstElementChild;
+    expect(spinnerContainer).toBeInTheDocument();
+    expect(spinnerContainer).toHaveClass('flex', 'flex-col', 'items-center', 'justify-center');
   });
 
   it('renders with custom size', () => {
-    render(<LoadingSpinner size="lg" />);
-    const container = screen.getByText('MockedIcon').parentElement;
-    expect(container).toBeInTheDocument();
-    // The icon should have lg classes
-    const icon = screen.getByText('MockedIcon');
-    expect(icon).toHaveClass('h-12', 'w-12'); // lg size
+    const { container } = render(<LoadingSpinner size="lg" />);
+    const spinnerIcon = container.querySelector('svg');
+    expect(spinnerIcon).toBeInTheDocument();
+    expect(spinnerIcon).toHaveClass('h-12', 'w-12');
   });
 
   it('renders with custom className', () => {
-    render(<LoadingSpinner className="custom-class" />);
-    const container = screen.getByText('MockedIcon').parentElement;
-    expect(container).toHaveClass('custom-class');
+    const { container } = render(<LoadingSpinner className="custom-class" />);
+    expect(container.firstElementChild).toHaveClass('custom-class');
   });
 
   it('renders with text when provided', () => {

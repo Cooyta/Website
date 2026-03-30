@@ -1,37 +1,65 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.79.0';
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.79.0'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const allowedOrigins = [
+  'http://localhost:8080',
+  'http://localhost:8081',
+  'http://127.0.0.1:8080',
+  'http://127.0.0.1:8081',
+  'https://bor.cooyta.com',
+]
+
+function buildCorsHeaders(origin: string | null) {
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0]
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  }
+}
+
+function requireEnv(name: string) {
+  const value = Deno.env.get(name)
+  if (!value) {
+    throw new Error(`${name} is not configured`)
+  }
+
+  return value
+}
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req.headers.get('origin'))
+
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: corsHeaders })
   }
 
   try {
-    const { messages, conversationId } = await req.json();
+    const { messages, conversationId } = await req.json()
     
     if (!messages || !Array.isArray(messages)) {
-      throw new Error('Messages array is required');
+      throw new Error('Messages array is required')
     }
 
-    const COOyta_API_KEY = Deno.env.get('COOyta_API_KEY');
-    if (!COOyta_API_KEY) {
-      throw new Error('COOyta_API_KEY is not configured');
+    const authorization = req.headers.get('Authorization')
+    if (!authorization) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // Get auth user
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      requireEnv('SUPABASE_URL'),
+      requireEnv('SUPABASE_ANON_KEY'),
       {
         global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
+          headers: { Authorization: authorization },
         },
-      }
+      },
     );
 
     const {
@@ -40,7 +68,10 @@ serve(async (req) => {
     } = await supabase.auth.getUser();
 
     if (userError || !user) {
-      throw new Error('Unauthorized');
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // Load conversation context if conversationId provided
@@ -62,7 +93,7 @@ serve(async (req) => {
     const response = await fetch('https://ai.gateway.cooyta.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${COOyta_API_KEY}`,
+        Authorization: `Bearer ${requireEnv('COOyta_API_KEY')}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -132,16 +163,16 @@ serve(async (req) => {
     // Return streaming response
     return new Response(response.body, {
       headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
-    });
+    })
   } catch (error) {
-    console.error('AI chat error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('AI chat error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     return new Response(
       JSON.stringify({ error: errorMessage }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+      },
+    )
   }
-});
+})

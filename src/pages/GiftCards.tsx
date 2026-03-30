@@ -36,6 +36,15 @@ import {
   Plus
 } from 'lucide-react'
 import { toast } from 'sonner'
+import type { Database } from '@/supabase/types'
+
+type GiftCardRow = Database['public']['Tables']['gift_cards']['Row']
+type RedeemGiftCardResult = {
+  success?: boolean
+  error?: string
+  amount?: number
+  new_balance?: number
+}
 
 interface GiftCard {
   id: string
@@ -53,6 +62,31 @@ interface GiftCard {
 }
 
 const GIFT_CARD_AMOUNTS = [10, 25, 50, 100, 250, 500]
+const giftCardPurchasesEnabled = false
+
+function generateGiftCardCode() {
+  return `BOR-GIFT-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`
+}
+
+function toGiftCard(card: GiftCardRow): GiftCard {
+  const isExpired = Boolean(card.expires_at && new Date(card.expires_at) < new Date())
+  const isRedeemed = Boolean(card.is_redeemed || card.current_balance <= 0)
+
+  return {
+    id: card.id,
+    code: card.code,
+    initial_amount: card.initial_balance,
+    current_balance: card.current_balance,
+    purchaser_id: card.purchaser_id,
+    recipient_email: card.recipient_email,
+    recipient_message: card.message,
+    status: isRedeemed ? 'redeemed' : isExpired ? 'expired' : 'active',
+    purchased_at: card.created_at || new Date().toISOString(),
+    expires_at: card.expires_at,
+    redeemed_by: card.recipient_id,
+    redeemed_at: card.redeemed_at,
+  }
+}
 
 const GiftCards = () => {
   const { user } = useAuth()
@@ -90,44 +124,42 @@ const GiftCards = () => {
     
     setLoading(true)
     try {
-      // For demo purposes, create mock gift cards since table may not exist
-      // In production, this would fetch from the gift_cards table
-      const mockPurchased: GiftCard[] = [
-        {
-          id: '1',
-          code: 'BOR-GIFT-ABC123',
-          initial_amount: 50,
-          current_balance: 50,
-          purchaser_id: user.id,
-          recipient_email: 'friend@example.com',
-          recipient_message: 'Happy Birthday!',
-          status: 'active',
-          purchased_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-          redeemed_by: null,
-          redeemed_at: null
-        }
-      ]
-      
-      const mockReceived: GiftCard[] = [
-        {
-          id: '2',
-          code: 'BOR-GIFT-XYZ789',
-          initial_amount: 100,
-          current_balance: 75,
-          purchaser_id: 'other-user',
-          recipient_email: user.email || '',
-          recipient_message: 'Enjoy shopping!',
-          status: 'active',
-          purchased_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-          expires_at: new Date(Date.now() + 335 * 24 * 60 * 60 * 1000).toISOString(),
-          redeemed_by: user.id,
-          redeemed_at: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString()
-        }
-      ]
-      
-      setPurchasedCards(mockPurchased)
-      setReceivedCards(mockReceived)
+      const normalizedEmail = user.email?.trim().toLowerCase()
+      const [purchasedResponse, receivedResponse, emailedResponse] = await Promise.all([
+        supabase
+          .from('gift_cards')
+          .select('*')
+          .eq('purchaser_id', user.id)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('gift_cards')
+          .select('*')
+          .eq('recipient_id', user.id)
+          .order('created_at', { ascending: false }),
+        normalizedEmail
+          ? supabase
+              .from('gift_cards')
+              .select('*')
+              .ilike('recipient_email', normalizedEmail)
+              .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [], error: null }),
+      ])
+
+      if (purchasedResponse.error) throw purchasedResponse.error
+      if (receivedResponse.error) throw receivedResponse.error
+      if (emailedResponse.error) throw emailedResponse.error
+
+      const purchased = (purchasedResponse.data || []).map(toGiftCard)
+      const receivedById = (receivedResponse.data || []).map(toGiftCard)
+      const receivedByEmail = (emailedResponse.data || []).map(toGiftCard)
+
+      const uniqueReceived = [...receivedById, ...receivedByEmail].filter(
+        (card, index, array) =>
+          card.purchaser_id !== user.id && array.findIndex(candidate => candidate.id === card.id) === index
+      )
+
+      setPurchasedCards(purchased)
+      setReceivedCards(uniqueReceived)
     } catch (error) {
       console.error('Error fetching gift cards:', error)
       toast.error('Failed to load gift cards')
@@ -155,36 +187,15 @@ const GiftCards = () => {
 
     setPurchasing(true)
     try {
-      // Generate a unique gift card code
-      const code = `BOR-GIFT-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-      
-      // In production, this would create a payment and insert into gift_cards table
-      const newCard: GiftCard = {
-        id: Date.now().toString(),
-        code,
-        initial_amount: amount,
-        current_balance: amount,
-        purchaser_id: user.id,
-        recipient_email: recipientEmail || null,
-        recipient_message: recipientMessage || null,
-        status: 'active',
-        purchased_at: new Date().toISOString(),
-        expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-        redeemed_by: null,
-        redeemed_at: null
-      }
+      const code = generateGiftCardCode()
 
-      setPurchasedCards(prev => [newCard, ...prev])
-      setShowPurchaseDialog(false)
-      setRecipientEmail('')
-      setRecipientMessage('')
-      setCustomAmount('')
-      
-      toast.success('Gift card purchased successfully!')
-      
-      if (recipientEmail) {
-        toast.success(`Gift card sent to ${recipientEmail}`)
-      }
+      console.info('Gift card purchase blocked until checkout is connected', {
+        userId: user.id,
+        amount,
+        recipientEmail,
+        code,
+      })
+      toast.error('Gift card checkout is not live yet. Connect the payment flow before enabling purchases.')
     } catch (error) {
       console.error('Error purchasing gift card:', error)
       toast.error('Failed to purchase gift card')
@@ -206,19 +217,26 @@ const GiftCards = () => {
 
     setRedeeming(true)
     try {
-      // In production, this would validate the code against the database
-      // and add the balance to the user's account
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      toast.success('Gift card redeemed successfully! Balance added to your account.')
+      const { data, error } = await supabase.rpc('redeem_gift_card', {
+        p_code: redeemCode.trim(),
+      })
+
+      if (error) {
+        throw error
+      }
+
+      const result = (data || {}) as RedeemGiftCardResult
+      if (!result.success) {
+        throw new Error(result.error || 'Gift card redemption failed')
+      }
+
+      toast.success(`Gift card redeemed. ${formatPrice(result.amount || 0)} was added to your wallet.`)
       setShowRedeemDialog(false)
       setRedeemCode('')
-      fetchGiftCards()
+      await fetchGiftCards()
     } catch (error) {
       console.error('Error redeeming gift card:', error)
-      toast.error('Invalid or expired gift card code')
+      toast.error(error instanceof Error ? error.message : 'Invalid or expired gift card code')
     } finally {
       setRedeeming(false)
     }
@@ -390,7 +408,7 @@ const GiftCards = () => {
                       onChange={(e) => setRecipientEmail(e.target.value)}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Leave empty to keep for yourself
+                      Leave empty to keep for yourself. Purchases stay disabled until checkout is connected.
                     </p>
                   </div>
 
@@ -414,9 +432,13 @@ const GiftCards = () => {
                   <Button variant="outline" onClick={() => setShowPurchaseDialog(false)}>
                     Cancel
                   </Button>
-                  <Button onClick={handlePurchase} disabled={purchasing}>
+                  <Button onClick={handlePurchase} disabled={purchasing || !giftCardPurchasesEnabled}>
                     <CreditCard className="h-4 w-4 mr-2" />
-                    {purchasing ? 'Processing...' : `Pay ${formatPrice(customAmount ? parseFloat(customAmount) || 0 : selectedAmount)}`}
+                    {giftCardPurchasesEnabled
+                      ? purchasing
+                        ? 'Checking...'
+                        : `Pay ${formatPrice(customAmount ? parseFloat(customAmount) || 0 : selectedAmount)}`
+                      : 'Unavailable'}
                   </Button>
                 </DialogFooter>
               </DialogContent>

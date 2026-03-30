@@ -51,6 +51,7 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher"
 import { LanguageSwitcher } from "@/components/LanguageSwitcher"
 import { useVoiceSearch } from "@/hooks/useSearch"
 import { cn } from "@/lib/utils"
+import { toast } from 'sonner'
 
 export function Header() {
   const { user, signOut } = useAuth()
@@ -83,7 +84,7 @@ export function Header() {
       setShowVoiceModal(true)
       voiceSearch.startListening()
     } else {
-      alert("Voice search is not supported in this browser. Try Chrome or Edge.")
+      toast.error('Voice search is not supported in this browser. Try Chrome or Edge.')
     }
   }, [voiceSearch])
 
@@ -106,8 +107,8 @@ export function Header() {
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0]
       if (file) {
-        // For now, show coming soon message
-        alert("Image search coming soon! We're working on visual search capabilities.")
+        console.info('Image search requested before feature is implemented', { fileName: file.name })
+        toast.error('Image search is not enabled yet. Connect the image-search backend before exposing this action.')
       }
     }
     input.click()

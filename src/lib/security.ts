@@ -249,7 +249,7 @@ export function generateSafeFilePath(
   const ext = originalName.split('.').pop()?.toLowerCase() || 'bin'
   const safeExt = ext.replace(/[^a-z0-9]/g, '')
   const timestamp = Date.now()
-  const random = Math.random().toString(36).substring(2, 8)
+  const random = crypto.randomUUID().replace(/-/g, '').slice(0, 12)
   
   return `${folder}/${userId}/${timestamp}-${random}.${safeExt}`
 }

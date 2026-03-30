@@ -192,7 +192,7 @@ function getDeviceType(): 'mobile' | 'tablet' | 'desktop' {
 function getSessionId(): string {
   let sessionId = sessionStorage.getItem('bor_analytics_session')
   if (!sessionId) {
-    sessionId = `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+    sessionId = crypto.randomUUID()
     sessionStorage.setItem('bor_analytics_session', sessionId)
   }
   return sessionId
@@ -242,7 +242,7 @@ class EventQueue {
   add(event: Omit<QueuedEvent, 'id' | 'retries'>) {
     const queuedEvent: QueuedEvent = {
       ...event,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: crypto.randomUUID(),
       retries: 0,
     }
     this.queue.push(queuedEvent)

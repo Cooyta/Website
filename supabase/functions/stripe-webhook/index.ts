@@ -4,12 +4,37 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+const allowedOrigins = [
+  'http://localhost:8080',
+  'http://localhost:8081',
+  'http://127.0.0.1:8080',
+  'http://127.0.0.1:8081',
+  'https://bor.cooyta.com',
+]
+
+function buildCorsHeaders(origin: string | null) {
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0]
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, stripe-signature',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  }
+}
+
+function requireEnv(name: string) {
+  const value = Deno.env.get(name)
+  if (!value) {
+    throw new Error(`${name} is not configured`)
+  }
+
+  return value
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req.headers.get('origin'))
+
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -17,17 +42,14 @@ serve(async (req) => {
 
   try {
     // Initialize Stripe
-    const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')
-    const STRIPE_WEBHOOK_SECRET = Deno.env.get('STRIPE_WEBHOOK_SECRET')
-    
-    if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) {
-      throw new Error('Stripe environment variables not set')
-    }
+    const STRIPE_SECRET_KEY = requireEnv('STRIPE_SECRET_KEY')
+    const STRIPE_WEBHOOK_SECRET = requireEnv('STRIPE_WEBHOOK_SECRET')
 
     // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    const supabase = createClient(supabaseUrl, supabaseKey)
+    const supabase = createClient(
+      requireEnv('SUPABASE_URL'),
+      requireEnv('SUPABASE_SERVICE_ROLE_KEY')
+    )
 
     // Get webhook signature
     const signature = req.headers.get('stripe-signature')
@@ -195,7 +217,7 @@ serve(async (req) => {
         // Create refund record
         const { data: payment } = await supabase
           .from('payments')
-          .select('order_id, buyer_id, amount')
+          .select('id, order_id, buyer_id, amount')
           .eq('provider_intent_id', paymentIntentId)
           .single()
 
@@ -312,6 +334,7 @@ serve(async (req) => {
       }
     )
   } catch (error) {
+    console.error('Stripe webhook error:', error)
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -323,4 +346,3 @@ serve(async (req) => {
     )
   }
 })
-

@@ -1,9 +1,22 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+const allowedOrigins = [
+  'http://localhost:8080',
+  'http://localhost:8081',
+  'http://127.0.0.1:8080',
+  'http://127.0.0.1:8081',
+  'https://bor.cooyta.com',
+]
+
+function buildCorsHeaders(origin: string | null) {
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0]
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  }
 }
 
 interface ShippingRequest {
@@ -24,23 +37,53 @@ interface ShippingRequest {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req.headers.get('origin'))
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
-        },
-      }
-    )
-
     const body: ShippingRequest = await req.json()
     const { origin, destination, weight, dimensions } = body
+
+    if (!origin?.postalCode || !origin?.country || !destination?.postalCode || !destination?.country) {
+      return new Response(
+        JSON.stringify({ error: 'Origin and destination postal data are required' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
+    }
+
+    if (!Number.isFinite(weight) || weight <= 0) {
+      return new Response(
+        JSON.stringify({ error: 'Weight must be a positive number' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
+    }
+
+    if (
+      dimensions &&
+      (!Number.isFinite(dimensions.length) ||
+        !Number.isFinite(dimensions.width) ||
+        !Number.isFinite(dimensions.height) ||
+        dimensions.length <= 0 ||
+        dimensions.width <= 0 ||
+        dimensions.height <= 0)
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'Dimensions must be positive numbers' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400,
+        }
+      )
+    }
 
     // Mock shipping rates calculation
     // In production, integrate with actual carrier APIs
@@ -79,7 +122,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error calculating shipping rates:', error)
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 500,
@@ -92,19 +135,22 @@ function calculateUSPSRate(weight: number, origin: ShippingRequest['origin'], de
   // Mock calculation - base rate + weight multiplier
   const baseRate = 5.00
   const weightMultiplier = 0.50
-  return baseRate + (weight * weightMultiplier)
+  const internationalSurcharge = origin.country === destination.country ? 0 : 12
+  return baseRate + (weight * weightMultiplier) + internationalSurcharge
 }
 
 function calculateUPSRate(weight: number, origin: ShippingRequest['origin'], destination: ShippingRequest['destination']): number {
   // Mock calculation
   const baseRate = 8.00
   const weightMultiplier = 0.75
-  return baseRate + (weight * weightMultiplier)
+  const internationalSurcharge = origin.country === destination.country ? 0 : 15
+  return baseRate + (weight * weightMultiplier) + internationalSurcharge
 }
 
 function calculateFedExRate(weight: number, origin: ShippingRequest['origin'], destination: ShippingRequest['destination']): number {
   // Mock calculation
   const baseRate = 10.00
   const weightMultiplier = 0.80
-  return baseRate + (weight * weightMultiplier)
+  const internationalSurcharge = origin.country === destination.country ? 0 : 18
+  return baseRate + (weight * weightMultiplier) + internationalSurcharge
 }

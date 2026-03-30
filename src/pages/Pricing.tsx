@@ -25,7 +25,7 @@ const Pricing = () => {
     try {
       const { error } = await subscribeToPlan(planId);
       if (error) {
-        toast.error('Failed to subscribe. Please try again.');
+        toast.error(error);
       } else {
         toast.success('Successfully subscribed!');
       }

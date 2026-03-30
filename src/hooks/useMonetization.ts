@@ -236,29 +236,10 @@ export function useSubscribe() {
       planId: string
       billingPeriod: 'monthly' | 'yearly'
     }) => {
-      // In a real app, this would integrate with Stripe
-      // For now, we'll create a subscription directly
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Not authenticated')
-
-      const periodEnd = new Date()
-      periodEnd.setMonth(periodEnd.getMonth() + (params.billingPeriod === 'yearly' ? 12 : 1))
-
-      const { data, error } = await supabase
-        .from('user_subscriptions')
-        .upsert({
-          user_id: user.id,
-          plan_id: params.planId,
-          status: 'active',
-          billing_period: params.billingPeriod,
-          current_period_start: new Date().toISOString(),
-          current_period_end: periodEnd.toISOString(),
-        })
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
+      void queryClient
+      throw new Error(
+        `Subscription checkout is not configured for the ${params.billingPeriod} ${params.planId} plan. Connect Stripe billing before enabling this action.`
+      )
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription'] })
@@ -279,16 +260,9 @@ export function useCancelSubscription() {
 
   return useMutation({
     mutationFn: async (params: { subscriptionId: string; immediately?: boolean }) => {
-      const { error } = await supabase
-        .from('user_subscriptions')
-        .update({
-          status: params.immediately ? 'cancelled' : 'active',
-          cancel_at_period_end: !params.immediately,
-          cancelled_at: new Date().toISOString(),
-        })
-        .eq('id', params.subscriptionId)
-
-      if (error) throw error
+      void params
+      void queryClient
+      throw new Error('Subscription cancellation must be handled by the billing provider until self-serve billing is implemented.')
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription'] })

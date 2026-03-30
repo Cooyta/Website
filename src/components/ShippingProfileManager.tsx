@@ -65,7 +65,7 @@ export function ShippingProfileManager() {
     origin_postal_code: '',
     origin_country: 'US',
     handling_time_days: 1,
-    default_carrier: 'mock_standard',
+    default_carrier: 'usps',
     is_default: false,
   })
 
@@ -80,7 +80,7 @@ export function ShippingProfileManager() {
       origin_postal_code: '',
       origin_country: 'US',
       handling_time_days: 1,
-      default_carrier: 'mock_standard',
+      default_carrier: 'usps',
       is_default: profiles?.length === 0,
     })
     setIsDialogOpen(true)
@@ -97,7 +97,7 @@ export function ShippingProfileManager() {
       origin_postal_code: profile.origin_postal_code || '',
       origin_country: profile.origin_country || 'US',
       handling_time_days: profile.handling_time_days || 1,
-      default_carrier: profile.default_carrier || 'mock_standard',
+      default_carrier: profile.default_carrier || 'usps',
       is_default: profile.is_default,
     })
     setIsDialogOpen(true)
@@ -347,8 +347,6 @@ export function ShippingProfileManager() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="mock_standard">Standard Shipping</SelectItem>
-                    <SelectItem value="mock_express">Express Shipping</SelectItem>
                     <SelectItem value="usps">USPS</SelectItem>
                     <SelectItem value="fedex">FedEx</SelectItem>
                     <SelectItem value="ups">UPS</SelectItem>

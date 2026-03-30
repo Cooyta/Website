@@ -1,55 +1,91 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from '@/contexts/AuthContext';
-import { UserProvider } from '@/contexts/UserContext';
-import { CartProvider } from '@/contexts/CartContext';
-import { ThemeProvider } from '@/contexts/ThemeContext';
-import { Header } from './Header';
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { BrowserRouter } from 'react-router-dom'
+import { Header } from './Header'
 
-const createTestWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  });
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    user: null,
+    signOut: vi.fn(),
+  }),
+}))
 
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <UserProvider>
-            <CartProvider>
-              <BrowserRouter>
-                {children}
-              </BrowserRouter>
-            </CartProvider>
-          </UserProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  );
-};
+vi.mock('@/contexts/UserContext', () => ({
+  useUser: () => ({
+    profile: null,
+  }),
+}))
+
+vi.mock('@/contexts/ThemeContext', () => ({
+  useTheme: () => ({
+    theme: 'light',
+    setTheme: vi.fn(),
+  }),
+}))
+
+vi.mock('@/contexts/CartContext', () => ({
+  useCart: () => ({
+    items: [],
+  }),
+}))
+
+vi.mock('@/contexts/NotificationsContext', () => ({
+  useNotifications: () => ({
+    notifications: [],
+    unreadCount: 0,
+    markAsRead: vi.fn(),
+    markAllAsRead: vi.fn(),
+  }),
+}))
+
+vi.mock('@/hooks/useSearch', () => ({
+  useVoiceSearch: () => ({
+    isSupported: false,
+    isListening: false,
+    transcript: '',
+    error: null,
+    startListening: vi.fn(),
+    stopListening: vi.fn(),
+    resetTranscript: vi.fn(),
+  }),
+}))
+
+vi.mock('@/components/CurrencySwitcher', () => ({
+  CurrencySwitcher: () => <div>Currency Switcher</div>,
+}))
+
+vi.mock('@/components/LanguageSwitcher', () => ({
+  LanguageSwitcher: () => <div>Language Switcher</div>,
+}))
 
 describe('Header', () => {
-  const TestWrapper = createTestWrapper();
+  beforeEach(() => {
+    vi.stubGlobal('alert', vi.fn())
+  })
+
+  const renderHeader = () => {
+    return render(
+      <BrowserRouter>
+        <Header />
+      </BrowserRouter>
+    )
+  }
 
   it('renders the BOR logo', () => {
-    render(<Header />, { wrapper: TestWrapper });
-    expect(screen.getByText('BOR')).toBeInTheDocument();
-  });
+    renderHeader()
+    expect(screen.getByRole('link', { name: /bor homepage/i })).toBeInTheDocument()
+    expect(screen.getByText('BOR')).toBeInTheDocument()
+  })
 
   it('renders search input', () => {
-    render(<Header />, { wrapper: TestWrapper });
-    const searchInput = screen.getByPlaceholderText(/search by/i);
-    expect(searchInput).toBeInTheDocument();
-  });
+    renderHeader()
+    const searchInput = screen.getByRole('textbox', { name: /search products, sellers, and more/i })
+    expect(searchInput).toBeInTheDocument()
+  })
 
   it('renders cart button', () => {
-    render(<Header />, { wrapper: TestWrapper });
-    // Look for shopping cart icon/button
-    const cartButton = screen.getByRole('button', { name: /shopping cart/i });
-    expect(cartButton).toBeInTheDocument();
-  });
-});
+    renderHeader()
+    const cartLink = screen.getByRole('link', { name: /cart/i })
+    expect(cartLink).toBeInTheDocument()
+  })
+})

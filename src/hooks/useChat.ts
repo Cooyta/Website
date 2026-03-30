@@ -66,6 +66,10 @@ interface QueuedMessage {
 const messageQueue: QueuedMessage[] = []
 let isProcessingQueue = false
 
+function createClientId() {
+  return `${Date.now()}-${crypto.randomUUID()}`
+}
+
 function loadQueueFromStorage(): QueuedMessage[] {
   try {
     const stored = localStorage.getItem('chat_message_queue')
@@ -316,7 +320,7 @@ export function useSendMessage() {
       }
 
       // Generate client ID for deduplication
-      const clientId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      const clientId = createClientId()
 
       // Optimistically add to UI
       const optimisticMessage: Message = {
@@ -384,7 +388,7 @@ export function useSendMessage() {
       // Queue for retry if offline
       if (!navigator.onLine) {
         const queuedMessage: QueuedMessage = {
-          clientId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          clientId: createClientId(),
           conversationId: variables.conversationId,
           content: variables.content,
           timestamp: Date.now(),

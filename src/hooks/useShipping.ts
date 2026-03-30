@@ -697,87 +697,32 @@ interface CarrierLabelResponse {
   labelFormat: 'pdf' | 'png' | 'zpl'
 }
 
-// Mock carrier implementation
-export class MockCarrierService {
+class UnsupportedCarrierService {
   static async getRates(request: CarrierRateRequest): Promise<CarrierRateResponse[]> {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    const basePrice = 5.99 + (request.weightKg * 2.5)
-    
-    return [
-      {
-        carrier: 'mock_standard',
-        service: 'Standard Shipping',
-        price: basePrice,
-        currency: 'USD',
-        estimatedDays: 5,
-        deliveryDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-      },
-      {
-        carrier: 'mock_express',
-        service: 'Express Shipping',
-        price: basePrice * 2,
-        currency: 'USD',
-        estimatedDays: 2,
-        deliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-      },
-    ]
+    void request
+    throw new Error('Live carrier rates are not configured. Use the shipping-rate API or connect a carrier integration before requesting live rates.')
   }
 
   static async createLabel(request: CarrierLabelRequest): Promise<CarrierLabelResponse> {
-    await new Promise(resolve => setTimeout(resolve, 300))
-
-    return {
-      trackingNumber: 'MOCK' + Math.random().toString(36).substring(2, 12).toUpperCase(),
-      labelUrl: 'https://example.com/labels/mock-label.pdf',
-      labelFormat: 'pdf',
-    }
+    void request
+    throw new Error('Shipping labels are not configured. Connect a carrier integration before creating labels.')
   }
 
   static async getTracking(trackingNumber: string): Promise<TrackingEvent[]> {
-    await new Promise(resolve => setTimeout(resolve, 200))
-
-    // Return mock tracking events
-    return [
-      {
-        id: '1',
-        shipment_id: '',
-        status: 'label_created',
-        description: 'Shipping label created',
-        location: 'Origin facility',
-        location_details: {},
-        source: 'carrier',
-        event_time: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-        created_at: new Date().toISOString(),
-      },
-      {
-        id: '2',
-        shipment_id: '',
-        status: 'picked_up',
-        description: 'Package picked up',
-        location: 'Origin facility',
-        location_details: {},
-        source: 'carrier',
-        event_time: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-        created_at: new Date().toISOString(),
-      },
-    ]
+    void trackingNumber
+    throw new Error('Carrier tracking sync is not configured. Rely on stored shipment events until a carrier integration is connected.')
   }
 }
 
 // Carrier factory for future real carrier integrations
 export function getCarrierService(carrierCode: string) {
   switch (carrierCode) {
-    case 'mock_standard':
-    case 'mock_express':
-      return MockCarrierService
     // Future integrations:
     // case 'usps': return USPSCarrierService
     // case 'fedex': return FedExCarrierService
     // case 'ups': return UPSCarrierService
     default:
-      return MockCarrierService
+      return UnsupportedCarrierService
   }
 }
 
