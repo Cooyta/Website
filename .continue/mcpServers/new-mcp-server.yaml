@@ -1,0 +1,13 @@
+name: Context7
+version: 0.0.1
+schema: v1
+
+mcpServers:
+  - name: Context7
+    command: cmd
+    args:
+      - /c
+      - npx
+      - -y
+      - "@upstash/context7-mcp@latest"
+    env: {}
